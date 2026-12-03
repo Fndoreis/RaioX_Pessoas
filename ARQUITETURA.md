@@ -1,6 +1,6 @@
 # ARQUITETURA — Raio-X PF (nome provisório), v1 interna
 
-> Etapa 6 (planejamento técnico e viabilidade) do AF3-Planejador. **Versão 0.3, 02/12/2026**: repositório **público** (DEC-032), sem e-mails nos arquivos, aviso de versão de teste no painel, planilhas da ANBIMA fora do git por ora. Antes, versão 0.2, 30/11/2026: achados do parecer de Arquitetura e Segurança tratados (seção 11). Antes, versão 0.1: primeira proposta.
+> Etapa 6 (planejamento técnico e viabilidade) do AF3-Planejador. **Versão 0.4, 02/12/2026**: ajustes da autoverificação (Etapa 8): ANBIMA pelo comando local do PLAN.md, workflow `anbima` retirado, textos de "repositório privado" corrigidos. Antes, versão 0.3, 02/12/2026: repositório **público** (DEC-032), sem e-mails nos arquivos, aviso de versão de teste no painel, planilhas da ANBIMA fora do git por ora. Antes, versão 0.2, 30/11/2026: achados do parecer de Arquitetura e Segurança tratados (seção 11). Antes, versão 0.1: primeira proposta.
 > Base: [SPEC.md](SPEC.md) v0.7, protótipo v0.7 aprovado (DEC-030), [DECISOES.md](DECISOES.md) e [planejamento.md](planejamento.md).
 > Legenda: **[F]** fato verificado (com a fonte e a data), **[I]** interpretação a conferir no desenvolvimento, **[P]** padrão do Planejador, contestável.
 
@@ -19,16 +19,16 @@ O desenho é o do Raio-X Fundos PF (H4, DEC-015). Os padrões são **copiados**,
 ```
  Fontes abertas (APIs)              Camada manual                       Sócio
  BCB SGS · SCR.data · Tesouro ·     formulário (M1–M3, M5, M6) ──┐      edita, assina,
- CVM · IBGE                         planilhas ANBIMA (GitHub web) ┤      publica
+ CVM · IBGE                         ANBIMA (comando local → JSON) ┤      publica
           │                                                       │        ▲
           ▼                                                       ▼        │
  ┌──────── GitHub Actions (Python 3.12) ─────────────────────────────────┐ │
  │ coletar → validar → calcular → fatos.json → IA (checagem + rascunho)  │ │
- │ → prévia.  Workflows: ciclo-mensal · dados-manuais · anbima · assinar │ │
+ │ → prévia.  Workflows: ciclo-mensal · dados-manuais · assinar        │ │
  │ · publicar (refaz RN07/RN08/RN21 no servidor)                         │ │
  └───────────────┬───────────────────────────────────────────────────────┘ │
                  ▼                                                         │
-  Repositório privado: edicoes/AAAA-MM/ (estado canônico) ──► Pages (build a cada push)
+  Repositório público: edicoes/AAAA-MM/ (estado canônico) ──► Pages (build a cada push)
                                                              + Access (login) + Functions
                                                                (só disparam workflows) ─┘
 ```
@@ -38,12 +38,12 @@ O desenho é o do Raio-X Fundos PF (H4, DEC-015). Os padrões são **copiados**,
 | # | Tema | Escolha |
 |---|---|---|
 | E1 | Linguagem | Python 3.12. Dependências com hash travado: `requests`, `pandas` (CSV do Tesouro), `openpyxl` + `defusedxml` (planilhas), `anthropic`. |
-| E2 | Orquestração | GitHub Actions, com cinco workflows: `ciclo-mensal`, `dados-manuais`, `anbima`, `assinar` e `publicar`. Todos estão no mesmo grupo de `concurrency`, para que cron, botão e push não colidam nos commits. |
+| E2 | Orquestração | GitHub Actions, com quatro workflows: `ciclo-mensal`, `dados-manuais`, `assinar` e `publicar` (mais o `testes`, de CI). Todos estão no mesmo grupo de `concurrency`, para que cron, botão e push não colidam nos commits. |
 | E3 | Estado | **Só o git** (seção 4). Não há banco nem KV. |
 | E4 | Painel | Site estático (HTML/JS do protótipo, sem framework). O Cloudflare Pages faz o **build pela integração Git a cada push** no ramo principal, então não há token do Cloudflare no Actions. O Access protege o domínio de produção **e as URLs de preview** `*.<projeto>.pages.dev` [I: verificar na configuração]. |
 | E5 | Functions | Só **disparam workflows** (`workflow_dispatch`), sem gravar nada. Requisitos de segurança na seção 7. |
 | E6 | Camada manual | Formulário da aba "Dados manuais" → Function → workflow `dados-manuais`, que valida o esquema e grava `manual/AAAA-MM.json`. |
-| E7 | ANBIMA | **Upload só pelo GitHub web** em `dados_manuais/anbima/{varejo,private}/`. O push dispara o workflow `anbima`, com o parser endurecido (seção 7.3). A lógica de extração do protótipo está em `ferramentas/prototipo/` e é a base do DEV. Não há upload pela aba na v1. |
+| E7 | ANBIMA | As planilhas ficam **só no computador do sócio** (`dados_manuais/anbima/`, fora do git, DEC-032). Um **comando local** aplica o parser endurecido (seção 7.3), extrai os números e faz o commit só de `manual/anbima/AAAA-MM.json` (PLAN.md, seção 2). A lógica de extração do protótipo está em `ferramentas/prototipo/` e é a base do DEV. Não há upload pela aba na v1. |
 | E8 | IA | API da **Anthropic**, `claude-opus-5-5`, pensamento adaptativo, esforço `medium`, saída estruturada validada por esquema, sem ferramentas e sem web. |
 | E10 | Repositório | **Público** no GitHub (DEC-032). Tudo o que entra no git é público: segredos, e-mails, microdados e as planilhas originais da ANBIMA ficam fora. [I] Em repositório público, o Actions não tem limite de minutos e a proteção de ramo está no plano grátis. O painel mostra "EM DESENVOLVIMENTO · versão de teste com dados não finais · não use para decisões" até a decisão de abrir ao público (DEC-008). |
 | E9 | Segredos | `ANTHROPIC_API_KEY` (segredo do GitHub) e o token de disparo de workflow (segredo da Function). Os dois são cadastrados pelo sócio; o agente nunca os vê. |
@@ -91,7 +91,7 @@ Verificadas em 30/11/2026 pelas APIs públicas (H2):
 config/                      fontes.yaml (códigos, disponibilidade, limites de variação), ia.yaml (teto em R$, câmbio, modelo), socios.yaml (só apelidos dos sócios; os e-mails autorizados ficam numa variável secreta da Function, nunca no repositório)
 dados/brutos/AAAA-MM/        respostas pequenas das APIs (o CSV do Tesouro nunca é versionado)
 manual/AAAA-MM.json          camada manual digitada (esquema na seção 9.2)
-dados_manuais/anbima/...     planilhas enviadas pelo sócio
+manual/anbima/AAAA-MM.json   números extraídos das planilhas da ANBIMA, com crédito (as planilhas ficam fora do git)
 edicoes/AAAA-MM/
   fatos.json                 fatos do mês: só ids de lista fechada, números, unidades, datas e códigos de fonte (seção 9.1)
   checagem.json              alertas da IA e da validação
@@ -173,7 +173,7 @@ Um número citado é aceito quando corresponde a um fato pelo `id_fato` **e** o 
 - `permissions: contents: read` no topo. Escrita só no job que commita. `ANTHROPIC_API_KEY` só no job da IA.
 - Inputs e nomes de arquivo **nunca** são interpolados com `${{ }}` dentro de `run:`. Eles passam por `env` e são validados em Python.
 - Actions fixadas por SHA; `requirements` com `--require-hashes`.
-- **Proteção do ramo:** [I] a exigência de checagem verde em repositório privado pode depender de plano pago. Na v1 a garantia vem do próprio desenho: só os workflows commitam no ramo principal, e `publicar` refaz as checagens. Se o plano permitir, liga-se a proteção também.
+- **Proteção do ramo:** Em repositório público, a proteção de ramo está no plano grátis; o sócio a liga em T0.5. Além disso, a garantia vem do próprio desenho: só os workflows commitam no ramo principal, e `publicar` refaz as checagens.
 
 ### 7.3 Planilhas da ANBIMA (arquivo não confiável)
 
@@ -184,7 +184,7 @@ Um número citado é aceito quando corresponde a um fato pelo `id_fato` **e** o 
    - soma descompactada até 50 MB;
    - recusar `vbaProject.bin`, `.xlsm` e `externalLinks/`.
 3. **Leitura** com `openpyxl` (`read_only=True`, `data_only=True`) e `defusedxml` instalado. [I] O openpyxl usa o defusedxml quando ele está presente; isso é conferido em teste.
-4. O job do parser roda **sem segredos e sem escrita**. Entrega um JSON validado como artefato ao job seguinte, que só então commita.
+4. O parser roda no computador do sócio, sem segredos. Só o JSON validado vai ao repositório; o ciclo no Actions nunca abre um `.xlsx`.
 5. A extração é por **rótulo**, não por posição, e a soma dos produtos é conferida com o total (H19). O protótipo `ferramentas/prototipo/anbima_extrai.py` tem essa lógica com um leitor só da biblioteca padrão. A produção troca o leitor e mantém as regras.
 
 ### 7.4 Demais pontos
@@ -199,7 +199,7 @@ Um número citado é aceito quando corresponde a um fato pelo `id_fato` **e** o 
 
 | Item | Uso estimado | Custo |
 |---|---|---|
-| GitHub privado + Actions | **[I]** Cota grátis de ~2.000 min/mês. Previsto: ~15 rodadas leves (1–2 min cada), 1–3 ciclos completos (o agregado do Tesouro é o mais pesado, a medir no 1º teste), workflows curtos | R$ 0 |
+| GitHub público + Actions | **[I]** Actions sem cobrança em repositório público. Previsto: ~15 rodadas leves (1–2 min cada), 1–3 ciclos completos (o agregado do Tesouro é o mais pesado, a medir no 1º teste), workflows curtos | R$ 0 |
 | Cloudflare Pages + Access + Functions | **[I]** Access grátis até 50 usuários; Functions e builds muito abaixo dos limites grátis | R$ 0 |
 | Domínio | Não precisa (`pages.dev`) | R$ 0 |
 | **Total estimado** | | **R$ 0/mês** |
@@ -282,7 +282,7 @@ Especialista convocado em contexto separado, com os artefatos originais. Veredit
 
 ## 12. Decisões que dependem do sócio
 
-1. ~~Criar o repositório~~: **criado público em 02/12/2026** (DEC-032). Pendente: como o ciclo recebe as planilhas da ANBIMA sem versioná-las no repositório público (ex.: artefato privado ou upload no próprio disparo), a definir na Etapa 7.
+1. ~~Criar o repositório~~: **criado público em 02/12/2026** (DEC-032). Planilhas da ANBIMA: resolvido no PLAN.md, seção 2 (comando local, só o JSON vai ao git).
 2. ~~Modelo da IA~~: **Opus 5.5 confirmado pelo sócio em 02/12/2026** (DEC-033).
 3. **Captação da poupança:** o padrão [P] da seção 3.1.
 

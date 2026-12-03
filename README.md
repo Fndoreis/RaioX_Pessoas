@@ -20,6 +20,8 @@ O projeto está em **planejamento**, pela metodologia AF3. Ainda não há ciclo 
 | [ARQUITETURA.md](ARQUITETURA.md) | Planejamento técnico |
 | [PLAN.md](PLAN.md) | Plano de execução |
 | [TESTS.md](TESTS.md) | Estratégia de testes |
+| [CONFORMIDADE.md](CONFORMIDADE.md) | Autoverificação |
+| [RESUMO_EXECUTIVO.md](RESUMO_EXECUTIVO.md) | Plano para aprovação |
 | [DECISOES.md](DECISOES.md) | Registro de decisões |
 | [UX_PARECER.md](UX_PARECER.md) | Pareceres de UX |
 

@@ -1,6 +1,6 @@
 # SPEC — Raio-X PF (nome provisório), v1 interna
 
-> Etapa 4 (planejamento funcional) do AF3-Planejador. Versão 0.7, 30/11/2026: fontes confirmadas na Etapa 6 (A5 = SGS 20541; A6 com o saldo real como número-símbolo e a captação manual opcional; A8, A9 e A10 com códigos), H09/H13/H17 ajustadas e RN07/RN11 detalhadas em [ARQUITETURA.md](ARQUITETURA.md) (DEC-031). Antes, versão 0.6: bloco Investindo ampliado com a ANBIMA por produto, segmento e região (DEC-029; M4 redefinido, RN23, H19). Antes, versão 0.5: comparação de até 3 UFs na aba Por estado (DEC-028). Antes, versão 0.4 (29/11/2026): painel dividido em Visão geral e abas por bloco, e seletor de edição ‹ ano mês › (DEC-027). Antes, versão 0.3: v0.2 trouxe RN07/RN08 revistas e RN17–RN20 após o 1º parecer de UX; v0.3 traz o redesenho interativo pedido pelo sócio (DEC-024), H13/H14 revistas, RN21–RN22 e H18 (vídeo da edição), após o 2º parecer de UX (UX_PARECER.md).
+> Etapa 4 (planejamento funcional) do AF3-Planejador. Versão 0.8, 02/12/2026: ajustes da autoverificação (Etapa 8) em H04, H05, H06 e H10. Antes, versão 0.7, 30/11/2026: fontes confirmadas na Etapa 6 (A5 = SGS 20541; A6 com o saldo real como número-símbolo e a captação manual opcional; A8, A9 e A10 com códigos), H09/H13/H17 ajustadas e RN07/RN11 detalhadas em [ARQUITETURA.md](ARQUITETURA.md) (DEC-031). Antes, versão 0.6: bloco Investindo ampliado com a ANBIMA por produto, segmento e região (DEC-029; M4 redefinido, RN23, H19). Antes, versão 0.5: comparação de até 3 UFs na aba Por estado (DEC-028). Antes, versão 0.4 (29/11/2026): painel dividido em Visão geral e abas por bloco, e seletor de edição ‹ ano mês › (DEC-027). Antes, versão 0.3: v0.2 trouxe RN07/RN08 revistas e RN17–RN20 após o 1º parecer de UX; v0.3 traz o redesenho interativo pedido pelo sócio (DEC-024), H13/H14 revistas, RN21–RN22 e H18 (vídeo da edição), após o 2º parecer de UX (UX_PARECER.md).
 > Base: [planejamento.md](planejamento.md) (fontes e indicadores), [DECISOES.md](DECISOES.md) (DEC-001 a DEC-021) e [BENCHMARK.md](BENCHMARK.md).
 > Priorização **MoSCoW**: Must (obrigatória na v1), Should (importante; sai se apertar), Could (desejável), Won't (fora da v1).
 
@@ -15,7 +15,7 @@ Responder todo mês, para os sócios, à pergunta **"O brasileiro está poupando
 ### 2.1 Dentro da v1
 
 - Ciclo mensal automático que coleta as 10 fontes automáticas (A1–A10).
-- Formulário para digitar os 6 indicadores manuais (M1–M6), com conferência por IA.
+- Formulário para digitar os indicadores manuais M1–M3, M5, M6 e a captação da poupança, com conferência por IA; M4 (ANBIMA) lido das planilhas pelo comando local (H19).
 - Cálculos: deflação, variações, agregados do Tesouro Direto por UF, idade e gênero.
 - Checagem automática de qualidade e de variações atípicas.
 - Rascunho da leitura do mês feito por IA, revisado e assinado pelo sócio.
@@ -134,7 +134,7 @@ Perfis: **Sócio responsável** (quem opera e assina), **Sócio leitor** (lê a 
 - **Critérios de aceitação:**
   - Dado o Perfil Mensal mais recente, quando o ciclo roda, então soma os cotistas PF varejo do mês e grava a data de referência.
   - Dado o total calculado, quando comparado com o mesmo total no Raio-X Fundos PF do mesmo mês, então a diferença é zero ou explicada.
-- **Prioridade:** Should · **Dependências:** dicionário de dados da CVM (confirmar colunas) · **Restrições:** copiar a lógica, sem importar o RaioX_PF.
+- **Prioridade:** Should · **Dependências:** colunas confirmadas na Etapa 6 (`NR_COTST_PF_VAREJO`, `NR_COTST_PF_PB`) · **Restrições:** copiar a lógica, sem importar o RaioX_PF.
 
 #### H05 — Coletar renda e inflação (IBGE)
 - **História:** Como sócio leitor, quero a renda real e o IPCA, para separar "ganhou menos" de "gastou mais".
@@ -143,12 +143,12 @@ Perfis: **Sócio responsável** (quem opera e assina), **Sócio leitor** (lê a 
 - **Critérios de aceitação:**
   - Dado o ciclo, quando roda, então grava o IPCA de 12 meses e o rendimento médio real habitual (trimestre móvel) com data de referência e tabela SIDRA.
   - Dado o rendimento da PNAD, quando exibido, então tem o selo de pesquisa por amostra.
-- **Prioridade:** Must (IPCA) / Should (renda) · **Dependências:** confirmar as tabelas SIDRA (D7) · **Restrições:** API pública.
+- **Prioridade:** Must (IPCA) / Should (renda) · **Dependências:** tabelas confirmadas na Etapa 6 (SIDRA 1737, 6390, 5436) · **Restrições:** API pública.
 
 ### Épico E2 — Camada manual
 
 #### H06 — Digitar indicadores manuais
-- **História:** Como sócio responsável, quero digitar os indicadores M1 a M6 num formulário com campo de fonte, para incluí-los sem mexer em código.
+- **História:** Como sócio responsável, quero digitar os indicadores M1–M3, M5, M6 e a captação da poupança num formulário com campo de fonte, para incluí-los sem mexer em código.
 - **Objetivo e valor:** traz o contexto que não pode ou não deve ser automatizado.
 - **Regras:** RN01, RN02, RN05, RN14.
 - **Critérios de aceitação:**
@@ -211,7 +211,7 @@ Perfis: **Sócio responsável** (quem opera e assina), **Sócio leitor** (lê a 
 - **Critérios de aceitação:**
   - Dado o rascunho, quando o sócio edita e aprova, então a edição guarda o texto final, o autor e a data, e o selo "rascunho" sai.
   - Dado um texto não aprovado, quando se tenta publicar, então a publicação é recusada.
-- **Prioridade:** Must · **Dependências:** H09 · **Restrições:** a edição pode ser feita no fluxo usado hoje no Raio-X Fundos PF (formulário ou arquivo).
+- **Prioridade:** Must · **Dependências:** H09 · **Restrições:** assinatura pelo workflow `assinar` (texto, sha256 e apelido do sócio; ARQUITETURA, seção 4).
 
 ### Épico E5 — Prévia e publicação
 
