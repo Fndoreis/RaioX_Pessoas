@@ -1,0 +1,57 @@
+# CONTEXTO — Raio-X PF (nome provisório)
+
+> Índice da iniciativa. Atualizado pelo AF3-Planejador.
+
+## Identificação
+
+| Campo | Valor |
+|---|---|
+| Iniciativa | Raio-X PF (nome provisório; ver D1 em planejamento.md) |
+| Pasta | `RaioX_Pessoas` (repositório público no GitHub, DEC-032) |
+| Contexto | AF3 |
+| Beneficiário | Atividade interna AF3 (confirmado pelo sócio em 29/11/2026) |
+| Sócio responsável | Usuário desta sessão (sócio HB/AF3) |
+| Classificação | **Projeto Padrão**, confirmado pelo sócio em 29/11/2026 |
+| Metodologia | METODOLOGIA.md **indisponível**; regra provisória autorizada (ver DECISOES.md, DEC-001) |
+| Projeto relacionado | Raio-X Fundos PF (pasta `RaioX_PF`), **somente consulta, não alterar** |
+
+## Estado do planejamento
+
+| Etapa | Estado |
+|---|---|
+| 0 — Retomada | Concluída (não havia CONTEXTO.md anterior) |
+| 1 — Contextualização e classificação | Concluída (DEC-001 a DEC-007) |
+| 2 — Investigação | Concluída (DEC-008 a DEC-019; hipóteses H1–H4 aceitas; perguntas mínimas no lugar de PERGUNTAS_OBRIGATORIAS.md, conforme DEC-001) |
+| 3 — Discovery e benchmark | Concluída (BENCHMARK.md v0.1; P1 decidida na DEC-020, P2/P3 adotadas na DEC-021) |
+| 4 — Planejamento funcional (SPEC.md) | Concluída: SPEC.md (hoje v0.3), 18 histórias em 8 épicos, todas no padrão mínimo; padrões em DEC-022 |
+| 5 — Protótipo e UX | Concluída: v0.2 rejeitada pelo sócio; redesenho interativo (DEC-024/025); 2º parecer de UX tratado na v0.4 (DEC-026); painel dividido em abas na v0.5 (DEC-027); comparação de até 3 UFs na v0.6 (DEC-028); Investindo com ANBIMA por produto, segmento e região na v0.7 (DEC-029); **v0.7 aprovada pelo sócio em 30/11/2026 (DEC-030)** |
+| 6 — Planejamento técnico | Em andamento: ARQUITETURA.md v0.3 com parecer de Arquitetura e Segurança tratado (DEC-031); repositório público criado em 02/12/2026 (DEC-032); **aguarda o sócio: confirmar o modelo de IA** |
+| 7 — Plano de execução e testes | Pendente |
+| 8 — Autoverificação | Pendente |
+| 9 — Revisão independente | Não aplicável (Padrão) |
+| 10 — Aprovação e transferência | Pendente |
+
+## Artefatos
+
+| Artefato | Versão | Data | Observação |
+|---|---|---|---|
+| planejamento.md | 0.2 | 29/11/2026 | Pergunta central, público, inventário de fontes, 16 indicadores (M6 pela DEC-020), riscos |
+| CONTEXTO.md | 0.1 | 29/11/2026 | Este arquivo |
+| DECISOES.md | 1.0 | 02/12/2026 | Decisões DEC-001 a DEC-032; hipóteses H1–H4 aceitas |
+| SPEC.md | 0.7 | 30/11/2026 | Escopo, 16 indicadores (M4 redefinido; fontes confirmadas), regras RN01–RN23, requisitos não funcionais RNF01–RNF09, histórias H01–H19 |
+| prototipo/index.html | 0.7 | 02/12/2026 | Protótipo navegável descartável, dados fictícios (exceto ANBIMA, real de set/2026); visão geral + abas por bloco, mapa clicável, comparação de até 3 UFs, Investindo por produto/segmento/região, gráficos interativos, aba de vídeo, seletor ‹ ano mês ›. Abrir por servidor local (`.claude/launch.json`) |
+| prototipo/anbima_dados.js | 1.0 | 30/11/2026 | Volume e contas da ANBIMA (Varejo + Private, ref. set/2026) extraídos das planilhas do sócio |
+| dados_manuais/anbima/ | — | 30/11/2026 | Planilhas de Varejo e Private baixadas pelo sócio (camada manual, RN23) |
+| ARQUITETURA.md | 0.3 | 02/12/2026 | Etapa 6: arquitetura, fontes confirmadas, IA, segurança, custos, contratos e parecer de Arquitetura e Segurança |
+| ferramentas/prototipo/ | — | 30/11/2026 | `anbima_extrai.py` e `ler_xlsx.py`: lógica de extração da ANBIMA usada no protótipo, base para o DEV |
+| prototipo/mapa_br.js | 1.0 | 29/11/2026 | Malha das UFs do IBGE convertida em SVG (DEC-025) |
+| UX_PARECER.md | 2.3 | 30/11/2026 | Dois pareceres de UX independentes (v0.1 e v0.3) e tratamento dos achados |
+| BENCHMARK.md | 0.1 | 29/11/2026 | Referências nacionais e internacionais; adotar, evitar, diferenciar; propostas P1–P3 |
+
+## Confidencialidade e fornecedores
+
+Só dados públicos e agregados. IA autorizada: Anthropic (planejamento e execução) e OpenAI (auditoria). Ver DEC-006.
+
+## Publicação
+
+V1 interna, só para os sócios; abertura ao público decidida depois (DEC-007).

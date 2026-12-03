@@ -1,0 +1,9 @@
+# Planilhas originais da ANBIMA: fora do repositório público (DEC-032)
+dados_manuais/**/*.xlsx
+
+# Locais
+.claude/settings.local.json
+__pycache__/
+*.pyc
+.env
+.env.*
