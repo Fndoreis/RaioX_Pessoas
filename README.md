@@ -18,6 +18,8 @@ O projeto está em **planejamento**, pela metodologia AF3. Ainda não há ciclo 
 | [BENCHMARK.md](BENCHMARK.md) | Referências comparáveis |
 | [SPEC.md](SPEC.md) | Requisitos, regras e histórias |
 | [ARQUITETURA.md](ARQUITETURA.md) | Planejamento técnico |
+| [PLAN.md](PLAN.md) | Plano de execução |
+| [TESTS.md](TESTS.md) | Estratégia de testes |
 | [DECISOES.md](DECISOES.md) | Registro de decisões |
 | [UX_PARECER.md](UX_PARECER.md) | Pareceres de UX |
 

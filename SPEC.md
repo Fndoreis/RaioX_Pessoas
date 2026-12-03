@@ -250,7 +250,7 @@ Perfis: **Sócio responsável** (quem opera e assina), **Sócio leitor** (lê a 
   - Dado a primeira carga, quando o painel abre, então números e gráficos animam uma vez só; com "reduzir movimento" ligado, nada anima.
   - Dado a edição, quando aberta, então o veredito mostra a janela de referência (RN19) e cada número-símbolo mostra o seu mês de referência.
   - Dado um celular, quando a edição é aberta, então todo o conteúdo é legível sem rolagem horizontal.
-- **Prioridade:** Must · **Dependências:** H12; protótipo aprovado (Etapa 5): `prototipo/index.html` v0.7 (DEC-030) + `prototipo/mapa_br.js` + `prototipo/anbima_dados.js` · **Restrições:** RNF04, RNF06.
+- **Prioridade:** Must · **Dependências:** H12; protótipo aprovado (Etapa 5): `prototipo/index.html` v0.8 (DEC-034) + `prototipo/mapa_br.js` + `prototipo/anbima_dados.js` · **Restrições:** RNF04, RNF06.
 
 #### H14 — Ver recortes por UF
 - **História:** Como sócio leitor, quero clicar no meu estado num mapa do Brasil e ver inadimplência (A4), investidores no Tesouro Direto (A7) e negativados (M2) do estado comparados ao Brasil, para entender onde estou.

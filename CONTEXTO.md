@@ -24,9 +24,9 @@
 | 2 — Investigação | Concluída (DEC-008 a DEC-019; hipóteses H1–H4 aceitas; perguntas mínimas no lugar de PERGUNTAS_OBRIGATORIAS.md, conforme DEC-001) |
 | 3 — Discovery e benchmark | Concluída (BENCHMARK.md v0.1; P1 decidida na DEC-020, P2/P3 adotadas na DEC-021) |
 | 4 — Planejamento funcional (SPEC.md) | Concluída: SPEC.md (hoje v0.3), 18 histórias em 8 épicos, todas no padrão mínimo; padrões em DEC-022 |
-| 5 — Protótipo e UX | Concluída: v0.2 rejeitada pelo sócio; redesenho interativo (DEC-024/025); 2º parecer de UX tratado na v0.4 (DEC-026); painel dividido em abas na v0.5 (DEC-027); comparação de até 3 UFs na v0.6 (DEC-028); Investindo com ANBIMA por produto, segmento e região na v0.7 (DEC-029); **v0.7 aprovada pelo sócio em 30/11/2026 (DEC-030)** |
-| 6 — Planejamento técnico | Em andamento: ARQUITETURA.md v0.3 com parecer de Arquitetura e Segurança tratado (DEC-031); repositório público criado em 02/12/2026 (DEC-032); modelo Opus 5.5 confirmado (DEC-033); **aguarda aprovação visual da v0.8** |
-| 7 — Plano de execução e testes | Pendente |
+| 5 — Protótipo e UX | Concluída: v0.2 rejeitada pelo sócio; redesenho interativo (DEC-024/025); 2º parecer de UX tratado na v0.4 (DEC-026); painel dividido em abas na v0.5 (DEC-027); comparação de até 3 UFs na v0.6 (DEC-028); Investindo com ANBIMA por produto, segmento e região na v0.7 (DEC-029); **v0.7 aprovada pelo sócio em 30/11/2026 (DEC-030); v0.8 com a identidade AF3 aprovada em 02/12/2026 (DEC-034)** |
+| 6 — Planejamento técnico | Concluída (DEC-034): ARQUITETURA.md v0.3 com parecer de Arquitetura e Segurança tratado (DEC-031); repositório público criado em 02/12/2026 (DEC-032); modelo Opus 5.5 confirmado (DEC-033) |
+| 7 — Plano de execução e testes | Concluída: PLAN.md (8 incrementos, rastreabilidade) e TESTS.md (estratégia, DoD, QA, UX, auditoria OpenAI) |
 | 8 — Autoverificação | Pendente |
 | 9 — Revisão independente | Não aplicável (Padrão) |
 | 10 — Aprovação e transferência | Pendente |
@@ -37,12 +37,14 @@
 |---|---|---|---|
 | planejamento.md | 0.2 | 29/11/2026 | Pergunta central, público, inventário de fontes, 16 indicadores (M6 pela DEC-020), riscos |
 | CONTEXTO.md | 0.1 | 29/11/2026 | Este arquivo |
-| DECISOES.md | 1.1 | 02/12/2026 | Decisões DEC-001 a DEC-033; hipóteses H1–H4 aceitas |
+| DECISOES.md | 1.2 | 02/12/2026 | Decisões DEC-001 a DEC-034; hipóteses H1–H4 aceitas |
 | SPEC.md | 0.7 | 30/11/2026 | Escopo, 16 indicadores (M4 redefinido; fontes confirmadas), regras RN01–RN23, requisitos não funcionais RNF01–RNF09, histórias H01–H19 |
 | prototipo/index.html | 0.8 | 02/12/2026 | Identidade visual da AF3 (DEC-033) sobre a v0.7 aprovada. Protótipo navegável descartável, dados fictícios (exceto ANBIMA, real de set/2026); visão geral + abas por bloco, mapa clicável, comparação de até 3 UFs, Investindo por produto/segmento/região, gráficos interativos, aba de vídeo, seletor ‹ ano mês ›. Abrir por servidor local (`.claude/launch.json`) |
 | prototipo/anbima_dados.js | 1.0 | 30/11/2026 | Volume e contas da ANBIMA (Varejo + Private, ref. set/2026) extraídos das planilhas do sócio |
 | dados_manuais/anbima/ | — | 30/11/2026 | Planilhas de Varejo e Private baixadas pelo sócio (camada manual, RN23) |
 | ARQUITETURA.md | 0.3 | 02/12/2026 | Etapa 6: arquitetura, fontes confirmadas, IA, segurança, custos, contratos e parecer de Arquitetura e Segurança |
+| PLAN.md | 0.1 | 02/12/2026 | Incrementos I0–I7, tarefas, dependências, rastreabilidade; ANBIMA por comando local |
+| TESTS.md | 0.1 | 02/12/2026 | Estratégia de testes, casos por regra, conferência dos números, DoD, QA/UX/auditoria |
 | ferramentas/prototipo/ | — | 30/11/2026 | `anbima_extrai.py` e `ler_xlsx.py`: lógica de extração da ANBIMA usada no protótipo, base para o DEV |
 | prototipo/mapa_br.js | 1.0 | 29/11/2026 | Malha das UFs do IBGE convertida em SVG (DEC-025) |
 | UX_PARECER.md | 2.3 | 30/11/2026 | Dois pareceres de UX independentes (v0.1 e v0.3) e tratamento dos achados |

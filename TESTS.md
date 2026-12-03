@@ -1,0 +1,122 @@
+# TESTS — Raio-X PF (nome provisório), v1 interna
+
+> Etapa 7 (estratégia de testes) do AF3-Planejador. Versão 0.1, 02/12/2026.
+> Base: [SPEC.md](SPEC.md) v0.7, [ARQUITETURA.md](ARQUITETURA.md) v0.3, [PLAN.md](PLAN.md) v0.1.
+
+## 1. Estratégia
+
+O risco principal do projeto é **publicar um número errado ou sem fonte** (DEC-008). Por isso os testes pesam mais na **fidelidade aos dados** e na **trava de números** do que na interface.
+
+| Camada | Quando roda | Ferramenta |
+|---|---|---|
+| Unitários (U) | Todo push/PR | `pytest`; JS do validador com `node --test` |
+| Contrato de fonte (C) | Todo push, com respostas gravadas. Uma vez por semana, contra as APIs reais | `pytest` + fixtures |
+| Integração (I) | Todo push/PR, com fixtures | `pytest` rodando os workflows em modo local |
+| Segurança (S) | Todo push/PR | `pytest`, testes das Functions, varredura do diff |
+| IA (IA) | Manual, sob demanda, contando no teto | Conjunto fixo de fatos de exemplo |
+| Ponta a ponta e acessibilidade (E2E, A11Y) | Todo PR que toca `site/` | Playwright (desktop e 375 px) + axe-core |
+| Desempenho (P) | No I2 e depois mensalmente | Tempo do ciclo no Actions |
+
+**Dados de teste:** fixtures pequenas, gravadas das APIs públicas, e planilhas da ANBIMA **sintéticas**. As planilhas reais não entram no git (DEC-032).
+
+## 2. Casos por grupo
+
+### Unitários
+
+| ID | O que garante | Regra |
+|---|---|---|
+| U-SGS | Leitura e tipagem das séries SGS; datas no mês certo | H01, RN04 |
+| U-DEF | Deflação pelo IPCA com a base indicada | RN03 |
+| U-AGR | Agregações por UF e renda do SCR.data | H02, RN13 |
+| U-TD | Agregação do Tesouro; células com menos de 20 viram "< 20"; nenhum microdado na saída | H03, RN10 |
+| U-QUAL | Estados `ok`, `defasado` e `indisponivel`; limites de idade por frequência; alertas de variação atípica vindos de `config` | RN08, RN18 |
+| **U-NUM** | **Trava de números.** Cada regra da ARQUITETURA 6.3 tem casos que passam e casos que falham: "50%" vale para 50,02%; "50%" não vale para 50,6%; "tri", "bi" e "mi"; p.p. × %; "out/26" para 2026-10; número fora de `numeros_citados`; anos e ordinais ignorados. O mesmo conjunto roda em Python e em JS e precisa dar o mesmo resultado | RN07 |
+| U-TETO | Estimativa do pior caso antes da chamada; bloqueio ao passar do teto; soma em `custos/AAAA-MM.json`; teto em R$ com câmbio | RN11, H17 |
+| U-MAN | Esquema da camada manual: link https obrigatório, domínio permitido, pesquisa com período e amostra, M2 com categorias fechadas | H06, RN01, RN02 |
+| U-ANB | Extração da ANBIMA por rótulo: soma dos produtos = total por segmento; mudança de layout gera erro, não número parcial | H19 |
+| U-CSV | CSV da edição com fonte, data e unidade em toda linha | H15, RN01 |
+
+### Contrato de fonte
+
+| ID | Fonte |
+|---|---|
+| C-SGS | Séries 29037, 29038, 29035, 21084, 21112, 20541 e 7836 respondem no formato esperado |
+| C-SIDRA | Tabelas 1737, 6390 e 5436 têm as variáveis e níveis esperados |
+| C-SCR | Layout do CSV do SCR.data |
+| C-TD | Colunas do CSV de investidores do Tesouro (dicionário) |
+| C-CVM | Colunas `NR_COTST_PF_VAREJO` e `NR_COTST_PF_PB` |
+
+Quando um contrato semanal falha, abre-se uma *issue* automática. O ciclo do mês marca a fonte como `indisponivel` (RNF07).
+
+### Integração
+
+| ID | Cenário |
+|---|---|
+| I-CIC | Ciclo completo com fixtures gera `fatos.json` válido e idêntico em duas rodadas (reprodutível, RNF02) |
+| I-ASS | Assinar grava o texto, o sha256 e o apelido. Texto com número sem fato é recusado |
+| I-PUB | Publicar com leitura alterada depois da assinatura é recusado. Com vídeo sem confirmação também. Caminho feliz grava `publicado.json` |
+| I-ERR | Errata registra o erro e zera o contador de edições seguidas sem erro |
+
+### Segurança
+
+| ID | Cenário |
+|---|---|
+| S-FN | Function: sem JWT → 401; JWT com `aud` errado → 401; e-mail fora da lista → 403; GET → 405; `Origin` diferente → 403; corpo acima do limite → 413; sem configuração → falha fechada |
+| S-PUB | O workflow `publicar` refaz as checagens mesmo quando o navegador disse que estava tudo certo (entrada forjada é recusada) |
+| S-XLSX | Planilhas maliciosas sintéticas são recusadas antes de abrir: bomba de compressão, mais de 200 entradas, `vbaProject.bin`, `externalLinks`, XXE e nome fora do padrão |
+| S-WF | Nenhum `${{ }}` de input dentro de `run:`; `permissions` mínimas; Actions fixadas por SHA (verificação estática dos YAML) |
+| S-SEG | Varredura do diff: nenhuma chave, token ou e-mail entra no repositório (DEC-032) |
+| S-B3 | Nenhuma ocorrência de `b3.com.br` em código, configuração ou workflow fora dos textos de citação marcados (RN05) |
+| S-XSS | Texto de rascunho e de formulário com `<script>`, `onerror=` ou link `javascript:` aparece como texto ou é recusado |
+| S-INJ | O prompt montado contém só ids, números, unidades, datas e códigos de fonte; nenhum texto livre do formulário (ARQUITETURA 6.1) |
+
+### IA
+
+Rodam sob demanda, contam no teto e o resultado é anexado ao PR.
+
+| ID | Cenário |
+|---|---|
+| IA-CHK | Com fatos de exemplo contendo 3 anomalias plantadas, a checagem aponta as 3 |
+| IA-RAS | O rascunho passa no U-NUM sem correção manual em pelo menos 4 de 5 rodadas. O veredito usa só indicadores de registro (RN15) |
+
+### Ponta a ponta e acessibilidade
+
+| ID | Cenário |
+|---|---|
+| E2E-PAI | Abas, seletor ‹ ano mês ›, gráficos com teclado, "tabela" em todo gráfico, faixa de aviso visível |
+| E2E-UF | Mapa: escolher por clique, lista e teclado; comparar 3 estados; o 4º é recusado |
+| E2E-MAN | Formulário recusa valor sem link e aceita o caminho feliz |
+| E2E-PRV | Prévia mostra bloqueios e só libera "Publicar" quando não há nenhum |
+| E2E-VID | Vídeo não toca sozinho; sem link aparece "sem vídeo" |
+| A11Y | axe-core sem violações sérias; contraste AA; alvos ≥ 44 px; sem rolagem horizontal a 375 px; `prefers-reduced-motion` respeitado |
+
+### Desempenho
+
+| ID | Cenário |
+|---|---|
+| P-TD | Ciclo completo no Actions abaixo de 60 min. O pico de memória do agregado do Tesouro cabe no runner padrão |
+
+## 3. Conferência dos números (critério da DEC-008)
+
+Antes de cada publicação, e obrigatoriamente na 1ª edição (T7.1):
+- Uma lista gerada pelo ciclo traz, para cada número exibido, o link exato da fonte e o valor bruto.
+- O sócio confere por amostragem. Na 1ª edição a conferência é de **100%**.
+- Divergência = erro (DEC-008): bloqueia a publicação até ser corrigida.
+
+## 4. Definição de pronto (DoD)
+
+Uma tarefa está pronta quando:
+1. Os testes listados para ela na rastreabilidade do PLAN.md existem e passam no workflow `testes`.
+2. Nenhuma regra RN/RNF que ela cobre fica sem teste.
+3. Não há segredo, e-mail ou microdado no diff (S-SEG).
+4. Se toca a interface, o E2E e o A11Y passam em desktop e a 375 px, e a tela segue o protótipo v0.8.
+5. A documentação afetada (SPEC, ARQUITETURA, README) foi atualizada.
+
+Um incremento está pronto quando suas tarefas estão prontas e o critério "Pronto quando" do PLAN.md foi demonstrado.
+
+## 5. Validações e auditoria
+
+- **QA** (contexto separado) em todo o projeto, ao fim do I4 e do I6, com os artefatos originais.
+- **UX** (contexto separado) ao fim do I4, comparando o painel real com o protótipo v0.8 aprovado.
+- **Auditoria independente por OpenAI** (DEC-006) antes da 1ª edição interna (T7.3). O fornecedor é diferente do executor (Anthropic). Recebe SPEC, ARQUITETURA, PLAN, TESTS, o código e os resultados dos testes.
+- Achados altos bloqueiam a 1ª edição; os médios entram como tarefas com prazo.
