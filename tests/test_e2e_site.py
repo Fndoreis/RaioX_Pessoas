@@ -111,9 +111,13 @@ def test_grafico_vira_tabela(navegador, url):
     pag.close()
 
 
+@pytest.mark.parametrize("fonte_larga", [False, True], ids=["fonte-normal", "fonte-larga"])
 @pytest.mark.parametrize("aba", ["#visao", "#dividas", "#investimentos", "#estado"])
-def test_sem_rolagem_horizontal_a_375px(navegador, url, aba):
+def test_sem_rolagem_horizontal_a_375px(navegador, url, aba, fonte_larga):
+    """Sem as fontes do Google, entra uma fonte reserva mais larga; o painel não pode estourar a tela."""
     pag, erros = _abrir(navegador, url, largura=375, altura=812, hash_=aba)
+    if fonte_larga:
+        pag.add_style_tag(content='*{font-family:"DejaVu Sans",Verdana,sans-serif!important}')
     pag.wait_for_timeout(300)
     assert pag.evaluate("document.documentElement.scrollWidth") <= 375
     assert _sem_erros(erros) == []
