@@ -2,7 +2,7 @@
 
 > **⚠ EM DESENVOLVIMENTO · versão de teste com dados não finais · não use para decisões**
 
-Painel mensal que responde à pergunta **"O brasileiro está poupando, investindo ou se endividando?"**. Ele usa dados abertos e agregados (Banco Central, IBGE, Tesouro Transparente, CVM) e uma camada de contexto digitada à mão, sempre com a fonte citada (ANBIMA, CNC, Serasa, B3).
+Painel mensal que responde à pergunta **"O brasileiro está investindo ou se endividando?"**. Ele usa dados abertos e agregados (Banco Central, IBGE, Tesouro Transparente, CVM) e uma camada de contexto digitada à mão, sempre com a fonte citada (ANBIMA, CNC, Serasa, B3).
 
 ## Situação
 

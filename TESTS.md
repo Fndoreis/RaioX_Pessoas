@@ -1,6 +1,6 @@
 # TESTS — Raio-X PF (nome provisório), v1 interna
 
-> Etapa 7 (estratégia de testes) do AF3-Planejador. Versão 0.1, 02/12/2026.
+> Etapa 7 (estratégia de testes) do AF3-Planejador. Versão 0.2, 02/12/2026: protótipo v0.9 (DEC-036). Antes, versão 0.1, 02/12/2026.
 > Base: [SPEC.md](SPEC.md) v0.7, [ARQUITETURA.md](ARQUITETURA.md) v0.3, [PLAN.md](PLAN.md) v0.1.
 
 ## 1. Estratégia
@@ -109,7 +109,7 @@ Uma tarefa está pronta quando:
 1. Os testes listados para ela na rastreabilidade do PLAN.md existem e passam no workflow `testes`.
 2. Nenhuma regra RN/RNF que ela cobre fica sem teste.
 3. Não há segredo, e-mail ou microdado no diff (S-SEG).
-4. Se toca a interface, o E2E e o A11Y passam em desktop e a 375 px, e a tela segue o protótipo v0.8.
+4. Se toca a interface, o E2E e o A11Y passam em desktop e a 375 px, e a tela segue o protótipo v0.9.
 5. A documentação afetada (SPEC, ARQUITETURA, README) foi atualizada.
 
 Um incremento está pronto quando suas tarefas estão prontas e o critério "Pronto quando" do PLAN.md foi demonstrado.
@@ -117,6 +117,6 @@ Um incremento está pronto quando suas tarefas estão prontas e o critério "Pro
 ## 5. Validações e auditoria
 
 - **QA** (contexto separado) em todo o projeto, ao fim do I4 e do I6, com os artefatos originais.
-- **UX** (contexto separado) ao fim do I4, comparando o painel real com o protótipo v0.8 aprovado.
+- **UX** (contexto separado) ao fim do I4, comparando o painel real com o protótipo v0.9 aprovado.
 - **Auditoria independente por OpenAI** (DEC-006) antes da 1ª edição interna (T7.3). O fornecedor é diferente do executor (Anthropic). Recebe SPEC, ARQUITETURA, PLAN, TESTS, o código e os resultados dos testes.
 - Achados altos bloqueiam a 1ª edição; os médios entram como tarefas com prazo.

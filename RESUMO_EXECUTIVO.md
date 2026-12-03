@@ -1,18 +1,18 @@
 # Resumo executivo — Raio-X PF (nome provisório)
 
-> Etapa 10 do AF3-Planejador: o plano para a aprovação do sócio. 02/12/2026.
+> Etapa 10 do AF3-Planejador: o plano para a aprovação do sócio. Versão 1.1, 02/12/2026, com a mudança da DEC-036. A versão 1.0 foi aprovada na DEC-035.
 > **EM DESENVOLVIMENTO · versão de teste com dados não finais · não use para decisões**
 
 ## Objetivo
 
-Responder todo mês, primeiro para os sócios, à pergunta **"O brasileiro está poupando, investindo ou se endividando?"**. Cada número vem de dados abertos e tem fonte, e a leitura do mês é assinada.
+Responder todo mês, primeiro para os sócios, à pergunta **"O brasileiro está investindo ou se endividando?"**. Cada número vem de dados abertos e tem fonte, e a leitura do mês é assinada.
 
 **Sucesso da v1:** 3 edições internas seguidas sem erro. Depois disso, os sócios decidem se abrem ao público (DEC-008).
 
 ## Escopo
 
 **Dentro da v1:**
-- 16 indicadores em três blocos: Endividando, Poupando e Investindo, mais o contexto (SPEC, seção 3).
+- 16 indicadores em dois blocos, **Dívidas** e **Investimentos** (a poupança está em Investimentos), mais o contexto (SPEC, seção 3).
 - Coleta automática do BCB, IBGE, Tesouro e CVM.
 - Camada manual com fonte: CNC, Serasa, B3, ANBIMA e Relatório de Estabilidade Financeira (REF) do BCB.
 - Rascunho e checagem por IA, revistos e assinados pelo sócio.
@@ -24,12 +24,12 @@ Responder todo mês, primeiro para os sócios, à pergunta **"O brasileiro está
 
 ## Protótipo
 
-`prototipo/index.html` **v0.8, aprovado** (DEC-034):
+`prototipo/index.html` **v0.9, aguardando aprovação** (DEC-036; a v0.8 foi aprovada na DEC-034):
 - identidade visual da AF3;
 - visão geral e abas;
 - seletor ‹ ano mês ›;
 - mapa clicável;
-- Investindo com os dados reais da ANBIMA de set/2026.
+- Investimentos com os dados reais da ANBIMA de set/2026: o total investido (R$ 9,47 tri) é o número do mês.
 
 ## Arquitetura
 
@@ -68,7 +68,7 @@ Prazo livre (DEC-011). Detalhes em PLAN.md e TESTS.md.
 
 ## O que depende do sócio
 
-**Agora:** aprovar o plano (este resumo).
+**Agora:** aprovar a mudança da DEC-036 (protótipo v0.9 e plano revisto). O plano v1.0 já foi aprovado (DEC-035).
 
 **Ao longo da execução:**
 - ligar o Cloudflare Pages e o Access (T0.4);
@@ -83,4 +83,4 @@ Prazo livre (DEC-011). Detalhes em PLAN.md e TESTS.md.
 
 - Etapas 0 a 8 concluídas (CONFORMIDADE.md).
 - Etapa 9 não se aplica (projeto Padrão).
-- Etapa 10: com a aprovação, monto o pacote para o AF3-DEV e registro o estado da transferência.
+- Etapa 10: plano aprovado (DEC-035) e pacote v1.0 gerado. Com a aprovação da DEC-036, gero o adendo v1.1.

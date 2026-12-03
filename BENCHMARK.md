@@ -40,10 +40,10 @@
 
 | # | Prática | Inspirada em | Como aplicar |
 |---|---|---|---|
-| A1 | **Mesmas seções, na mesma ordem, toda edição**, com uma manchete do período | NY Fed | Veredito + Endividando + Poupando + Investindo, sempre iguais (DEC-018) |
+| A1 | **Mesmas seções, na mesma ordem, toda edição**, com uma manchete do período | NY Fed | Veredito + Dívidas + Investimentos, sempre iguais (DEC-018; blocos da DEC-036) |
 | A2 | **Aviso de quebra de série** no gráfico | NY Fed (troca de score), DFA (revisões) | Nota fixa nas séries do SCR.data (jan/2025) e da CVM (Resolução 175) |
 | A3 | **Pesquisa publicada à parte, com campo e amostra** | SHED vs. relatório de dívida do Fed | Selo "pesquisa por amostra" e nada de gráfico misto (já previsto em planejamento.md) |
-| A4 | **Um número-símbolo fácil de lembrar** por bloco | SHED (US$ 400) | Ex.: "comprometimento de renda" em Endividando; "investidores ativos no TD" em Investindo. Escolher na Etapa 4 |
+| A4 | **Um número-símbolo fácil de lembrar** por bloco | SHED (US$ 400) | Adotado: "comprometimento de renda" em Dívidas; "total investido" (ANBIMA) em Investimentos (DEC-036) |
 | A5 | **Dados para baixar** junto com o gráfico | DFA, NY Fed | CSV dos agregados da edição. Atende também à atribuição da ODbL |
 | A6 | **Indicador de vulnerabilidade com critério explícito** | BCB, endividamento de risco | Candidato a indicador manual semestral (ver 2.5) |
 

@@ -1,6 +1,6 @@
 # ARQUITETURA — Raio-X PF (nome provisório), v1 interna
 
-> Etapa 6 (planejamento técnico e viabilidade) do AF3-Planejador. **Versão 0.4, 02/12/2026**: ajustes da autoverificação (Etapa 8): ANBIMA pelo comando local do PLAN.md, workflow `anbima` retirado, textos de "repositório privado" corrigidos. Antes, versão 0.3, 02/12/2026: repositório **público** (DEC-032), sem e-mails nos arquivos, aviso de versão de teste no painel, planilhas da ANBIMA fora do git por ora. Antes, versão 0.2, 30/11/2026: achados do parecer de Arquitetura e Segurança tratados (seção 11). Antes, versão 0.1: primeira proposta.
+> Etapa 6 (planejamento técnico e viabilidade) do AF3-Planejador. **Versão 0.5, 02/12/2026**: blocos Dívidas e Investimentos (DEC-036). A captação manual da poupança sai (seção 3.1) e o total investido da ANBIMA vira número do mês, sem mudança de arquitetura, custo ou risco. Antes, versão 0.4, 02/12/2026: ajustes da autoverificação (Etapa 8): ANBIMA pelo comando local do PLAN.md, workflow `anbima` retirado, textos de "repositório privado" corrigidos. Antes, versão 0.3, 02/12/2026: repositório **público** (DEC-032), sem e-mails nos arquivos, aviso de versão de teste no painel, planilhas da ANBIMA fora do git por ora. Antes, versão 0.2, 30/11/2026: achados do parecer de Arquitetura e Segurança tratados (seção 11). Antes, versão 0.1: primeira proposta.
 > Base: [SPEC.md](SPEC.md) v0.7, protótipo v0.7 aprovado (DEC-030), [DECISOES.md](DECISOES.md) e [planejamento.md](planejamento.md).
 > Legenda: **[F]** fato verificado (com a fonte e a data), **[I]** interpretação a conferir no desenvolvimento, **[P]** padrão do Planejador, contestável.
 
@@ -83,7 +83,7 @@ Verificadas em 30/11/2026 pelas APIs públicas (H2):
 
 **[F]** O catálogo de dados abertos do BCB tem saldos (7836, 1835) e faixas de saldo e de clientes (25109–25145). Não tem série de depósitos, retiradas ou captação. **[I]** A captação aparece no relatório mensal de poupança do BCB.
 
-**[P]** O número-símbolo do Poupando passa a ser o **saldo real da poupança**. A captação líquida vira **campo manual opcional**, digitado do relatório do BCB com link. Não se calcula a captação como variação do saldo, porque essa variação inclui rendimentos.
+**Decidido (DEC-036):** não há mais bloco de poupança. A6 é o **saldo real da poupança**, número oficial do bloco Investimentos. **[P]** A captação líquida sai da v1, porque a ANBIMA (poupança entre os produtos) e o saldo do BCB já cobrem a poupança. Ela não se calcula como variação do saldo, porque essa variação inclui rendimentos.
 
 ## 4. Estado no git (canônico)
 
@@ -284,6 +284,6 @@ Especialista convocado em contexto separado, com os artefatos originais. Veredit
 
 1. ~~Criar o repositório~~: **criado público em 02/12/2026** (DEC-032). Planilhas da ANBIMA: resolvido no PLAN.md, seção 2 (comando local, só o JSON vai ao git).
 2. ~~Modelo da IA~~: **Opus 5.5 confirmado pelo sócio em 02/12/2026** (DEC-033).
-3. **Captação da poupança:** o padrão [P] da seção 3.1.
+3. ~~Captação da poupança~~: sai da v1 (DEC-036, seção 3.1).
 
 O resto está decidido acima como padrão contestável.

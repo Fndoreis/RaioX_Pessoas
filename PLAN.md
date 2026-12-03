@@ -1,7 +1,7 @@
 # PLAN — Raio-X PF (nome provisório), v1 interna
 
-> Etapa 7 (plano de execução) do AF3-Planejador. Versão 0.1, 02/12/2026.
-> Base: [SPEC.md](SPEC.md) v0.7 (H01–H19, RN01–RN23, RNF01–RNF09), [ARQUITETURA.md](ARQUITETURA.md) v0.3, protótipo v0.8 aprovado (DEC-034). Testes em [TESTS.md](TESTS.md).
+> Etapa 7 (plano de execução) do AF3-Planejador. Versão 0.2, 02/12/2026: blocos Dívidas e Investimentos (DEC-036). Antes, versão 0.1, 02/12/2026.
+> Base: [SPEC.md](SPEC.md) v0.9 (H01–H19, RN01–RN23, RNF01–RNF09), [ARQUITETURA.md](ARQUITETURA.md) v0.5, protótipo v0.9 (DEC-036). Testes em [TESTS.md](TESTS.md).
 > **[P]** = padrão do Planejador, contestável.
 
 ## 1. Como ler
@@ -42,7 +42,7 @@ Alternativa descartada: um bucket privado no Cloudflare R2 com upload pela aba. 
 |---|---|---|---|
 | T0.1 | Estrutura do pacote `raiox_pessoas` (Python 3.12), `pyproject`, `requirements` com hash, `config/` (fontes, ia, socios por apelido) | DEV | RNF02 |
 | T0.2 | Workflow `testes` em todo push/PR: lint, testes unitários, teste de domínios proibidos (`b3.com.br`), checagem de e-mail e segredo no diff | DEV | RN05, RNF09, DEC-032 |
-| T0.3 | Mover o protótipo v0.8 para `site/` como base do painel, com os dados lidos de `edicoes/` (ainda fictícios) | DEV | H13 |
+| T0.3 | Mover o protótipo v0.9 para `site/` como base do painel, com os dados lidos de `edicoes/` (ainda fictícios) | DEV | H13 |
 | T0.4 | Projeto no Cloudflare Pages ligado ao repositório. Access no domínio **e** nas URLs de preview | **Sócio** (DEV orienta) | RNF03, E4 |
 | T0.5 | Proteção do ramo `main`: só por PR ou pelos workflows; checagens obrigatórias | **Sócio** | ARQUITETURA 7.2 |
 
@@ -75,7 +75,7 @@ Alternativa descartada: um bucket privado no Cloudflare R2 com upload pela aba. 
 |---|---|---|---|
 | T3.1 | Function de entrada: JWT do Access, lista de e-mails em variável secreta convertida em apelido, POST + Origin, limites de tamanho; falha fechada | DEV | RNF03, ARQUITETURA 7.1 |
 | T3.2 | Token fine-grained (`actions:write`, só este repositório, 90 dias) cadastrado como segredo da Function | **Sócio** | RN16, E9 |
-| T3.3 | Aba "Dados manuais" real: M1, M2 (tabela colada), M3, M5, M6 e a captação da poupança, com link obrigatório; workflow `dados-manuais` valida o esquema e grava `manual/AAAA-MM.json` | DEV | H06, RN01, RN02, RN14 |
+| T3.3 | Aba "Dados manuais" real: M1, M2 (tabela colada), M3, M5 e M6, com link obrigatório; workflow `dados-manuais` valida o esquema e grava `manual/AAAA-MM.json` | DEV | H06, RN01, RN02, RN14 |
 | T3.4 | Comando local `anbima` (seção 2) com o parser endurecido e a extração por rótulo (base: `ferramentas/prototipo/`) | DEV | H19, RN23 |
 
 ### I4 — Painel com dados reais
@@ -85,7 +85,7 @@ Alternativa descartada: um bucket privado no Cloudflare R2 com upload pela aba. 
 | T4.1 | Visão geral, abas e seletor ‹ ano mês › lendo `edicoes/` | DEV | H13, RN04, RN19 |
 | T4.2 | Gráficos com datas reais, tabela equivalente, cor neutra nas variações, notas de quebra | DEV | RN12, RN17, RN20, RNF04 |
 | T4.3 | Mapa por UF e comparação de até 3 estados | DEV | H14, RN22 |
-| T4.4 | Investindo com a ANBIMA (produto, segmento, região) | DEV | H19, RN23 |
+| T4.4 | Investimentos com a ANBIMA: total investido como número do mês; produto, segmento e região | DEV | H19, RN23 |
 | T4.5 | CSV da edição, com crédito às fontes | DEV | H15 |
 | T4.6 | Renderização só com `textContent`; links manuais de domínios permitidos | DEV | ARQUITETURA 6.1 |
 

@@ -7,17 +7,18 @@
 
 ## 1. Pergunta central (escolhida)
 
-**"O brasileiro está poupando, investindo ou se endividando?"**
+**"O brasileiro está investindo ou se endividando?"**
+
+> Até 02/12/2026 a pergunta era "O brasileiro está poupando, investindo ou se endividando?". Mudou a pedido do sócio (DEC-036).
 
 A 1ª versão só mostra o que ajuda a responder essa pergunta. O que não ajuda (Pix, juros por modalidade, apostas, golpes) fica para versões futuras.
 
-A resposta é montada em três blocos, sempre na mesma ordem:
+A resposta é montada em dois blocos, sempre na mesma ordem (DEC-036):
 
 | Bloco | O que mostra |
 |---|---|
-| **Endividando** | Tamanho da dívida, quanto da renda ela consome e quanto está atrasado |
-| **Poupando** | Saldo da poupança e quanto entra ou sai dela |
-| **Investindo** | Quantas pessoas físicas investem e onde (Tesouro Direto, fundos, B3) |
+| **Dívidas** | Tamanho da dívida, quanto da renda ela consome e quanto está atrasado |
+| **Investimentos** | Quanto as pessoas físicas têm investido, inclusive na poupança, e onde; quantas investem (Tesouro Direto, fundos, B3) |
 | **Contexto** | Renda real e inflação, para separar o efeito de "ganhou menos" do de "gastou mais" |
 
 Ressalva importante: **não existe uma série mensal oficial de "taxa de poupança das famílias"**. Cada bloco responde por indicadores aproximados, e o painel precisa dizer isso com clareza.
@@ -97,7 +98,7 @@ Regra de exibição: **todo número de pesquisa (P) leva um selo "pesquisa por a
 
 ### Riscos
 
-1. **A pergunta é maior que os dados.** Não há série mensal de poupança das famílias. "Poupando" depende de saldo e captação da poupança mais o fluxo de investimento: é uma aproximação, e o painel precisa dizer isso.
+1. **A pergunta é maior que os dados.** *(Atenuado em 02/12/2026, DEC-036: a poupança entrou em Investimentos.)* Não há série mensal de poupança das famílias. "Poupando" depende de saldo e captação da poupança mais o fluxo de investimento: é uma aproximação, e o painel precisa dizer isso.
 2. **Comparar o que não se compara.** Endividamento do BCB (dívida ÷ renda), CNC (% de famílias que se dizem endividadas) e Serasa (CPFs negativados) medem coisas diferentes. Os números parecem contraditórios (ex.: CNC ~82% de famílias "endividadas" contra 39% na Febraban). É preciso explicar a diferença, ou o leitor vai concluir que uma fonte está errada.
 3. **Defasagens diferentes.** O endividamento do BCB sai até 8 semanas depois; SCR.data ~30 dias; PNAD em trimestre móvel; ANBIMA semestral. Cada número precisa mostrar o **mês de referência**, não o mês da edição.
 4. **Recortes desiguais.** Idade e gênero só existem no Tesouro Direto, PNAD, Serasa, B3 e nos relatórios do BCB. O crédito por UF (SCR.data) não tem idade nem gênero. Um "retrato por estado, idade e gênero" completo não fecha só com fontes automáticas.

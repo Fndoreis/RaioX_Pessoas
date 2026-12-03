@@ -1,12 +1,12 @@
 # SPEC — Raio-X PF (nome provisório), v1 interna
 
-> Etapa 4 (planejamento funcional) do AF3-Planejador. Versão 0.8, 02/12/2026: ajustes da autoverificação (Etapa 8) em H04, H05, H06 e H10. Antes, versão 0.7, 30/11/2026: fontes confirmadas na Etapa 6 (A5 = SGS 20541; A6 com o saldo real como número-símbolo e a captação manual opcional; A8, A9 e A10 com códigos), H09/H13/H17 ajustadas e RN07/RN11 detalhadas em [ARQUITETURA.md](ARQUITETURA.md) (DEC-031). Antes, versão 0.6: bloco Investindo ampliado com a ANBIMA por produto, segmento e região (DEC-029; M4 redefinido, RN23, H19). Antes, versão 0.5: comparação de até 3 UFs na aba Por estado (DEC-028). Antes, versão 0.4 (29/11/2026): painel dividido em Visão geral e abas por bloco, e seletor de edição ‹ ano mês › (DEC-027). Antes, versão 0.3: v0.2 trouxe RN07/RN08 revistas e RN17–RN20 após o 1º parecer de UX; v0.3 traz o redesenho interativo pedido pelo sócio (DEC-024), H13/H14 revistas, RN21–RN22 e H18 (vídeo da edição), após o 2º parecer de UX (UX_PARECER.md).
+> Etapa 4 (planejamento funcional) do AF3-Planejador. **Versão 0.9, 02/12/2026**: mudança depois da aprovação, a pedido do sócio (DEC-036). São dois blocos sem gerúndio, **Dívidas** e **Investimentos**, e a poupança entra em Investimentos. A pergunta passa a ser "O brasileiro está investindo ou se endividando?". O número do mês de Investimentos é o total investido (M4, ANBIMA), e a captação manual da poupança sai da v1. Antes, versão 0.8, 02/12/2026: ajustes da autoverificação (Etapa 8) em H04, H05, H06 e H10. Antes, versão 0.7, 30/11/2026: fontes confirmadas na Etapa 6 (A5 = SGS 20541; A6 com o saldo real como número-símbolo e a captação manual opcional; A8, A9 e A10 com códigos), H09/H13/H17 ajustadas e RN07/RN11 detalhadas em [ARQUITETURA.md](ARQUITETURA.md) (DEC-031). Antes, versão 0.6: bloco Investimentos ampliado com a ANBIMA por produto, segmento e região (DEC-029; M4 redefinido, RN23, H19). Antes, versão 0.5: comparação de até 3 UFs na aba Por estado (DEC-028). Antes, versão 0.4 (29/11/2026): painel dividido em Visão geral e abas por bloco, e seletor de edição ‹ ano mês › (DEC-027). Antes, versão 0.3: v0.2 trouxe RN07/RN08 revistas e RN17–RN20 após o 1º parecer de UX; v0.3 traz o redesenho interativo pedido pelo sócio (DEC-024), H13/H14 revistas, RN21–RN22 e H18 (vídeo da edição), após o 2º parecer de UX (UX_PARECER.md).
 > Base: [planejamento.md](planejamento.md) (fontes e indicadores), [DECISOES.md](DECISOES.md) (DEC-001 a DEC-021) e [BENCHMARK.md](BENCHMARK.md).
 > Priorização **MoSCoW**: Must (obrigatória na v1), Should (importante; sai se apertar), Could (desejável), Won't (fora da v1).
 
 ## 1. Objetivo e critério de sucesso
 
-Responder todo mês, para os sócios, à pergunta **"O brasileiro está poupando, investindo ou se endividando?"** com dados abertos, uma fonte em cada número e uma leitura assinada.
+Responder todo mês, para os sócios, à pergunta **"O brasileiro está investindo ou se endividando?"** com dados abertos, uma fonte em cada número e uma leitura assinada.
 
 **Sucesso da v1 (DEC-008):** 3 edições internas **seguidas** sem erro. Erro é um número diferente da fonte oficial na mesma data de referência, ou um número sem fonte ou link. Atingido o critério, os sócios decidem se abrem ao público.
 
@@ -15,12 +15,12 @@ Responder todo mês, para os sócios, à pergunta **"O brasileiro está poupando
 ### 2.1 Dentro da v1
 
 - Ciclo mensal automático que coleta as 10 fontes automáticas (A1–A10).
-- Formulário para digitar os indicadores manuais M1–M3, M5, M6 e a captação da poupança, com conferência por IA; M4 (ANBIMA) lido das planilhas pelo comando local (H19).
+- Formulário para digitar os indicadores manuais M1–M3, M5 e M6, com conferência por IA; M4 (ANBIMA) lido das planilhas pelo comando local (H19).
 - Cálculos: deflação, variações, agregados do Tesouro Direto por UF, idade e gênero.
 - Checagem automática de qualidade e de variações atípicas.
 - Rascunho da leitura do mês feito por IA, revisado e assinado pelo sócio.
 - Prévia, publicação por botão e histórico de edições.
-- Painel interno (Cloudflare Pages + Access): veredito, três blocos e contexto, com fontes, selos, notas e CSV.
+- Painel interno (Cloudflare Pages + Access): veredito, dois blocos (Dívidas e Investimentos) e contexto, com fontes, selos, notas e CSV.
 - Registro de erros por edição e contador de edições seguidas sem erro.
 
 ### 2.2 Fora da v1 (Won't)
@@ -31,24 +31,27 @@ Painel público e marca; nome definitivo (H1); Pix; Observatório Febraban; perg
 
 | ID | Bloco | Indicador | Fonte | Natureza | Tipo |
 |---|---|---|---|---|---|
-| A1 | Endividando | Endividamento ÷ renda de 12 meses (com e sem imobiliário) | BCB SGS 29037/29038 | R | Auto |
-| A2 | Endividando | Comprometimento de renda com o serviço da dívida | BCB SGS 29035 | R | Auto |
-| A3 | Endividando | Inadimplência PF > 90 dias (total e recursos livres) | BCB SGS 21084/21112 | R | Auto |
-| A4 | Endividando | Inadimplência e carteira PF por UF e por faixa de renda | BCB SCR.data | R | Auto |
-| A5 | Endividando | Saldo real de crédito PF | BCB SGS 20541 + IPCA | R | Auto |
-| A6 | Poupando | Saldo real da poupança (auto) e captação líquida (manual opcional, do relatório mensal de poupança do BCB) | BCB SGS 7836 + IPCA; captação digitada com link | R | Auto + manual |
-| A7 | Investindo | Investidores ativos e novos no Tesouro Direto, por UF, idade e gênero | Tesouro Transparente | R | Auto |
-| A8 | Investindo | Cotistas PF varejo em fundos | CVM, Perfil Mensal (`NR_COTST_PF_VAREJO`, `NR_COTST_PF_PB`) | R | Auto |
+| A1 | Dívidas | Endividamento ÷ renda de 12 meses (com e sem imobiliário) | BCB SGS 29037/29038 | R | Auto |
+| A2 | Dívidas | Comprometimento de renda com o serviço da dívida | BCB SGS 29035 | R | Auto |
+| A3 | Dívidas | Inadimplência PF > 90 dias (total e recursos livres) | BCB SGS 21084/21112 | R | Auto |
+| A4 | Dívidas | Inadimplência e carteira PF por UF e por faixa de renda | BCB SCR.data | R | Auto |
+| A5 | Dívidas | Saldo real de crédito PF | BCB SGS 20541 + IPCA | R | Auto |
+| A6 | Investimentos | Saldo real da poupança (sai antes da ANBIMA; inclui toda a poupança) | BCB SGS 7836 + IPCA | R | Auto |
+| A7 | Investimentos | Investidores ativos e novos no Tesouro Direto, por UF, idade e gênero | Tesouro Transparente | R | Auto |
+| A8 | Investimentos | Cotistas PF varejo em fundos | CVM, Perfil Mensal (`NR_COTST_PF_VAREJO`, `NR_COTST_PF_PB`) | R | Auto |
 | A9 | Contexto | Rendimento médio real habitual | IBGE, PNAD Contínua (SIDRA 6390 Brasil; 5436 UF) | P | Auto |
 | A10 | Contexto | IPCA de 12 meses | IBGE, SIDRA 1737 | Índice | Auto |
-| M1 | Endividando | % de famílias endividadas e em atraso | CNC PEIC | P | Manual |
-| M2 | Endividando | Nº e % de adultos negativados, por UF, idade e gênero | Serasa | R (privado) | Manual |
-| M3 | Investindo | Investidores PF na B3 | B3 (digitado à mão) | R | Manual |
-| M4 | Investindo | Volume investido pelas PF e nº de contas, por produto (12 grupos), segmento (varejo tradicional, alta renda, private) e região (SP, RJ, MG, ES, Sul, Centro-Oeste, Nordeste, Norte); mensal | ANBIMA, Estatísticas de Varejo e de Private (consolidado) | R (declarado) | Manual (planilha baixada pelo sócio, lida do disco) |
+| M1 | Dívidas | % de famílias endividadas e em atraso | CNC PEIC | P | Manual |
+| M2 | Dívidas | Nº e % de adultos negativados, por UF, idade e gênero | Serasa | R (privado) | Manual |
+| M3 | Investimentos | Investidores PF na B3 | B3 (digitado à mão) | R | Manual |
+| M4 | Investimentos | Volume investido pelas PF e nº de contas, por produto (12 grupos), segmento (varejo tradicional, alta renda, private) e região (SP, RJ, MG, ES, Sul, Centro-Oeste, Nordeste, Norte); mensal | ANBIMA, Estatísticas de Varejo e de Private (consolidado) | R (declarado) | Manual (planilha baixada pelo sócio, lida do disco) |
 | M5 | Contexto anual | % que investe e % sem reserva de emergência | ANBIMA Raio X | P | Manual |
-| M6 | Endividando | Pessoas em endividamento de risco | BCB, REF | R | Manual |
+| M6 | Dívidas | Pessoas em endividamento de risco | BCB, REF | R | Manual |
 
-**Números-símbolo (DEC-021, P2)**, padrão proposto e contestável: **Endividando → A2** (comprometimento de renda); **Poupando → A6** (saldo real da poupança; a captação líquida não existe como série aberta, DEC-031); **Investindo → A7** (investidores ativos no Tesouro Direto).
+**Números-símbolo (DEC-021, P2; DEC-036):**
+- **Dívidas → A2** (comprometimento de renda).
+- **Investimentos → M4, total investido** pelas pessoas físicas (ANBIMA, varejo e private, inclusive poupança; R$ 9,47 tri em set/2026). A série e a variação aparecem a partir do 2º mês de planilhas. Se a planilha do mês não for baixada, o número sai com o selo de defasagem (RN18).
+- A7 (Tesouro Direto) vira uma seção do bloco Investimentos. A6 (saldo real da poupança) é um número oficial do bloco.
 
 ## 4. Regras de negócio
 
@@ -68,7 +71,7 @@ Painel público e marca; nome definitivo (H1); Pix; Observatório Febraban; perg
 | RN12 | Quebras de série ganham nota fixa no gráfico (SCR.data em jan/2025; CVM com a Resolução 175; outras que surgirem). |
 | RN13 | A v1 só usa os recortes do SCR.data por **UF** e **faixa de renda/porte**. |
 | RN14 | O M1 (PEIC) aparece sempre com a definição de "família endividada" da CNC ao lado (BENCHMARK, E2). |
-| RN15 | O veredito do mês se apoia **só em indicadores de registro (R)**. Pesquisas e fontes privadas servem de contexto (BENCHMARK, E5). |
+| RN15 | O veredito do mês se apoia **só em indicadores de registro (R)**, inclusive o total investido da ANBIMA (M4, registro declarado pelas instituições). Pesquisas e fontes privadas servem de contexto (BENCHMARK, E5). |
 | RN16 | Chaves e tokens ficam só nos segredos do GitHub e da Cloudflare, cadastrados pelo sócio. Nunca aparecem em código, log, prévia ou CSV. |
 | RN17 | Variações aparecem em **cor neutra**, com seta e texto ("subiu 0,3 ponto percentual"). Não há cor de "bom" ou "ruim"; juízo de valor só no texto assinado. Rankings por UF usam uma cor só. (UX, achado 3) |
 | RN18 | **Defasagem.** Cada indicador tem frequência (mensal, trimestral, semestral, anual) e limite de idade em `config` (padrão: 3, 4, 7 e 13 meses). Acima do limite, o indicador ganha o selo "dado de X meses atrás" e gera alerta na prévia. (UX, achado 8) |
@@ -100,7 +103,7 @@ Perfis: **Sócio responsável** (quem opera e assina), **Sócio leitor** (lê a 
 
 #### H01 — Coletar séries do BCB (SGS)
 - **História:** Como sócio responsável, quero que o ciclo baixe as séries do SGS de A1, A2, A3, A5 e A6, para não digitar dados oficiais.
-- **Objetivo e valor:** é o núcleo do bloco Endividando; sem isso não há veredito.
+- **Objetivo e valor:** é o núcleo do bloco Dívidas; sem isso não há veredito.
 - **Regras:** RN01, RN04, RN07 (fatos), RNF07.
 - **Critérios de aceitação:**
   - Dado o ciclo de uma edição, quando ele roda, então cada série é gravada com valor, data de referência, código SGS e link.
@@ -119,7 +122,7 @@ Perfis: **Sócio responsável** (quem opera e assina), **Sócio leitor** (lê a 
 
 #### H03 — Agregar investidores do Tesouro Direto
 - **História:** Como sócio leitor, quero ver quantos investidores ativos e novos o Tesouro Direto tem por UF, faixa etária e gênero, para medir quem está investindo.
-- **Objetivo e valor:** número-símbolo do bloco Investindo e único retrato demográfico automático.
+- **Objetivo e valor:** seção Tesouro Direto do bloco Investimentos e único retrato demográfico automático.
 - **Regras:** RN01, RN10, RNF08.
 - **Critérios de aceitação:**
   - Dado o CSV do ano corrente, quando o ciclo roda, então gera totais de ativos e de novos no mês por UF, faixa etária (até 24, 25–34, 35–44, 45–59, 60+) e gênero, excluindo pessoas jurídicas (data de adesão 1900), instituições de caridade (gênero "N") e idades "00*".
@@ -128,7 +131,7 @@ Perfis: **Sócio responsável** (quem opera e assina), **Sócio leitor** (lê a 
 - **Prioridade:** Must · **Dependências:** nenhuma · **Restrições:** arquivo de ~410 MB; contar investidores por código único (há uma linha por instituição).
 
 #### H04 — Coletar cotistas PF em fundos (CVM)
-- **História:** Como sócio leitor, quero o número de cotistas PF varejo em fundos, para completar o bloco Investindo.
+- **História:** Como sócio leitor, quero o número de cotistas PF varejo em fundos, para completar o bloco Investimentos.
 - **Objetivo e valor:** segunda medida de investimento, de registro.
 - **Regras:** RN01, RN12.
 - **Critérios de aceitação:**
@@ -148,7 +151,7 @@ Perfis: **Sócio responsável** (quem opera e assina), **Sócio leitor** (lê a 
 ### Épico E2 — Camada manual
 
 #### H06 — Digitar indicadores manuais
-- **História:** Como sócio responsável, quero digitar os indicadores M1–M3, M5, M6 e a captação da poupança num formulário com campo de fonte, para incluí-los sem mexer em código.
+- **História:** Como sócio responsável, quero digitar os indicadores M1–M3, M5 e M6 num formulário com campo de fonte, para incluí-los sem mexer em código.
 - **Objetivo e valor:** traz o contexto que não pode ou não deve ser automatizado.
 - **Regras:** RN01, RN02, RN05, RN14.
 - **Critérios de aceitação:**
@@ -168,8 +171,8 @@ Perfis: **Sócio responsável** (quem opera e assina), **Sócio leitor** (lê a 
 - **Prioridade:** Should · **Dependências:** H06, H09 · **Restrições:** teto de IA (RN11).
 
 #### H19 — Ler as planilhas da ANBIMA do disco
-- **História:** Como sócio responsável, quero salvar as planilhas de Varejo e Private da ANBIMA numa pasta e ver o painel montar o Investindo sozinho, para não digitar dezenas de números por mês.
-- **Objetivo e valor:** alimenta o bloco Investindo por produto, segmento e região sem coleta automatizada.
+- **História:** Como sócio responsável, quero salvar as planilhas de Varejo e Private da ANBIMA numa pasta e ver o painel montar o bloco Investimentos sozinho, para não digitar dezenas de números por mês.
+- **Objetivo e valor:** alimenta o número do mês de Investimentos (total investido) e o bloco por produto, segmento e região, sem coleta automatizada.
 - **Regras:** RN01, RN14, RN23.
 - **Critérios de aceitação:**
   - Dadas as duas planilhas do mês nas pastas, quando o pipeline roda, então extrai volume (R$ milhões) e nº de contas por produto, segmento e região, e a soma dos produtos confere com o total de cada segmento.
@@ -198,7 +201,7 @@ Perfis: **Sócio responsável** (quem opera e assina), **Sócio leitor** (lê a 
 - **Objetivo e valor:** reduz o trabalho mensal; o veredito responde à pergunta central.
 - **Regras:** RN06, RN07, RN11, RN15.
 - **Critérios de aceitação:**
-  - Dado os fatos do mês, quando o rascunho é gerado, então tem uma frase-veredito e um parágrafo por bloco (Endividando, Poupando, Investindo), cada número com a fonte.
+  - Dado os fatos do mês, quando o rascunho é gerado, então tem uma frase-veredito e um parágrafo por bloco (Dívidas, Investimentos), cada número com a fonte.
   - Dado um número no rascunho que não está nos fatos, quando a validação roda, então ele é marcado e a prévia mostra o aviso.
   - Dado o veredito, quando verificado, então só cita indicadores de registro.
   - Dado que o teto mensal de IA seria ultrapassado, quando se pede o rascunho, então ele não é gerado e o sócio é avisado.
@@ -237,12 +240,12 @@ Perfis: **Sócio responsável** (quem opera e assina), **Sócio leitor** (lê a 
 ### Épico E6 — Painel interno
 
 #### H13 — Ver a edição: veredito, blocos e contexto
-- **História:** Como sócio leitor, quero abrir a edição e ler o veredito, os números-símbolo e os três blocos, para entender o mês em poucos minutos.
+- **História:** Como sócio leitor, quero abrir a edição e ler o veredito, os números-símbolo e os dois blocos, para entender o mês em poucos minutos.
 - **Objetivo e valor:** é o produto.
 - **Regras:** RN01–RN04, RN10, RN14, RN15, RN17–RN20.
 - **Critérios de aceitação:**
-  - Dado uma edição publicada, quando aberta, então a aba **Visão geral** mostra só o essencial: manchete (1ª frase do veredito), os 3 números-símbolo em cartões com gráfico interativo e link para o bloco, um retrato resumido por estado (mini mapa + 3 maiores e 3 menores) e o CSV.
-  - Dado a navegação, quando o leitor escolhe uma aba, então há uma aba por bloco (**Endividando**, **Poupando**, **Investindo**), cada uma com o número do mês em gráfico grande, os números oficiais do bloco e, separadas, as pesquisas do bloco; e a aba **Por estado** com o mapa completo (H14). Prévia, Dados manuais e Histórico ficam agrupados como "Gestão".
+  - Dado uma edição publicada, quando aberta, então a aba **Visão geral** mostra só o essencial: manchete (1ª frase do veredito), os 2 números-símbolo em cartões com link para o bloco (A2 com gráfico interativo; o total investido com a divisão por segmento e, a partir do 2º mês, a série), um cartão de contexto (IPCA e renda), um retrato resumido por estado (mini mapa + 3 maiores e 3 menores) e o CSV.
+  - Dado a navegação, quando o leitor escolhe uma aba, então há uma aba por bloco (**Dívidas**, **Investimentos**), cada uma com o número do mês em destaque (Investimentos traz também a seção do Tesouro Direto), os números oficiais do bloco e, separadas, as pesquisas do bloco; e a aba **Por estado** com o mapa completo (H14). Prévia, Dados manuais e Histórico ficam agrupados como "Gestão".
   - Dado o seletor de edição, quando usado, então funciona como ‹ ano ▾ mês ▾ ›: as setas vão para a edição anterior ou seguinte (desativadas nas pontas), e meses sem edição aparecem desativados.
   - Dado qualquer aba de leitura, quando aberta num computador, então cabe em cerca de duas telas de rolagem.
   - Dado um número-símbolo, quando o leitor toca nele ou no ⓘ ao lado de qualquer número, então abre uma janela com fonte, link, data de referência, data da coleta e natureza (registro administrativo, registro privado ou pesquisa).
@@ -250,7 +253,7 @@ Perfis: **Sócio responsável** (quem opera e assina), **Sócio leitor** (lê a 
   - Dado a primeira carga, quando o painel abre, então números e gráficos animam uma vez só; com "reduzir movimento" ligado, nada anima.
   - Dado a edição, quando aberta, então o veredito mostra a janela de referência (RN19) e cada número-símbolo mostra o seu mês de referência.
   - Dado um celular, quando a edição é aberta, então todo o conteúdo é legível sem rolagem horizontal.
-- **Prioridade:** Must · **Dependências:** H12; protótipo aprovado (Etapa 5): `prototipo/index.html` v0.8 (DEC-034) + `prototipo/mapa_br.js` + `prototipo/anbima_dados.js` · **Restrições:** RNF04, RNF06.
+- **Prioridade:** Must · **Dependências:** H12; protótipo aprovado (Etapa 5): `prototipo/index.html` v0.9 (DEC-036) + `prototipo/mapa_br.js` + `prototipo/anbima_dados.js` · **Restrições:** RNF04, RNF06.
 
 #### H14 — Ver recortes por UF
 - **História:** Como sócio leitor, quero clicar no meu estado num mapa do Brasil e ver inadimplência (A4), investidores no Tesouro Direto (A7) e negativados (M2) do estado comparados ao Brasil, para entender onde estou.
@@ -318,7 +321,7 @@ Perfis: **Sócio responsável** (quem opera e assina), **Sócio leitor** (lê a 
 | A8 | H04 |
 | A9, A10 | H05, H08 |
 | M1–M6 | H06, H07, H14 (M2), H19 (M4) |
-| DEC-029 (Investindo com ANBIMA) | H19, H13 |
+| DEC-029 e DEC-036 (Investimentos com ANBIMA) | H19, H13 |
 | DEC-031 (arquitetura, fontes, IA) | H01, H09, H11, H17, H19 |
 | DEC-008 (sucesso) | H16 |
 | DEC-012/013 (IA) | H07, H09, H17 |

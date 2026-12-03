@@ -52,7 +52,7 @@ h2{margin:0;font-family:'Space Grotesk',Inter,sans-serif;font-size:21px;line-hei
 .chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.12);color:#fff}
 .chip.cl{background:var(--linha);color:var(--texto)}
 .hero .meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}@media(max-width:900px){.kpis{grid-template-columns:1fr}}
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}@media(max-width:760px){.kpis{grid-template-columns:1fr}}
 .kpi .topo-kpi{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
 .bloco{font-size:13px;font-weight:800;letter-spacing:.08em;color:var(--azul)}
 .seta{font-size:13px;font-weight:700;color:var(--texto);background:var(--linha);border-radius:999px;padding:3px 10px;white-space:nowrap}
@@ -189,7 +189,7 @@ footer{font-size:13px;line-height:19px;color:var(--cinza);border-top:1px solid v
 <div class="faixa-proto" role="note">EM DESENVOLVIMENTO · versão de teste com dados não finais · não use para decisões</div>
 <header class="topo"><div class="cont">
   <div class="marca">Raio-X PF</div>
-  <div class="sub">O brasileiro está poupando, investindo ou se endividando? · dados públicos do BCB, IBGE, Tesouro, CVM e ANBIMA</div>
+  <div class="sub">O brasileiro está investindo ou se endividando? · dados públicos do BCB, IBGE, Tesouro, CVM e ANBIMA</div>
   <div class="produzido" style="margin-top:14px">Produzido por <img src="assets/logo-af3.png" alt="AF3" width="100" height="38"></div>
   <div class="topo-linha linha-db">
     <div class="data-sel" role="group" aria-label="Escolha da edição">
@@ -204,9 +204,8 @@ footer{font-size:13px;line-height:19px;color:var(--cinza);border-top:1px solid v
 <div class="barra-abas"><div class="cont">
   <nav class="abas" aria-label="Seções">
     <a href="#visao" data-aba="visao">Visão geral</a>
-    <a href="#endividando" data-aba="endividando">Endividando</a>
-    <a href="#poupando" data-aba="poupando">Poupando</a>
-    <a href="#investindo" data-aba="investindo">Investindo</a>
+    <a href="#dividas" data-aba="dividas">Dívidas</a>
+    <a href="#investimentos" data-aba="investimentos">Investimentos</a>
     <a href="#estado" data-aba="estado">Por estado</a>
     <a href="#video" data-aba="video">▶ Vídeo</a>
     <span class="sep" aria-hidden="true">Gestão</span>
@@ -217,9 +216,8 @@ footer{font-size:13px;line-height:19px;color:var(--cinza);border-top:1px solid v
 </div></div>
 
 <main class="cont" id="aba-visao"></main>
-<main class="cont" id="aba-endividando" hidden></main>
-<main class="cont" id="aba-poupando" hidden></main>
-<main class="cont" id="aba-investindo" hidden></main>
+<main class="cont" id="aba-dividas" hidden></main>
+<main class="cont" id="aba-investimentos" hidden></main>
 <main class="cont" id="aba-estado" hidden></main>
 
 <main class="cont" id="aba-video" hidden>
@@ -350,39 +348,34 @@ const bF=f=>`<button class="ib" type="button" data-fonte="${regF(f)}" aria-label
 // ================= dados fictícios =================
 // séries de 15 meses; a edição de fev/2027 termina no índice 13, a de mar/2027 no 14
 const IND={
- A2:{b:'ENDIVIDANDO',aba:'endividando',nome:'da renda vai para pagar dívidas',dec:1,un:'%',nat:'r',fonte:'BCB, SGS 29035',ref0:'2026-11',
+ A2:{b:'DÍVIDAS',aba:'dividas',nome:'da renda vai para pagar dívidas',dec:1,un:'%',nat:'r',fonte:'BCB, SGS 29035',ref0:'2026-11',
   s15:[27.0,27.1,27.2,27.1,27.1,27.0,27.0,27.1,27.0,27.0,27.4,27.5,27.8,28.1,28.3],fmt:v=>F(v)+'%',
   seta:(v,p)=>`${v>=p?'▲':'▼'} ${F(Math.abs(v-p))} ponto no mês`},
- A6:{b:'POUPANDO',aba:'poupando',dec:1,un:'R$ bi',nat:'r',fonte:'BCB (captação a confirmar)',ref0:'2027-01',barras:true,
-  s15:[3,-1,-2,-8,1,3,-1,2,4,-3,1,-4,-9,-6.2,-3.1],fmt:v=>'R$ '+F(Math.abs(v))+' bi',
-  nomeF:v=>v<0?'saíram da poupança no mês, já descontada a inflação':'entraram na poupança no mês, já descontada a inflação',
-  seta:v=>v<0?'▼ saída no mês':'▲ entrada no mês'},
- A7:{b:'INVESTINDO',aba:'investindo',nome:'investidores ativos no Tesouro Direto',dec:2,un:'milhões',nat:'r',fonte:'Tesouro Transparente',ref0:'2027-01',
+ A7:{b:'INVESTIMENTOS',aba:'investimentos',nome:'investidores ativos no Tesouro Direto',dec:2,un:'milhões',nat:'r',fonte:'Tesouro Transparente',ref0:'2027-01',
   s15:[2.96,2.99,3.02,3.05,3.08,3.10,3.14,3.18,3.21,3.25,3.29,3.33,3.37,3.41,3.46],fmt:v=>F(v,2)+' mi',
   seta:(v,p)=>`${v>=p?'▲ +':'▼ −'}${F(Math.abs(v-p)*1000,0)} mil no mês`}
 };
 const TILES=[
  {id:'A1',nome:'Dívida das famílias ÷ renda de 12 meses',v:'49,6%',num:49.6,un:'%',seta:'▲ 0,2 ponto',nat:'r',fonte:'BCB, SGS 29037',ref:'2026-11',freq:'mensal',grupo:'reg'},
  {id:'A3',nome:'Inadimplência das pessoas físicas',v:'5,4%',num:5.4,un:'%',seta:'▬ estável',nat:'r',fonte:'BCB, SGS 21084',ref:'2026-12',freq:'mensal',grupo:'reg'},
- {id:'A5',nome:'Saldo de crédito às pessoas físicas',v:'R$ 3,9 trilhões',num:3.9,un:'R$ trilhões',seta:'▲ 0,8% no mês',nat:'r',fonte:'BCB, SGS (código a confirmar)',ref:'2026-12',freq:'mensal',grupo:'reg'},
+ {id:'A5',nome:'Saldo de crédito às pessoas físicas',v:'R$ 3,9 trilhões',num:3.9,un:'R$ trilhões',seta:'▲ 0,8% no mês',nat:'r',fonte:'BCB, SGS 20541',ref:'2026-12',freq:'mensal',grupo:'reg'},
  {id:'M6',nome:'Pessoas em endividamento de risco',v:'20,9 milhões',num:20.9,un:'milhões de pessoas',seta:'semestral',nat:'r',manual:true,fonte:'BCB, REF',ref:'2026-06',freq:'semestral',grupo:'reg'},
  {id:'A8',nome:'Cotistas PF em fundos',v:'4,1 milhões',num:4.1,un:'milhões',seta:'▼ 0,4%',nat:'r',fonte:'CVM, Perfil Mensal',ref:'2026-12',freq:'mensal',grupo:'reg',nota:'Série afetada pela Resolução CVM 175.'},
  {id:'M3',nome:'Investidores PF na B3',v:'5,9 milhões',num:5.9,un:'milhões',seta:'▲ 0,5% no trimestre',nat:'r',manual:true,fonte:'B3, digitado à mão',ref:'2026-12',freq:'trimestral',grupo:'reg'},
- {id:'M4',nome:'Total investido pelas PF',v:'R$ 9,4 trilhões',num:9.4,un:'R$ trilhões',seta:'semestral',nat:'r',manual:true,fonte:'ANBIMA, Varejo e Private',ref:'2026-12',freq:'semestral',grupo:'reg'},
+ {id:'A6',nome:'Saldo da poupança, já descontada a inflação',v:'R$ 1,02 trilhão',num:1.02,un:'R$ trilhões',seta:'▼ 0,3% no mês',nat:'r',fonte:'BCB, SGS 7836 e IPCA',ref:'2027-01',freq:'mensal',grupo:'reg',nota:'Sai antes da ANBIMA e inclui toda a poupança, não só a das pessoas físicas. A poupança das pessoas físicas também aparece no total investido.'},
  {id:'A10',nome:'Inflação em 12 meses (IPCA)',v:'4,6%',num:4.6,un:'%',seta:'▲ 0,1 ponto',nat:'r',fonte:'IBGE, SIDRA',ref:'2027-01',freq:'mensal',grupo:'reg'},
  {id:'M1',nome:'Famílias endividadas · em atraso (CNC)',v:'81% · 29%',num:81,un:'% endividadas (29% em atraso)',seta:'▼ 1 ponto',nat:'p',manual:true,fonte:'CNC, PEIC',ref:'2027-01',freq:'mensal',grupo:'pes',campo:'jan/2027 · n≈18 mil, capitais',def:'"Endividada" = qualquer dívida, inclusive cartão pago em dia.'},
  {id:'A9',nome:'Renda média do trabalho (real)',v:'R$ 3.410',num:3410,un:'R$',seta:'▲ 3,1% em 12 meses',nat:'p',fonte:'IBGE, PNAD Contínua',ref:'2026-12',refTxt:'out–dez/2026',freq:'mensal',grupo:'pes',campo:'n≈210 mil domicílios'},
  {id:'M5',nome:'Sem reserva de emergência',v:'31%',num:31,un:'%',seta:'anual',nat:'p',manual:true,fonte:'ANBIMA, Raio X do Investidor',ref:'2025-12',refTxt:'nov–dez/2025',freq:'anual',grupo:'pes',campo:'n=5.832'}
 ];
 const BLOCOS={
- endividando:{titulo:'Endividando',kpi:'A2',pergunta:'Quanto da renda vai para dívidas, quanto se deve e quanta gente está em atraso.',reg:['A1','A3','A5','M6'],pes:['M1'],extra:'a4',met:'inad'},
- poupando:{titulo:'Poupando',kpi:'A6',pergunta:'Se o dinheiro está entrando ou saindo da poupança, e com que folga as famílias vivem.',reg:['A10'],pes:['A9','M5'],extra:'acum',met:null},
- investindo:{titulo:'Investindo',kpi:'A7',pergunta:'Quanto as pessoas físicas têm investido, em quais produtos, em que segmento e em que região; e quem investe no Tesouro Direto.',reg:['A8','M3'],pes:[],antes:'anbima',extra:'perfil',met:'td'}
+ dividas:{titulo:'Dívidas',kpi:'A2',pergunta:'Quanto da renda vai para dívidas, quanto se deve e quanta gente está em atraso.',reg:['A1','A3','A5','M6'],pes:['M1'],extra:'a4',met:'inad'},
+ investimentos:{titulo:'Investimentos',kpi:'A7',pergunta:'Quanto as pessoas físicas têm investido, inclusive na poupança, em quais produtos, em que segmento e em que região; e quem investe no Tesouro Direto.',reg:['A6','A8','M3'],pes:['M5'],antes:'anbima',extra:'perfil',met:'td'}
 };
 const A4={nome:'Inadimplência por faixa de renda',fonte:'BCB, SCR.data',ref0:'2026-12',br:5.4,
  faixas:[['até 1 salário mínimo',7.9],['1 a 2 salários',6.8],['2 a 5 salários',5.2],['5 a 10 salários',3.6],['10 a 20 salários',2.4],['acima de 20',1.6]]};
 const EDS=['2026-12','2027-01','2027-02'];
-const MANCH={'2027-02':'O brasileiro está se endividando mais do que poupando.','2027-01':'A dívida pesa mais no orçamento, e o Tesouro Direto segue crescendo.','2026-12':'Endividamento estável, poupança no vermelho.'};
+const MANCH={'2027-02':'A dívida pesa cada vez mais no orçamento das famílias.','2027-01':'A dívida pesa mais no orçamento, e o Tesouro Direto segue crescendo.','2026-12':'Endividamento estável, com mais gente investindo no Tesouro Direto.'};
 const AUTOR={'2027-02':'Sócio 1 (fictício)','2027-01':'Sócio 1 (fictício)','2026-12':'Sócio 2 (fictício)'};
 const UFS=Object.keys(MAPA.ufs),ORD=[...UFS].sort((a,b)=>MAPA.ufs[a].nome.localeCompare(MAPA.ufs[b].nome));
 const REG={N:'Norte',NE:'Nordeste',SE:'Sudeste',S:'Sul',CO:'Centro-Oeste'};
@@ -472,11 +465,13 @@ function renderVisao(alvo,ed,opc={}){
   <p class="manchete" id="${P}-man">${opc.previa?'[A manchete aparece quando a leitura for assinada]':MANCH[ed]}</p>
   <div class="meta"><span class="chip">Dados de ${janela(Ix,Tx)}</span><span class="chip">${opc.previa?'Leitura não assinada':'Assinada por '+AUTOR[ed]}</span><span class="chip">Veredito só com registros oficiais</span>
   <a class="ib" href="#estado">Ver meu estado</a><a class="ib" href="#video">▶ Vídeo da edição</a></div></section>`;
- h+=`<section class="kpis" aria-label="Os três números do mês">${Object.entries(Ix).map(([k,i])=>{const f=fonteKPI(i);return `<article class="card kpi"><div class="topo-kpi"><span class="bloco">${i.b}</span><span class="seta">${i.setaTxt}</span></div>
+ h+=`<section class="kpis" aria-label="Os dois números do mês">${Object.entries(Ix).filter(([k])=>k==='A2').map(([k,i])=>{const f=fonteKPI(i);return `<article class="card kpi"><div class="topo-kpi"><span class="bloco">${i.b}</span><span class="seta">${i.setaTxt}</span></div>
    <button class="valor-btn" type="button" data-fonte="${regF(f)}" aria-label="${i.fmt(i.val)} ${i.nome}. Ver fonte e datas"><span data-cont="${k}">${i.fmt(i.val)}</span></button><div class="desc">${i.nome}</div>
    <div id="${P}-g-${k}">${grafSerie(P+k,i,anima)}</div>
    <div class="acoes" style="justify-content:space-between"><span class="ref">ref. ${rot(i.ref)}</span><span class="acoes"><button class="ib" type="button" data-tab="${P}-g-${k}" data-ind="${k}" aria-pressed="false">tabela</button>${bF(f)}</span></div>
-   ${opc.previa?'':`<a class="mais" href="#${i.aba}">Detalhes de ${BLOCOS[i.aba].titulo} →</a>`}</article>`}).join('')}</section>`;
+   ${opc.previa?'':`<a class="mais" href="#${i.aba}">Detalhes de ${BLOCOS[i.aba].titulo} →</a>`}</article>`}).join('')}${kpiAnbHTML(opc)}</section>`;
+ const ctx=['A10','A9'].map(id=>Tx.find(t=>t.id===id));
+ h+=`<section class="card"><div class="secao-cab"><h2>Contexto: inflação e renda</h2><span class="aviso-sep">A renda vem de pesquisa por amostra</span></div><div class="tiles">${ctx.map(t=>tileHTML(t,ed)).join('')}</div></section>`;
  // retrato por estado (resumo)
  const ord=UFS.map(u=>[u,DUF[u].inad]).sort((a,b)=>b[1]-a[1]);
  h+=`<section class="card"><div class="secao-cab"><h2>Retrato por estado: inadimplência</h2><span class="acoes"><span class="ref">ref. ${METR.inad.ref}</span>${bF({nome:METR.inad.lab,fonte:METR.inad.fonte,ref:METR.inad.ref,nat:'r'})}</span></div>
@@ -488,7 +483,7 @@ function renderVisao(alvo,ed,opc={}){
  const raiz=document.getElementById(alvo);raiz.innerHTML=h;
  raiz.querySelector('[data-csv]').onclick=()=>baixarCSV(ed);
  raiz.querySelectorAll('[data-cont]').forEach(el=>{const i=Ix[el.dataset.cont];contar(el,i.val,i.fmt,anima)});
- Object.entries(Ix).forEach(([k,i])=>ligarSerie(raiz.querySelector(`[data-serie="${P+k}"]`),i));
+ ligarSerie(raiz.querySelector(`[data-serie="${P}A2"]`),Ix.A2);animarDentro(raiz);
  ligarTabela(raiz,Ix,P,G);
  // mini mapa: só clique leva ao mapa completo
  const mini=document.getElementById(P+'-mini');
@@ -516,23 +511,17 @@ function perfilHTML(u,titulo){const pf=perfilUF(u),mul=pf.mul,C=2*Math.PI*52,mul
   <div class="acoes" style="margin-top:8px"><button class="ib" type="button" data-idg aria-pressed="false">idade × gênero em tabela</button></div>
   <div data-idgt hidden style="margin-top:8px"><table><thead><tr><th>Idade</th><th class="n">Mulheres</th><th class="n">Homens</th><th class="n">Total</th></tr></thead><tbody>${FX.map((f,j)=>`<tr><td>${f}</td><td class="n">${fmtN(pf.cel[j][0])}</td><td class="n">${fmtN(pf.cel[j][1])}</td><td class="n">${fmtN(pf.n[j])}</td></tr>`).join('')}</tbody></table><p class="muted">Grupos com menos de 20 investidores aparecem como "&lt; 20".</p></div>`}
 function ligarPerfil(el){const ig=el.querySelector('[data-idg]');if(ig)ig.onclick=()=>{const t=el.querySelector('[data-idgt]'),on=t.hidden;t.hidden=!on;ig.setAttribute('aria-pressed',on)};animarDentro(el)}
-function acumHTML(i){const s=i.serie,tot=s.reduce((a,b)=>a+b,0),said=s.filter(v=>v<0).length,ax=eixo(i);
- return `<section class="card"><div class="secao-cab"><h2>Os últimos 12 meses da poupança</h2><span class="ref">${ax[0]} a ${ax[11]}</span></div>
-  <div class="tiles"><div class="tile"><div class="v">R$ ${F(Math.abs(tot))} bi</div><div class="n">${tot<0?'saíram':'entraram'} no total, já descontada a inflação</div></div><div class="tile"><div class="v">${said} de 12</div><div class="n">meses com mais saques do que depósitos</div></div></div>
-  <div class="meses" role="list" aria-label="Mês a mês">${s.map((v,k)=>`<div role="listitem" class="${v<0?'s':''}" data-dica="<b>${v<0?'Saída':'Entrada'} de R$ ${F(Math.abs(v))} bi</b>${ax[k]}">${ax[k].replace('/20','/')}<b>${v<0?'▼':'▲'} ${F(Math.abs(v),0)}</b></div>`).join('')}</div>
-  <p class="muted" style="margin:8px 0 0">▼ saída · ▲ entrada, em R$ bilhões. Escuro = mês de saída.</p></section>`}
 function renderBloco(alvo,ed,bk){
  const B=BLOCOS[bk],P=alvo.replace(/\W/g,''),{Ix,Tx,a4ref}=dadosEd(ed),i=Ix[B.kpi],f=fonteKPI(i),pega=ids=>ids.map(id=>Tx.find(t=>t.id===id));
  let h=errataHTML(ed);
  h+=`<section class="card"><div class="rot">Bloco · edição de ${nomeEd(ed)}</div><h2 style="font-size:24px;margin-top:4px">${B.titulo}</h2><p class="desc" style="margin:6px 0 0">${B.pergunta}</p></section>`;
  if(B.antes==='anbima')h+=anbimaHTML(P);
  h+=`<section class="card">${B.antes==='anbima'?'<h2 style="margin-bottom:8px">Tesouro Direto: quem investe</h2>':''}<div class="duas"><div id="${P}-g-${B.kpi}">${grafSerie(P+B.kpi,i,false,GG)}</div>
-   <div><div class="topo-kpi acoes" style="justify-content:space-between"><span class="bloco">${i.b} · NÚMERO DO MÊS</span><span class="seta">${i.setaTxt}</span></div>
+   <div><div class="topo-kpi acoes" style="justify-content:space-between"><span class="bloco">${B.antes==='anbima'?'TESOURO DIRETO':i.b+' · NÚMERO DO MÊS'}</span><span class="seta">${i.setaTxt}</span></div>
     <button class="valor-btn g" type="button" data-fonte="${regF(f)}" aria-label="${i.fmt(i.val)} ${i.nome}. Ver fonte e datas">${i.fmt(i.val)}</button>
     <div class="desc">${i.nome}</div><p class="ref">ref. ${rot(i.ref)} · toque ou passe o mouse no gráfico</p>
     <div class="acoes"><button class="ib" type="button" data-tab="${P}-g-${B.kpi}" data-ind="${B.kpi}" aria-pressed="false">tabela</button>${bF(f)}</div></div></div></section>`;
  if(B.extra==='a4')h+=a4HTML(a4ref);
- if(B.extra==='acum')h+=acumHTML(i);
  if(B.extra==='perfil')h+=`<section class="card" data-perfil>${perfilHTML('','Quem investe no Tesouro Direto (Brasil)')}</section>`;
  h+=`<section class="card"><div class="secao-cab"><h2>Números oficiais</h2></div><div class="tiles">${pega(B.reg).map(t=>tileHTML(t,ed)).join('')}</div></section>`;
  if(B.pes.length)h+=`<section class="card"><div class="secao-cab"><h2>O que dizem as pesquisas</h2><span class="aviso-sep">Pesquisas por amostra: não compare diretamente com os números oficiais</span></div><div class="tiles">${pega(B.pes).map(t=>tileHTML(t,ed)).join('')}</div></section>`;
@@ -544,7 +533,7 @@ function renderBloco(alvo,ed,bk){
  const ir=raiz.querySelector('[data-met-ir]');if(ir)ir.onclick=()=>ESTADO.ir&&ESTADO.ir('',ir.dataset.metIr);
 }
 
-// ================= INVESTINDO: ANBIMA (Varejo + Private) =================
+// ================= INVESTIMENTOS: ANBIMA (Varejo + Private) =================
 const PRODS=[['prev','Previdência (PGBL e VGBL)'],['fundos','Fundos de investimento'],['cdb','CDB e RDB'],['poup','Poupança'],['acoes','Ações'],['lci','LCI'],['lca','LCA'],['tesouro','Títulos públicos'],['estrut','FII, FIDC, FIP e ETF'],['crica','CRI e CRA'],['deb','Debêntures'],['outros','COE, LIG, LF e outros']];
 const SEGS={todos:'Todos',trad:'Varejo tradicional',alta:'Varejo alta renda',private:'Private'},SEGL=['trad','alta','private'];
 const REGS=[['SP','São Paulo'],['S','Sul'],['RJ','Rio de Janeiro'],['NE','Nordeste'],['MG','Minas Gerais'],['CO','Centro-Oeste'],['N','Norte'],['ES','Espírito Santo']];
@@ -577,6 +566,14 @@ function anbimaHTML(P){
   <div class="acoes"><label class="muted" for="${P}-anb-prod">Produto</label><select class="campo" id="${P}-anb-prod" style="flex:0 1 280px"><option value="total">Todos os produtos</option>${PRODS.map(([k,n])=>`<option value="${k}">${n}</option>`).join('')}</select></div>
   <div id="${P}-anb-reg" style="margin-top:8px"></div>
   <p class="muted" style="margin:8px 0 0">A ANBIMA separa só SP, RJ, MG e ES; os demais estados vêm agrupados por região. Por isso este recorte não entra no mapa por estado.</p></section>`}
+// número do mês de Investimentos: total investido (ANBIMA), com a divisão por segmento
+function kpiAnbHTML(opc){const segBR=SEGL.map(s=>[s,bi(s,'total')]),tot=segBR.reduce((a,x)=>a+x[1],0),poup=bi('todos','poup'),f={nome:'INVESTIMENTOS: investidos pelas pessoas físicas (varejo e private)',fonte:fonteANB.fonte,ref:REFANB,nat:'rp',manual:true,nota:fonteANB.nota};
+ return `<article class="card kpi"><div class="topo-kpi"><span class="bloco">INVESTIMENTOS</span><span class="seta">variação a partir do 2º mês</span></div>
+  <button class="valor-btn" type="button" data-fonte="${regF(f)}" aria-label="${fmtBi(tot)} investidos pelas pessoas físicas. Ver fonte e datas">${fmtBi(tot)}</button><div class="desc">investidos pelas pessoas físicas, inclusive ${fmtBi(poup)} na poupança</div>
+  <div class="pilha" style="margin-top:14px" role="img" aria-label="${segBR.map(([s,v])=>SEGS[s]+' '+F(v/tot*100,0)+'%').join(', ')}">${segBR.map(([s,v],i)=>`<div style="width:${v/tot*100}%;background:${CORES[i]}" data-dica="<b>${SEGS[s]}</b>${fmtBi(v)} · ${F(v/tot*100,0)}% do total"></div>`).join('')}</div>
+  <div class="leg-cat" style="margin-top:8px">${segBR.map(([s,v],i)=>`<span><i style="background:${CORES[i]}"></i>${SEGS[s]} ${F(v/tot*100,0)}%</span>`).join('')}</div>
+  <div class="acoes" style="justify-content:space-between;margin-top:8px"><span class="ref">ref. ${REFANB} · ANBIMA, lido das planilhas</span>${bF(f)}</div>
+  ${opc.previa?'':`<a class="mais" href="#investimentos">Detalhes de Investimentos →</a>`}</article>`}
 function linhaBarra(n,v,mx,dir,dicaTxt){return `<div class="prod" data-dica="${dicaTxt}"><span>${n}</span><div class="t"><div class="b" style="width:${v/mx*100}%"></div></div><b>${fmtBi(v)}</b><span class="pct">${dir}</span></div>`}
 function ligarAnbima(raiz,P){
  const barras=document.getElementById(P+'-anb-barras'),tab=raiz.querySelector('[data-anbt]');
@@ -738,7 +735,7 @@ btProx.onclick=()=>{const k=EDS.indexOf(edAtual);if(k<EDS.length-1){setEd(EDS[k+
 function renderTudo(){renderVisao('aba-visao',edAtual);Object.keys(BLOCOS).forEach(b=>renderBloco('aba-'+b,edAtual,b));renderEstado('aba-estado',edAtual)}
 
 // ================= vídeo =================
-const VIDEOS={'2027-02':{titulo:'Fevereiro: mais dívida, menos poupança',dur:'4:12'},'2027-01':{titulo:'Janeiro: o Tesouro Direto cresce no Nordeste',dur:'3:48'},'2026-12':null};
+const VIDEOS={'2027-02':{titulo:'Fevereiro: a dívida pesa mais no orçamento',dur:'4:12'},'2027-01':{titulo:'Janeiro: o Tesouro Direto cresce no Nordeste',dur:'3:48'},'2026-12':null};
 let vidAtual=null;
 function idYT(url){const m=String(url).match(/(?:youtu\.be\/|v=|embed\/|shorts\/|live\/)([\w-]{11})/);return m?m[1]:null}
 const iframeYT=(id,titulo)=>`<iframe src="https://www.youtube-nocookie.com/embed/${id}?rel=0&cc_load_policy=1&hl=pt-BR&cc_lang_pref=pt" title="${titulo} (YouTube; legendas pelo botão CC)" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
@@ -756,8 +753,8 @@ document.getElementById('v-testar').onclick=()=>{const id=idYT(document.getEleme
 
 // ================= prévia =================
 let st={coletaA5:false,justA5:'',assinado:null,teto:false,video:null,videoOk:false};
-const FATOS=['28,3','28,1','3,1','5,4','3,46','50','49,6','0,2','0,3','20,9','81','29','4,1','5,9','9,4','3.410','3,1','4,6','31'],MESES_F=['nov/2026','dez/2026','jan/2027','fev/2027','jun/2026'];
-const RASC='O brasileiro está se endividando mais do que poupando. A parte da renda que vai para dívidas chegou a 28,3% (ref. dez/2026), a quinta alta seguida. A poupança perdeu R$ 3,1 bilhões já descontada a inflação (ref. fev/2027), e a inadimplência ficou em 6,1% (ref. dez/2026). O Tesouro Direto chegou a 3,46 milhões de investidores, 50 mil a mais (ref. mar/2027).';
+const FATOS=['28,3','28,1','3,1','5,4','3,46','50','49,6','0,2','0,3','20,9','81','29','4,1','5,9','9,4','3.410','3,1','4,6','31','9,47','1,02'],MESES_F=['nov/2026','dez/2026','jan/2027','fev/2027','jun/2026','set/2026'];
+const RASC='A dívida pesa cada vez mais no orçamento das famílias. A parte da renda que vai para dívidas chegou a 28,3% (ref. dez/2026), a quinta alta seguida, e a inadimplência ficou em 6,1% (ref. dez/2026). As pessoas físicas tinham R$ 9,47 trilhões investidos (ref. set/2026). O Tesouro Direto chegou a 3,46 milhões de investidores, 50 mil a mais (ref. mar/2027).';
 const txt=document.getElementById('txt-leitura');txt.value=RASC;
 function validar(){const t=txt.value,ruins=[];
  (t.match(/\d+(?:[.,]\d+)*/g)||[]).forEach(n=>{const v=parseFloat(n.replace(/\./g,'').replace(',','.'));if(Number.isInteger(v)&&v<=12&&!n.includes(','))return;if(v>=2020&&v<=2030)return;if(!FATOS.includes(n))ruins.push(n)});
@@ -769,7 +766,7 @@ function renderPrevia(){const ruins=validar(),it=[];
  else it.push(`<li class="ok"><div><span>✓</span><span>${st.coletaA5?'A5 coletado na nova tentativa.':'A5 sai como "indisponível nesta edição": '+st.justA5}</span></div></li>`);
  if(ruins.length)it.push(`<li class="bloq"><div><span>✕</span><span><b>Bloqueio:</b> a leitura cita ${ruins.join(', ')}, que não existe nos fatos.</span></div></li>`);
  if(st.video&&!st.videoOk)it.push(`<li class="bloq"><div><span>✕</span><span><b>Bloqueio:</b> vídeo cadastrado, mas ainda não confirmado que os números citados estão nos fatos.</span></div></li>`);
- ['A6 (poupança) variou acima do limite configurado. Confira.','A1 repete a referência da edição anterior (nov/2026).','M3 (B3): checagem pedida a Sócio 2 (fictício) em 08/03/2027, pendente.','M5 e M6 passaram do limite de defasagem.'].forEach(a=>it.push(`<li class="alerta"><div><span>!</span><span>Alerta: ${a}</span></div></li>`));
+ ['A6 (saldo da poupança) variou acima do limite configurado. Confira.','A1 repete a referência da edição anterior (nov/2026).','M3 (B3): checagem pedida a Sócio 2 (fictício) em 08/03/2027, pendente.','M5 e M6 passaram do limite de defasagem.'].forEach(a=>it.push(`<li class="alerta"><div><span>!</span><span>Alerta: ${a}</span></div></li>`));
  document.getElementById('checagem').innerHTML=it.join('');
  const r1=document.getElementById('a5-rodar');if(r1){r1.onclick=()=>{st.coletaA5=true;renderPrevia()};document.getElementById('a5-just').onclick=()=>{const v=document.getElementById('just-a5').value.trim();if(v){st.justA5=v;renderPrevia()}}}
  document.getElementById('btn-assinar').disabled=ruins.length>0;
@@ -791,7 +788,7 @@ document.getElementById('chk-video').onchange=e=>{st.videoOk=e.target.checked;re
 renderPrevia();
 
 // ================= manuais =================
-const MAN=[['M1','Famílias endividadas e em atraso','CNC, PEIC','mensal','jan/2027',0],['M2','Negativados por UF, idade, gênero','Serasa','mensal','jan/2027',0],['M3','Investidores PF na B3','B3','trimestral','dez/2026',0],['M4','Total investido pelas PF','ANBIMA','semestral','dez/2026',0],['M5','% sem reserva de emergência','ANBIMA Raio X','anual','nov–dez/2025',1],['M6','Endividamento de risco','BCB, REF','semestral','jun/2026',1]];
+const MAN=[['M1','Famílias endividadas e em atraso','CNC, PEIC','mensal','jan/2027',0],['M2','Negativados por UF, idade, gênero','Serasa','mensal','jan/2027',0],['M3','Investidores PF na B3','B3','trimestral','dez/2026',0],['M4','Investimentos das PF por produto, segmento e região (planilhas)','ANBIMA, Varejo e Private','mensal','set/2026',0],['M5','% sem reserva de emergência','ANBIMA Raio X','anual','nov–dez/2025',1],['M6','Endividamento de risco','BCB, REF','semestral','jun/2026',1]];
 document.getElementById('tab-manuais').innerHTML=MAN.map(r=>`<tr>${r.slice(0,5).map(c=>`<td>${c}</td>`).join('')}<td>${r[5]?'<b style="color:#a3241a">Acima do limite: conferir edição nova</b>':'Em dia'}</td></tr>`).join('');
 document.getElementById('f-ind').innerHTML=MAN.map(r=>`<option ${r[0]==='M3'?'selected':''}>${r[0]} · ${r[1]}</option>`).join('');
 const fNat=document.getElementById('f-nat');fNat.onchange=()=>{const p=fNat.value==='p';document.getElementById('l-campo').hidden=!p;document.getElementById('l-amostra').hidden=!p};
@@ -808,7 +805,7 @@ document.getElementById('btn-err-cancel').onclick=()=>{document.getElementById('
 document.getElementById('btn-err-ok').onclick=()=>{document.getElementById('confirma-err').hidden=true;document.getElementById('msg-err').textContent='Protótipo: erro registrado, errata criada, contador zerado.';crit(0)};
 
 // ================= abas =================
-const ABAS=['visao','endividando','poupando','investindo','estado','video','previa','manuais','historico'];let previaFeita=false;
+const ABAS=['visao','dividas','investimentos','estado','video','previa','manuais','historico'];let previaFeita=false;
 function aba(){let a=(location.hash||'#visao').slice(1);if(a==='painel')a='visao';const nome=ABAS.includes(a)?a:'visao';
  ABAS.forEach(n=>document.getElementById('aba-'+n).hidden=n!==nome);
  document.querySelectorAll('nav.abas a').forEach(x=>{if(x.dataset.aba===nome){x.setAttribute('aria-current','page');x.scrollIntoView({block:'nearest',inline:'nearest'})}else x.removeAttribute('aria-current')});
