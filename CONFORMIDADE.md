@@ -32,8 +32,8 @@
 | Plano de execução e testes, com QA, UX e auditoria previstos | 7 | **Concluída** | PLAN.md, TESTS.md | Planejador | 02/12/2026 |
 | Autoverificação | 8 | **Concluída** | Este arquivo, seção 1 | Planejador | 02/12/2026 |
 | Revisão independente do plano | 9 | **Não aplicável**: projeto Padrão, não Crítico | DEC-003 | — | — |
-| Aprovação do plano pelo sócio | 10 | **Pendente** | RESUMO_EXECUTIVO.md | Sócio responsável | — |
-| Pacote portátil e estados da transferência | 10 | **Pendente** (depois da aprovação) | DECISOES (registro a criar) | Planejador | — |
+| Aprovação do plano pelo sócio | 10 | **Concluída** | DEC-035; RESUMO_EXECUTIVO.md | Sócio responsável | 02/12/2026 |
+| Pacote portátil e estados da transferência | 10 | **Gerado e disponibilizado; confirmação pendente** | DECISOES, "Estado da transferência"; tag `planejamento-v1.0` | Planejador; confirmação: sócio ou DEV | 02/12/2026 |
 
 ## 3. Limitações declaradas
 

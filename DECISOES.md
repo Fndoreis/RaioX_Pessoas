@@ -35,7 +35,16 @@
 | DEC-032 | 02/12/2026 | **Repositório público no GitHub** (`RaioX_Pessoas`), por decisão do sócio, com o aviso **"EM DESENVOLVIMENTO · versão de teste com dados não finais · não use para decisões"** no painel e no README. Muda a DEC-015 (repositório privado). A DEC-007 continua valendo: a divulgação ao público ainda depende do critério da DEC-008. Restrições do Planejador: (a) nenhum e-mail, segredo ou microdado entra no git; (b) commits com o e-mail "noreply" do GitHub; (c) a lista de e-mails autorizados no painel fica como variável secreta; (d) **as planilhas originais da ANBIMA ficam fora do git** (`.gitignore`), porque os termos permitem reproduzir conteúdo com crédito, e redistribuir o arquivo inteiro é uma interpretação que convém evitar; (e) os números extraídos em `prototipo/anbima_dados.js` ficam, com crédito à ANBIMA. | Sócio responsável (repositório público e aviso) + Planejador (restrições) | Iniciativa |
 | DEC-033 | 02/12/2026 | (a) **Modelo de IA confirmado: `claude-opus-5-5`** (Anthropic), como proposto na DEC-031. (b) **Identidade visual da AF3**, igual à do painel público do Raio-X Fundos PF, a pedido do sócio. Isso detalha a DEC-016: faixa vermelha fixa com o aviso de versão de teste; topo escuro com título em Space Grotesk, subtítulo e "Produzido por" com o logo da AF3 (copiado do RaioX_PF, sem alterá-lo); linha de data-base abaixo; abas sublinhadas em barra branca; Inter no texto; cartões com raio de 12 px e as mesmas cores. Protótipo v0.8. Como a mudança visual é material, **a v0.8 precisa de nova aprovação** (Etapa 5). | Sócio responsável | Iniciativa |
 | DEC-034 | 02/12/2026 | **Protótipo v0.8 aprovado pelo sócio** ("Aprovo a v0.8"). Substitui a v0.7 (DEC-030) como protótipo que integra a especificação. **Etapa 6 concluída**: as decisões estruturais estão em ARQUITETURA.md (DEC-031 a DEC-033). A única escolha deixada para a Etapa 7, por ser de execução, é como o ciclo recebe as planilhas da ANBIMA sem versioná-las; o padrão está no PLAN.md. | Sócio responsável | Iniciativa |
+| DEC-035 | 02/12/2026 | **Plano aprovado pelo sócio** ("Aprovo o plano"), conforme RESUMO_EXECUTIVO.md, CONFORMIDADE.md, SPEC v0.8, ARQUITETURA v0.4, PLAN v0.1, TESTS v0.1 e protótipo v0.8. Pacote portátil `AF3_RaioX_PF_planejamento_v1.0_2026-12-02` gerado para o AF3-DEV. Mudanças depois desta aprovação seguem o retorno ao planejamento (seção 7 das instruções). | Sócio responsável | Iniciativa |
 | DEC-005 | 29/11/2026 | O projeto `RaioX_PF` é somente consulta; nenhum arquivo dele será alterado. | Sócio responsável (via sessão de origem) | Iniciativa |
+
+## Estado da transferência ao AF3-DEV
+
+| Estado | Condição | Registro |
+|---|---|---|
+| Pacote gerado | Pacote montado no ambiente do Planejador | 02/12/2026 · `AF3_RaioX_PF_planejamento_v1.0_2026-12-02.zip` · tag git `planejamento-v1.0` |
+| Pacote disponibilizado | Pacote entregue ao sócio | 02/12/2026 · zip na pasta `pacote/` do projeto (fora do git) e tag `planejamento-v1.0` no repositório público do GitHub |
+| Transferência confirmada | Sócio ou DEV confirma o recebimento no ambiente de execução | **Pendente**: disponibilizado, aguardando confirmação |
 
 ## Hipóteses não críticas
 
