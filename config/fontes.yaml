@@ -1,0 +1,47 @@
+# Fontes abertas da v1 (ARQUITETURA, seção 3; SPEC, seção 3).
+# A coleta entra no I1 (SGS, SIDRA) e no I2 (SCR.data, Tesouro, CVM).
+# defasagem_esperada: meses entre o mês da edição e a referência esperada (ARQUITETURA 9.4).
+# Os limites de variação atípica (RN08) são definidos no I1, com as séries reais.
+
+fontes:
+  BCB_SGS:
+    nome: Banco Central, Sistema Gerenciador de Séries Temporais (SGS)
+    licenca: ODbL
+    series:
+      A1: [29037, 29038]
+      A2: [29035]
+      A3: [21084, 21112]
+      A5: [20541]
+      A6: [7836]
+    defasagem_esperada: 2
+  BCB_SCR:
+    nome: Banco Central, SCR.data
+    licenca: ODbL
+    indicadores: [A4]
+    defasagem_esperada: 2
+  TESOURO_TD:
+    nome: Tesouro Transparente, investidores do Tesouro Direto
+    conjunto: investidores-do-tesouro-direto
+    licenca: ODbL
+    indicadores: [A7]
+    defasagem_esperada: 1
+  CVM_PERFIL:
+    nome: CVM, Perfil Mensal dos fundos
+    colunas: [NR_COTST_PF_VAREJO, NR_COTST_PF_PB]
+    licenca: dados abertos CVM
+    indicadores: [A8]
+    defasagem_esperada: 2
+  IBGE_SIDRA:
+    nome: IBGE, SIDRA
+    tabelas:
+      A9: [6390, 5436]
+      A10: [1737]
+    licenca: dados abertos IBGE
+    defasagem_esperada: 1
+
+# Domínios proibidos em código, configuração, workflows e site (RN05).
+# Textos de citação da fonte que precisem do domínio são listados em "citacoes_permitidas",
+# com o caminho do arquivo. Hoje não há nenhum.
+dominios_proibidos:
+  - b3.com.br
+citacoes_permitidas: []

@@ -1,0 +1,816 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Raio-X PF — EM DESENVOLVIMENTO (versão de teste)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+:root{--tinta:#0f1b2d;--azul:#1f4e8c;--azul-esc:#163a69;--fundo:#f6f8fb;--borda:#d5dbe3;--ocre:#a35c00;--linha:#eef1f5;--cinza:#5b6b80;--texto:#2d3a4d;--claro:#c9d3e0;
+ --s1:#2a78d6;--s2:#eb6834;--verm:#a3241a;--ambar:#f0a500}
+*{box-sizing:border-box}[hidden]{display:none!important}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--fundo);color:var(--tinta);line-height:1.4}
+.cont{max-width:1280px;margin:0 auto;padding:0 32px}@media(max-width:640px){.cont{padding:0 16px}}
+.faixa-proto{position:sticky;top:0;z-index:40;background:#a3302a;color:#fff;text-align:center;font-weight:700;font-size:14px;letter-spacing:.5px;padding:10px 16px}
+@media(max-width:640px){.faixa-proto{font-size:12px;padding:8px 10px}}
+.topo{background:var(--tinta);color:#fff;padding:20px 0}
+.topo-linha{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.marca{font-family:'Space Grotesk',Inter,sans-serif;font-size:28px;font-weight:700;letter-spacing:-.5px}
+.topo .sub{font-size:14px;color:var(--claro);margin-top:2px}
+.produzido{display:flex;align-items:center;gap:14px;font-size:13px;color:var(--claro)}
+.produzido img{height:38px;width:auto;display:block}@media(max-width:640px){.produzido img{height:32px}.marca{font-size:24px}}
+.linha-db{margin-top:16px;padding-top:12px;border-top:1px solid #26364d}
+/* seletor de edição: ‹ ano mês › */
+.data-sel{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.data-sel .lab{font-size:13px;color:var(--claro);font-weight:400;margin-right:4px}.data-sel .lab small{color:var(--claro);opacity:.75}
+.data-sel button,.data-sel select{font:inherit;font-size:15px;font-weight:500;min-height:44px;border-radius:6px;border:1px solid #3b4a60;background:#16253b;color:#fff;cursor:pointer}
+.data-sel button{width:44px;font-size:20px;line-height:1}
+#ed-ano{width:104px}#ed-mes{width:96px}
+@media(max-width:640px){.data-sel .lab{width:100%}.data-sel{gap:6px}.data-sel select{padding-left:10px}}
+.data-sel button:disabled{color:#4a5a70;cursor:not-allowed;background:transparent}
+.data-sel select{padding:0 34px 0 14px;appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,#fff 50%),linear-gradient(135deg,#fff 50%,transparent 50%);background-position:calc(100% - 17px) 20px,calc(100% - 12px) 20px;background-size:5px 5px;background-repeat:no-repeat}
+.data-sel select:focus-visible,.data-sel button:focus-visible{outline:3px solid var(--ambar);outline-offset:1px}
+.data-sel select option{background:#16253b;color:#fff}.data-sel select option:disabled{color:#6b7a90}
+.barra-abas{background:#fff;border-bottom:1px solid var(--borda)}
+nav.abas{display:flex;gap:4px;overflow-x:auto;scrollbar-width:thin;align-items:flex-end}
+nav.abas a{color:var(--cinza);text-decoration:none;padding:12px 18px;font-size:15px;font-weight:600;border-bottom:3px solid transparent;min-height:48px;display:flex;align-items:center;gap:6px;white-space:nowrap}
+nav.abas a:hover{color:var(--tinta)}
+@media(max-width:640px){nav.abas a{padding:12px 12px;font-size:14px}}
+nav.abas a[aria-current=page]{color:var(--azul);border-bottom-color:var(--azul)}
+nav.abas a[data-aba=video][aria-current=page]{color:var(--ocre);border-bottom-color:var(--ocre)}
+nav.abas .sep{margin-left:auto;padding:0 6px 16px 16px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--cinza);white-space:nowrap}
+main{display:flex;flex-direction:column;gap:24px;padding:24px 0 40px}
+.card{background:#fff;border:1px solid var(--borda);border-radius:12px;padding:20px 24px;position:relative}
+@media(max-width:640px){.card{padding:14px}main{gap:12px}}
+.rot{font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--cinza)}
+h2{margin:0;font-family:'Space Grotesk',Inter,sans-serif;font-size:21px;line-height:29px}h3{margin:0;font-size:15px}
+.hero{background:linear-gradient(135deg,#0f1b2d 0%,#1f3a63 100%);color:#fff;border:none}
+.hero .manchete{font-family:'Space Grotesk',Inter,sans-serif;font-size:28px;font-weight:700;line-height:1.2;margin:6px 0 12px;max-width:900px}
+@media(max-width:640px){.hero .manchete{font-size:21px}}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.12);color:#fff}
+.chip.cl{background:var(--linha);color:var(--texto)}
+.hero .meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}@media(max-width:760px){.kpis{grid-template-columns:1fr}}
+.kpi .topo-kpi{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.bloco{font-size:13px;font-weight:800;letter-spacing:.08em;color:var(--azul)}
+.seta{font-size:13px;font-weight:700;color:var(--texto);background:var(--linha);border-radius:999px;padding:3px 10px;white-space:nowrap}
+.valor-btn{background:none;border:0;padding:0;margin-top:6px;font:inherit;color:inherit;cursor:pointer;text-align:left;font-family:'Space Grotesk',Inter,sans-serif;font-size:40px;font-weight:700;letter-spacing:-1px;line-height:1.1;font-variant-numeric:tabular-nums;min-height:44px;border-bottom:2px dotted transparent}
+.valor-btn:hover{border-bottom-color:var(--claro)}
+.valor-btn.g{font-size:52px}
+.desc{font-size:14px;color:var(--texto)}.kpi .desc{min-height:38px}
+.mais{display:inline-flex;align-items:center;min-height:44px;font-size:14px;font-weight:700;color:var(--azul);text-decoration:none}
+.mais:hover{text-decoration:underline}
+@media(max-width:640px){.valor-btn{font-size:32px}.valor-btn.g{font-size:40px}.kpi .desc{min-height:0}}
+.ref{font-size:12px;color:var(--cinza)}
+.ib{border:1px solid var(--borda);background:#fff;border-radius:999px;min-width:44px;min-height:44px;font:inherit;font-size:13px;font-weight:700;color:var(--azul);cursor:pointer;padding:0 12px}
+.ib:hover{background:var(--linha)}
+.hero .ib{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.3);color:#fff;text-decoration:none;display:inline-flex;align-items:center}
+.btn{font:inherit;font-size:14px;font-weight:600;padding:10px 16px;min-height:44px;border-radius:10px;border:1px solid var(--azul);background:var(--azul);color:#fff;cursor:pointer}
+.btn.sec{background:#fff;color:var(--azul)}.btn.perigo{background:var(--verm);border-color:var(--verm)}
+.btn:disabled{background:#b9c2ce;border-color:#b9c2ce;color:#2d3a4d;cursor:not-allowed}
+.acoes{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.duas{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:center}@media(max-width:900px){.duas{grid-template-columns:1fr}}
+.retrato{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:center}@media(max-width:700px){.retrato{grid-template-columns:1fr}}
+.retrato svg{max-height:300px}
+.top3{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.top3 ol{margin:6px 0 0;padding-left:20px;font-size:14px}.top3 li{margin:4px 0}.top3 li b{font-variant-numeric:tabular-nums}
+.mapa-wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:22px}@media(max-width:900px){.mapa-wrap{grid-template-columns:1fr}}
+.metricas{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.metricas button,.peq button{font:inherit;font-size:13px;font-weight:600;padding:8px 14px;min-height:44px;min-width:44px;border-radius:999px;border:1px solid var(--borda);background:#fff;color:var(--tinta);cursor:pointer}
+.metricas button[aria-pressed=true],.peq button[aria-pressed=true]{background:var(--tinta);border-color:var(--tinta);color:#fff}
+.peq{display:none;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}
+@media(max-width:640px){.peq{display:flex}}
+svg.mapa{width:100%;height:auto;display:block;max-height:560px;touch-action:manipulation}
+svg.mapa path.uf{stroke:#8795a8;stroke-width:.8;cursor:pointer;transition:fill .5s}
+svg.mapa path.uf:hover{stroke:var(--tinta);stroke-width:1.6}
+svg.mapa path.uf:focus{outline:none;stroke:var(--tinta);stroke-width:2.2}
+svg.mapa path.contorno{fill:none;stroke:var(--tinta);stroke-width:3.5;pointer-events:none;stroke-linejoin:round}
+svg.mapa text{font-size:11px;font-weight:700;pointer-events:none;text-anchor:middle}
+.dica-mapa{font-size:12px;color:var(--cinza);margin:4px 0 0}
+.legenda{display:flex;font-size:12px;color:var(--texto);margin-top:8px;flex-wrap:wrap;gap:6px 10px}
+.legenda .tit{width:100%;color:var(--cinza)}
+.legenda .item{display:flex;align-items:center;gap:5px}
+.legenda span.c{width:18px;height:12px;display:inline-block;border-radius:2px;border:1px solid #8795a8}
+.cmp-bloco{margin:14px 0}.cmp-bloco .lin1{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.cmp-l{display:grid;grid-template-columns:minmax(96px,1.3fr) 2fr 64px 34px;gap:8px;align-items:center;font-size:13px;margin:6px 0}
+.cmp-l .nm{display:flex;align-items:center;gap:6px;font-weight:600}.cmp-l .v{text-align:right;font-variant-numeric:tabular-nums}.cmp-l .rk{font-size:12px;color:var(--cinza)}
+.cmp-l .trilho{position:relative;height:14px;background:var(--linha);border-radius:4px}
+.cmp-l .barra{position:absolute;left:0;top:0;bottom:0;border-radius:0 4px 4px 0;transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.cmp-l .marca-br{position:absolute;top:-4px;bottom:-4px;width:3px;background:var(--tinta);border-radius:2px}
+i.nb{display:inline-flex;flex:none;width:20px;height:20px;border-radius:50%;font-style:normal;font-size:11px;font-weight:800;align-items:center;justify-content:center;margin-right:4px;vertical-align:middle}
+.chip-comp{display:inline-flex;align-items:center;gap:4px;border:2px solid;border-radius:999px;padding:0 0 0 8px;font-size:13px;font-weight:600;background:#fff}
+.chip-comp button{min-width:44px;min-height:44px;border:0;background:none;font-size:20px;cursor:pointer;color:var(--texto);border-radius:999px}
+.prod{display:grid;grid-template-columns:200px 1fr 96px 40px;gap:8px;align-items:center;font-size:13px;margin:5px 0}
+.prod .t{height:16px;background:var(--linha);border-radius:0 4px 4px 0}.prod .b{height:100%;background:var(--s1);border-radius:0 4px 4px 0}
+.prod b{text-align:right;font-variant-numeric:tabular-nums}.prod .pct{font-size:12px;color:var(--cinza);text-align:right}
+@media(max-width:640px){.prod{grid-template-columns:112px 1fr 78px 32px;font-size:12px;gap:6px}}
+.pilha{display:flex;gap:2px;height:28px;border-radius:6px;overflow:hidden;margin-top:6px}.pilha div{height:100%}
+.painel-uf h2{font-size:26px}
+.painel-uf .sub{font-size:13px;color:var(--cinza)}
+.bullet{margin:10px 0}
+.bullet .lin1{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:600;gap:8px}
+.bullet .lin1 .v{font-variant-numeric:tabular-nums;font-size:16px;font-weight:800}
+.bullet .trilho{position:relative;height:14px;background:var(--linha);border-radius:4px;margin-top:4px}
+.bullet .barra{position:absolute;left:0;top:0;bottom:0;background:var(--s1);border-radius:0 4px 4px 0;transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.bullet .marca-br{position:absolute;top:-4px;bottom:-4px;width:3px;background:var(--tinta);border-radius:2px}
+.bullet .rank{font-size:12px;color:var(--cinza);margin-top:4px}
+.perfil{display:grid;grid-template-columns:150px 1fr;gap:14px;align-items:center;margin-top:8px}@media(max-width:480px){.perfil{grid-template-columns:1fr}}
+.donut circle{transition:stroke-dasharray .5s cubic-bezier(.2,.8,.2,1)}
+.idades .l{display:grid;grid-template-columns:56px 1fr 70px;gap:8px;align-items:center;font-size:12px;margin:5px 0}
+.idades .b{height:12px;background:var(--s1);border-radius:0 4px 4px 0;transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.leg-cat{display:flex;gap:12px;font-size:12px;color:var(--texto);flex-wrap:wrap}.leg-cat i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:middle}
+svg.graf{width:100%;height:auto;display:block;overflow:visible;touch-action:pan-y}
+svg.graf:focus{outline:3px solid var(--ambar);outline-offset:2px}
+svg.graf .area{opacity:.14}
+svg.graf .cross{stroke:var(--cinza);stroke-dasharray:3 3;opacity:0}
+svg.graf.ativo .cross{opacity:1}
+.linha-anim{stroke-dasharray:1400;stroke-dashoffset:1400;animation:desenha 1.2s ease-out forwards}
+@keyframes desenha{to{stroke-dashoffset:0}}
+@keyframes cresce{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.tile{border:1px solid var(--borda);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:4px;background:#fff}
+.tile .v{font-family:'Space Grotesk',Inter,sans-serif;font-size:24px;font-weight:700;font-variant-numeric:tabular-nums}
+.tile .n{font-size:13px;color:var(--texto)}
+.renda .l{display:grid;grid-template-columns:130px 1fr 54px;gap:8px;align-items:center;font-size:13px;margin:6px 0}
+.renda .b{height:16px;background:var(--s1);border-radius:0 4px 4px 0}
+.renda .t{position:relative}
+.renda .marca-br{position:absolute;top:-3px;bottom:-3px;width:3px;background:var(--tinta)}
+.meses{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;margin-top:10px}
+.meses div{border-radius:6px;padding:6px 2px;text-align:center;font-size:11px;background:var(--linha);color:var(--texto)}
+.meses div.s{background:#104281;color:#fff}
+.meses div b{display:block;font-size:13px}
+@media(max-width:640px){.meses{grid-template-columns:repeat(6,1fr)}}
+.selo{display:inline-block;font-size:10px;font-weight:800;padding:2px 7px;border-radius:999px;letter-spacing:.04em;margin-right:4px}
+.selo.r{background:#e7eef8;color:#163a69}.selo.p{background:#fff0d6;color:#7a4500;border:1px dashed #d59a3d}.selo.m{background:#efe9f8;color:#4b2c80}.selo.velho{background:#fdecea;color:#7d1b12}
+.def{font-size:12px;color:#6b3d00;background:#fff8eb;border-radius:6px;padding:4px 6px}
+.secao-cab{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px}
+.aviso-sep{font-size:12px;color:#7a4500}
+#tt{position:fixed;pointer-events:none;background:var(--tinta);color:#fff;font-size:13px;padding:8px 10px;border-radius:8px;z-index:50;max-width:240px;opacity:0;transition:opacity .12s;box-shadow:0 6px 20px rgba(0,0,0,.25);left:0;top:0}
+#tt b{display:block;font-size:14px}
+#pop{position:fixed;z-index:60;background:#fff;border:1px solid var(--borda);border-radius:12px;box-shadow:0 12px 40px rgba(15,27,45,.25);padding:14px 16px;width:min(340px,92vw);font-size:13px}
+#pop dl{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;margin:8px 0 0}#pop dt{font-weight:700}#pop dd{margin:0}
+#pop .fechar{position:absolute;top:6px;right:6px}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--linha)}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.video-box{position:relative;width:100%;aspect-ratio:16/9;background:#0b1220;border-radius:14px;overflow:hidden;display:flex;align-items:center;justify-content:center;color:#c9d3e0}
+.video-box iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.play{width:84px;height:84px;border-radius:50%;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;font-size:36px;color:#fff;margin:0 auto 10px}
+.lista-v{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.lista-v button{text-align:left;font:inherit;border:1px solid var(--borda);background:#fff;border-radius:12px;padding:10px;cursor:pointer;min-height:44px}
+.lista-v button[aria-pressed=true]{box-shadow:0 0 0 2px var(--azul) inset}
+details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+.chk{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.chk li{padding:10px 12px;border-radius:10px;font-size:14px;display:flex;flex-direction:column;gap:8px}
+.chk li>div:first-child{display:flex;gap:8px}.chk li.bloq{background:#fdecea;color:#7d1b12}.chk li.alerta{background:#fff8eb;color:#6b3d00}.chk li.ok{background:#eaf5ee;color:#1d4d2e}
+.campo,.chk input[type=text]{font:inherit;font-size:14px;padding:8px;border:1px solid var(--borda);border-radius:8px;min-height:44px;flex:1 1 240px}
+textarea{width:100%;min-height:160px;font:inherit;font-size:14px;padding:12px;border:1px solid var(--borda);border-radius:10px}
+.selo-ia{background:#e9e4fb;color:#3a2a7a;border:1px solid #c9bdf2;font-size:12px;font-weight:700;padding:4px 10px;border-radius:6px}.selo-ia.ok{background:#eaf5ee;color:#1d4d2e;border-color:#a9d4b8}
+mark.semfato{background:#ffd5cf;color:#7d1b12;border-radius:3px;padding:0 2px}
+.barra-custo{height:10px;background:var(--linha);border-radius:6px;overflow:hidden}.barra-custo div{height:100%;background:var(--s1);transition:width .5s}
+form.f{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+form.f label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600}
+form.f input,form.f select,form.f textarea{font:inherit;font-size:14px;padding:8px;border:1px solid var(--borda);border-radius:8px;min-height:44px;font-weight:400}
+input[aria-invalid=true]{border-color:var(--verm)!important}
+.erro{color:var(--verm);font-size:12px;font-weight:600}
+.contador{display:flex;gap:6px}.contador span{width:30px;height:30px;border-radius:50%;border:2px solid var(--azul);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--azul)}.contador span.cheio{background:var(--azul);color:#fff}
+.faixa-previa{background:#4b2c80;color:#fff;text-align:center;font-weight:700;font-size:14px;padding:10px;border-radius:12px}
+.faixa-errata{background:#fdecea;color:#7d1b12;border:1px solid #f2b8b0;border-radius:12px;padding:10px 14px;font-size:14px}
+.confirma{background:#fdecea;border:1px solid #f2b8b0;border-radius:10px;padding:12px;font-size:14px;color:#7d1b12}
+.muted{font-size:13px;color:var(--cinza)}
+.check-linha{display:flex;gap:8px;align-items:center;font-size:14px;min-height:44px}
+.check-linha input{width:22px;height:22px}
+footer{font-size:13px;line-height:19px;color:var(--cinza);border-top:1px solid var(--borda);padding-top:12px;padding-bottom:32px}
+:focus-visible{outline:3px solid var(--ambar);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.linha-anim{stroke-dashoffset:0}}
+</style>
+</head>
+<body>
+<div class="faixa-proto" role="note">EM DESENVOLVIMENTO · versão de teste com dados não finais · não use para decisões</div>
+<header class="topo"><div class="cont">
+  <div class="marca">Raio-X PF</div>
+  <div class="sub">O brasileiro está investindo ou se endividando? · dados públicos do BCB, IBGE, Tesouro, CVM e ANBIMA</div>
+  <div class="produzido" style="margin-top:14px">Produzido por <img src="assets/logo-af3.png" alt="AF3" width="100" height="38"></div>
+  <div class="topo-linha linha-db">
+    <div class="data-sel" role="group" aria-label="Escolha da edição">
+      <span class="lab">Edição <small>(mês de publicação)</small></span>
+      <button type="button" id="ed-ant" aria-label="Edição anterior">‹</button>
+      <select id="ed-ano" aria-label="Ano da edição"></select>
+      <select id="ed-mes" aria-label="Mês da edição"></select>
+      <button type="button" id="ed-prox" aria-label="Próxima edição">›</button>
+    </div>
+  </div>
+</div></header>
+<div class="barra-abas"><div class="cont">
+  <nav class="abas" aria-label="Seções">
+    <a href="#visao" data-aba="visao">Visão geral</a>
+    <a href="#dividas" data-aba="dividas">Dívidas</a>
+    <a href="#investimentos" data-aba="investimentos">Investimentos</a>
+    <a href="#estado" data-aba="estado">Por estado</a>
+    <a href="#video" data-aba="video">▶ Vídeo</a>
+    <span class="sep" aria-hidden="true">Gestão</span>
+    <a href="#previa" data-aba="previa">Prévia</a>
+    <a href="#manuais" data-aba="manuais">Dados manuais</a>
+    <a href="#historico" data-aba="historico">Histórico</a>
+  </nav>
+</div></div>
+
+<main class="cont" id="aba-visao"></main>
+<main class="cont" id="aba-dividas" hidden></main>
+<main class="cont" id="aba-investimentos" hidden></main>
+<main class="cont" id="aba-estado" hidden></main>
+
+<main class="cont" id="aba-video" hidden>
+  <section class="card">
+    <div class="secao-cab"><h2 id="v-tit">Vídeo da edição</h2><span class="muted">Os sócios comentam a edição em poucos minutos</span></div>
+    <div class="video-box" id="video-box"></div>
+    <p class="muted" id="v-info" style="margin:10px 0 0"></p>
+  </section>
+  <section class="card"><h3>Outras edições</h3><div class="lista-v" id="lista-v" style="margin-top:10px"></div></section>
+  <details class="card"><summary>Testar com um link real (só no protótipo; sai na implementação)</summary>
+    <div class="acoes" style="margin-top:8px"><input class="campo" id="v-url" placeholder="https://www.youtube.com/watch?v=..." aria-label="Link do YouTube para testar"><button class="btn" id="v-testar" type="button">Carregar aqui</button></div>
+  </details>
+</main>
+
+<main class="cont" id="aba-previa" hidden>
+  <section class="card">
+    <div class="secao-cab"><h2>Prévia da edição de março de 2027</h2><span class="muted">Ciclo rodado em 10/03/2027 08:02</span></div>
+    <ul class="chk" id="checagem" aria-live="polite"></ul>
+  </section>
+  <section class="card">
+    <div class="secao-cab"><h2>Leitura do mês</h2><span class="selo-ia" id="selo-ia" aria-live="polite">RASCUNHO GERADO POR IA — não publicado</span></div>
+    <p class="muted">A primeira frase vira a manchete do painel. Números e meses são conferidos com os fatos do mês enquanto você edita; o que não bate <b>bloqueia</b> a assinatura.</p>
+    <textarea id="txt-leitura" aria-label="Texto da leitura" aria-describedby="valid-leitura"></textarea>
+    <div id="valid-leitura" aria-live="polite"></div>
+    <div class="acoes"><button class="btn sec" type="button" id="btn-regerar">Novo rascunho (≈ R$ 0,40)</button>
+      <select class="campo" id="sel-autor" aria-label="Assinar como" style="flex:0 1 220px"><option>Sócio 1 (fictício)</option><option>Sócio 2 (fictício)</option></select>
+      <button class="btn" type="button" id="btn-assinar">Assinar a leitura</button></div>
+    <p class="muted" id="msg-assinar" aria-live="polite"></p>
+  </section>
+  <section class="card">
+    <h3>Vídeo da edição (opcional)</h3>
+    <p class="muted" style="margin:6px 0 0">Vídeo <b>não listado</b> no YouTube. É opinião assinada pelos sócios; os números citados precisam estar nos fatos do mês.</p>
+    <div class="acoes" style="margin-top:8px"><input class="campo" id="p-video" placeholder="Link do YouTube do vídeo dos sócios" aria-label="Link do vídeo da edição"><button class="btn sec" type="button" id="p-video-ok">Salvar e ver o vídeo</button></div>
+    <p class="muted" id="p-video-msg" aria-live="polite" style="margin:6px 0 0">Sem link, a aba "Vídeo" informa que esta edição não tem vídeo.</p>
+    <div class="video-box" id="p-video-box" hidden style="margin-top:10px"></div>
+    <label class="check-linha" id="p-video-conf" hidden><input type="checkbox" id="chk-video"> Assisti: os números citados no vídeo estão nos fatos do mês.</label>
+  </section>
+  <section class="card">
+    <h3>Gasto com IA em março (teto R$ 50,00)</h3>
+    <div class="barra-custo" aria-hidden="true" style="margin:8px 0"><div id="barra-custo" style="width:6.4%"></div></div>
+    <div class="muted">Gasto estimado: <b id="gasto">R$ 3,20</b> de R$ 50,00 · <label><input type="checkbox" id="chk-teto"> ver estado "teto atingido"</label></div>
+  </section>
+  <section class="card">
+    <h3>Publicar</h3><p class="muted" id="motivo-pub" aria-live="polite"></p>
+    <button class="btn" type="button" id="btn-publicar" aria-describedby="motivo-pub" disabled>Publicar edição de março de 2027</button>
+  </section>
+  <div class="faixa-previa" role="note">PRÉVIA — a visão geral de março de 2027 como vai ficar. Ainda não publicada.</div>
+  <div id="previa-render" style="display:flex;flex-direction:column;gap:18px"></div>
+</main>
+
+<main class="cont" id="aba-manuais" hidden>
+  <section class="card">
+    <div class="secao-cab"><h2>Dados manuais</h2><span class="muted">B3: só digitação; nenhum sistema ou IA acessa o site da B3.</span></div>
+    <div style="overflow-x:auto"><table><thead><tr><th>ID</th><th>Indicador</th><th>Fonte</th><th>Frequência</th><th>Última ref.</th><th>Situação</th></tr></thead><tbody id="tab-manuais"></tbody></table></div>
+  </section>
+  <section class="card">
+    <h3>Novo valor</h3>
+    <form class="f" id="form-manual" novalidate style="margin-top:10px">
+      <label>Indicador<select id="f-ind"></select></label>
+      <label>Valor<input id="f-valor" value="5.912.000" inputmode="decimal"></label>
+      <label>Unidade<select><option>pessoas</option><option>%</option><option>R$ bilhões</option></select></label>
+      <label>Data de referência<input type="month" value="2026-12"></label>
+      <label>Nome da fonte<input value="B3, Perfil pessoa física"></label>
+      <label>Natureza<select id="f-nat"><option value="r">Registro administrativo</option><option value="rp">Registro privado</option><option value="p">Pesquisa por amostra</option></select></label>
+      <label id="l-campo" hidden>Período de campo<input placeholder="ex.: 05 a 20/01/2027"></label>
+      <label id="l-amostra" hidden>Tamanho da amostra<input inputmode="numeric"></label>
+      <label style="grid-column:1/-1">Link da fonte (obrigatório)<input id="f-link" placeholder="https://..." aria-describedby="erro-link"><span class="erro" id="erro-link" hidden>Informe o link da fonte (https://). Sem link, o valor não é conferido nem salvo.</span></label>
+      <div class="acoes" style="grid-column:1/-1"><button class="btn" type="submit">Conferir com a IA</button></div>
+    </form>
+    <div id="conf-ia" hidden tabindex="-1" style="margin-top:12px">
+      <span class="selo-ia">CONFERÊNCIA DA IA — usa só o que você digitou e o histórico</span>
+      <ul class="chk" style="margin-top:8px"><li class="alerta"><div><span>!</span><span>Variação de +0,5% no trimestre, abaixo da média dos últimos 4 trimestres (+3,1%). Confira se é o mesmo recorte.</span></div></li><li class="ok"><div><span>✓</span><span>Unidade e ordem de grandeza coerentes.</span></div></li></ul>
+      <div class="acoes" style="margin-top:8px"><button class="btn" type="button" id="m-salvar">Salvar</button><button class="btn sec" type="button" id="m-corrigir">Corrigir</button><button class="btn sec" type="button" id="m-pedir">Salvar e pedir checagem a outro sócio</button></div>
+      <p class="muted" id="msg-manual" aria-live="polite"></p>
+    </div>
+  </section>
+</main>
+
+<main class="cont" id="aba-historico" hidden>
+  <section class="card"><h2>Critério de abertura: 3 edições seguidas sem erro</h2><div class="acoes" id="estado-crit" style="margin-top:10px"></div>
+    <label class="muted"><input type="checkbox" id="chk-3de3"> ver estado "critério atingido"</label></section>
+  <section class="card"><h3>Edições</h3><div style="overflow-x:auto"><table><thead><tr><th>Edição</th><th>Publicada</th><th>Assinada por</th><th>Vídeo</th><th>Erros</th></tr></thead><tbody>
+    <tr><td>fevereiro de 2027</td><td>12/02/2027</td><td>Sócio 1 (fictício)</td><td>sim</td><td>0</td></tr>
+    <tr><td>janeiro de 2027</td><td>14/01/2027</td><td>Sócio 1 (fictício)</td><td>sim</td><td>0</td></tr>
+    <tr><td>dezembro de 2026</td><td>15/12/2026</td><td>Sócio 2 (fictício)</td><td>não</td><td>1 — A2: 27,6% publicado, correto 27,5%; errata em 20/12/2026</td></tr></tbody></table></div></section>
+  <section class="card"><h3>Registrar erro numa edição publicada</h3>
+    <form class="f" style="margin-top:10px"><label>Edição<select><option>fevereiro de 2027</option><option>janeiro de 2027</option></select></label><label>Indicador<select><option>A2 · Comprometimento de renda</option><option>A7 · Investidores no TD</option></select></label>
+      <label>Valor publicado<input inputmode="decimal"></label><label>Valor correto<input inputmode="decimal"></label><label>Data em que foi achado<input type="date"></label>
+      <label style="grid-column:1/-1">Fonte que comprova<input placeholder="https://..."></label><label style="grid-column:1/-1">Descrição<textarea style="min-height:70px"></textarea></label>
+      <div class="acoes" style="grid-column:1/-1"><button class="btn perigo" type="button" id="btn-err">Registrar erro…</button></div></form>
+    <div class="confirma" id="confirma-err" hidden><p style="margin:0 0 8px"><b>Confirmar?</b> O registro é permanente, a edição ganha errata e o contador volta a zero.</p><div class="acoes"><button class="btn perigo" type="button" id="btn-err-ok">Confirmar</button><button class="btn sec" type="button" id="btn-err-cancel">Cancelar</button></div></div>
+    <p class="muted" id="msg-err" aria-live="polite"></p></section>
+</main>
+
+<footer class="cont">EM DESENVOLVIMENTO · versão de teste com dados não finais · não use para decisões. Protótipo v0.7: números fictícios, exceto o bloco da ANBIMA (Estatísticas de Varejo e de Private, set/2026, com crédito à ANBIMA) · mapa: malha das UFs do IBGE (API de malhas v3, qualidade mínima), convertida para SVG.</footer>
+<div id="tt" aria-hidden="true"></div>
+<div id="pop" role="dialog" aria-labelledby="pop-t" hidden><button class="ib fechar" type="button" id="pop-x" aria-label="Fechar">✕</button><div id="pop-c"></div></div>
+
+<script src="mapa_br.js"></script>
+<script src="dados/edicoes.js"></script>
+<script>
+// ================= utilidades =================
+const F=(n,d=1)=>n.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'],MESX=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const rot=ym=>{const[y,m]=ym.split('-').map(Number);return MES[m-1]+'/'+y};
+const ant=(ym,k)=>{const[y,m]=ym.split('-').map(Number),t=y*12+(m-1)-k;return Math.floor(t/12)+'-'+String(t%12+1).padStart(2,'0')};
+const idade=(ed,ref)=>{const[a,b]=ed.split('-').map(Number),[c,d]=ref.split('-').map(Number);return(a-c)*12+(b-d)};
+const nomeEd=ed=>{const[y,m]=ed.split('-').map(Number);return MESX[m-1]+' de '+y};
+const LIM={mensal:3,trimestral:4,semestral:7,anual:13};
+const NAT={r:'Registro administrativo',rp:'Registro privado',p:'Pesquisa por amostra'};
+const reduz=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let primeiraCarga=true;
+
+// ================= dados =================
+// Vêm de site/dados/edicoes.js, gerado de edicoes/, config/ e manual/anbima/ por `python -m raiox_pessoas site`.
+const CAT=RAIOX.catalogo.indicadores,ANBIMA=RAIOX.anbima,EDS=Object.keys(RAIOX.edicoes).sort(),NATC={R:'r',RP:'rp',P:'p'};
+const FMT={pct:(v,d)=>F(v,d)+'%',brl_tri:(v,d)=>'R$ '+F(v,d)+(v<2?' trilhão':' trilhões'),milhoes:(v,d)=>F(v,d)+' milhões',brl:v=>'R$ '+Math.round(v).toLocaleString('pt-BR')};
+const PER={mes:' no mês',trimestre:' no trimestre','12m':' em 12 meses'};
+function setaTile(f,c){const v=f.var;if(!v)return c.freq;if(v.valor===0)return '▬ estável';const a=Math.abs(v.valor),d=c.dec_var??1;
+ return (v.valor>0?'▲ ':'▼ ')+(v.unidade==='p.p.'?F(a,d)+(a>=2?' pontos':' ponto'):F(a,d)+'%')+PER[v.periodo]}
+function refTexto(f){if(!f.ref_inicio)return null;const[a,m]=f.ref_inicio.split('-');return a===f.ref.slice(0,4)?MES[+m-1]+'–'+rot(f.ref):rot(f.ref_inicio)+'–'+rot(f.ref)}
+const ficticio=ed=>!!RAIOX.edicoes[ed].fatos.ficticio;
+const tt=document.getElementById('tt');
+function dica(pt,html){tt.innerHTML=html;tt.style.opacity=1;const x=Math.min(pt.clientX+14,innerWidth-250),y=Math.max(pt.clientY-12-tt.offsetHeight,8);tt.style.left=Math.max(8,x)+'px';tt.style.top=y+'px'}
+function dicaEm(el,html){const r=el.getBoundingClientRect();dica({clientX:r.left+r.width/2,clientY:r.top},html)}
+function semDica(){tt.style.opacity=0}
+function contar(el,alvo,fmt,anima){if(!anima){el.textContent=fmt(alvo);return}const t0=performance.now(),dur=900;(function p(t){const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);el.textContent=fmt(alvo*e);if(k<1)requestAnimationFrame(p)})(t0)}
+// janela de fonte (ⓘ e números)
+const pop=document.getElementById('pop');let popDe=null;const FONTES={};let nf=0;
+function abrirFonte(btn,f){document.getElementById('pop-c').innerHTML=`<h3 id="pop-t" style="margin-right:44px">${f.nome}</h3><dl><dt>Fonte</dt><dd><a href="#" onclick="return false">${f.fonte}</a> (link fictício)</dd><dt>Referência</dt><dd>${f.ref}</dd><dt>Coleta</dt><dd>${f.coleta||'10/02/2027'}</dd><dt>Natureza</dt><dd>${NAT[f.nat]}${f.manual?' · digitado à mão':''}</dd>${f.campo?`<dt>Campo</dt><dd>${f.campo}</dd>`:''}${f.nota?`<dt>Nota</dt><dd>${f.nota}</dd>`:''}<dt>Valor</dt><dd>fictício (protótipo)</dd></dl>`;
+ pop.hidden=false;const r=btn.getBoundingClientRect();pop.style.left=Math.max(8,Math.min(r.left,innerWidth-pop.offsetWidth-8))+'px';pop.style.top=Math.max(8,Math.min(r.bottom+6,innerHeight-pop.offsetHeight-8))+'px';popDe=btn;document.getElementById('pop-x').focus()}
+function fecharPop(){if(pop.hidden)return;pop.hidden=true;if(popDe)popDe.focus()}
+document.getElementById('pop-x').onclick=fecharPop;addEventListener('keydown',e=>{if(e.key==='Escape')fecharPop()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-fonte]');if(b){abrirFonte(b,FONTES[b.dataset.fonte]);return}if(!pop.hidden&&!pop.contains(e.target))fecharPop()});
+const regF=f=>{const id='f'+(nf++);FONTES[id]=f;return id};
+const bF=f=>`<button class="ib" type="button" data-fonte="${regF(f)}" aria-label="Fonte e datas: ${f.nome}" title="Fonte e datas">ⓘ</button>`;
+
+// ================= dados fictícios =================
+// séries de 15 meses; a edição de fev/2027 termina no índice 13, a de mar/2027 no 14
+const IND={
+ A2:{b:'DÍVIDAS',aba:'dividas',fmt:v=>F(v)+'%',seta:(v,p)=>`${v>=p?'▲':'▼'} ${F(Math.abs(v-p))} ponto no mês`},
+ A7:{b:'INVESTIMENTOS',aba:'investimentos',fmt:v=>F(v,2)+' mi',seta:(v,p)=>`${v>=p?'▲ +':'▼ −'}${F(Math.abs(v-p)*1000,0)} mil no mês`}
+};
+const BLOCOS={
+ dividas:{titulo:'Dívidas',kpi:'A2',pergunta:'Quanto da renda vai para dívidas, quanto se deve e quanta gente está em atraso.',reg:['A1','A3','A5','M6'],pes:['M1'],extra:'a4',met:'inad'},
+ investimentos:{titulo:'Investimentos',kpi:'A7',pergunta:'Quanto as pessoas físicas têm investido, inclusive na poupança, em quais produtos, em que segmento e em que região; e quem investe no Tesouro Direto.',reg:['A6','A8','M3'],pes:['M5'],antes:'anbima',extra:'perfil',met:'td'}
+};
+const A4={nome:CAT.A4.nome,fonte:CAT.A4.fonte,br:0,faixas:[]};
+const MANCH={},AUTOR={};EDS.forEach(e=>{const L=RAIOX.edicoes[e].leitura;MANCH[e]=L.manchete;AUTOR[e]=(RAIOX.socios[L.autor]||L.autor)+(L.ficticio?' (fictício)':'')});
+const UFS=Object.keys(MAPA.ufs),ORD=[...UFS].sort((a,b)=>MAPA.ufs[a].nome.localeCompare(MAPA.ufs[b].nome));
+const REG={N:'Norte',NE:'Nordeste',SE:'Sudeste',S:'Sul',CO:'Centro-Oeste'};
+const PEQ=['DF','SE','AL','RN','PB','PE','ES','RJ'];
+const BB={};UFS.forEach(u=>{const n=MAPA.ufs[u].d.match(/-?\d+(\.\d+)?/g).map(Number);let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(let i=0;i<n.length-1;i+=2){x0=Math.min(x0,n[i]);x1=Math.max(x1,n[i]);y0=Math.min(y0,n[i+1]);y1=Math.max(y1,n[i+1])}BB[u]={cx:(x0+x1)/2,cy:(y0+y1)/2,a:(x1-x0)*(y1-y0)}});
+const pr=(s,k)=>((k*37+s*11)%29)/29;
+const DUF={},ADULTOS={},PERFIL_BR={};
+const METR={
+ inad:{nome:'Inadimplência',lab:'Inadimplência das pessoas físicas (%)',fmt:v=>F(v)+'%',br:5.4,fonte:'BCB, SCR.data',ref:'dez/2026',nat:'r'},
+ td:{nome:'Investidores no Tesouro',lab:'Investidores ativos no Tesouro Direto por mil adultos',fmt:v=>F(v,0)+' por mil',curto:v=>F(v,0),br:21,fonte:'Tesouro Transparente (investidores) e IBGE (adultos)',ref:'jan/2027',nat:'r'},
+ neg:{nome:'Nome negativado',lab:'Adultos com nome negativado (%) — Serasa, digitado à mão',fmt:v=>F(v)+'%',br:51.1,fonte:'Serasa, Mapa da Inadimplência',ref:'jan/2027',nat:'rp',manual:true}
+};
+const RAMPA=['#cde2fb','#9ec5f4','#5598e7','#256abf','#104281'];
+const FX=['até 24','25–34','35–44','45–59','60+'];
+const ordV=m=>UFS.map(u=>DUF[u][m]).sort((a,b)=>a-b);
+const quebras=m=>{const v=ordV(m);return [1,2,3,4].map(q=>v[Math.round(q*v.length/5)-1])};
+const classe=(m,v)=>{const q=quebras(m);let c=0;while(c<4&&v>q[c])c++;return c};
+const rank=(m,u)=>UFS.map(x=>[x,DUF[x][m]]).sort((a,b)=>b[1]-a[1]).findIndex(x=>x[0]===u)+1;
+function perfilUF(u){const d=u?DUF[u]:PERFIL_BR,tot=u?Math.round(ADULTOS[u]*DUF[u].td*1000/10)*10:PERFIL_BR.total;
+ const n=d.idades.map(p=>Math.round(p*tot));if(u==='RR'){n[4]=14}const t2=n.reduce((a,b)=>a+b,0);
+ const cel=n.map(x=>{const m=Math.round(x*d.mulh);return[m,x-m]});return{mul:d.mulh,n,tot:t2,cel}}
+function carregarEd(ed){const E=RAIOX.edicoes[ed].fatos,U=E.por_uf,FR=RAIOX.catalogo.faixas_renda;
+ UFS.forEach(u=>{const p=U.A7_PERFIL.valores[u];DUF[u]={inad:U.A4.valores[u],td:U.A7_POR_MIL.valores[u],neg:U.M2.valores[u],mulh:p.mulheres,idades:p.idades};ADULTOS[u]=U.ADULTOS.valores[u]});
+ const b=U.A7_PERFIL.brasil;Object.assign(PERFIL_BR,{mulh:b.mulheres,idades:b.idades,total:b.total});
+ [['inad','A4'],['td','A7_POR_MIL'],['neg','M2']].forEach(([m,k])=>{METR[m].br=U[k].brasil;METR[m].ref=rot(U[k].ref)});
+ const a4=E.por_renda.A4;A4.br=a4.brasil;A4.faixas=a4.faixas.map(x=>[FR.find(f=>f.id===x.faixa).nome,x.valor])}
+carregarEd(EDS[EDS.length-1]);
+const fmtN=x=>x<20?'< 20':x.toLocaleString('pt-BR');
+
+// ================= gráficos =================
+function eixo(i){const n=i.serie.length;return Array.from({length:n},(_,k)=>rot(ant(i.ref,n-1-k)))}
+const fv=(i,v)=>F(v,i.dec);
+const G={w:320,h:100,pl:6,pr:38,pt:12,pb:16},GG={w:560,h:220,pl:6,pr:42,pt:14,pb:20};
+function grafSerie(id,i,anima,g=G){
+ const s=i.serie,ax=eixo(i),{w,h,pl,pt,pb}=g,pr2=g.pr,N=s.length,dica0='Setas ← → percorrem os meses';
+ if(i.barras){const mx=Math.max(...s.map(Math.abs)),z=pt+(h-pt-pb)/2,e=(h-pt-pb)/2/mx,bw=(w-pl-pr2)/N;
+  return `<svg class="graf" tabindex="0" viewBox="0 0 ${w} ${h}" role="img" aria-label="Captação mensal de ${ax[0]} a ${ax[N-1]}; último valor ${fv(i,s[N-1])} R$ bi. ${dica0}" data-serie="${id}">
+  <line x1="${pl}" x2="${w-pr2}" y1="${z}" y2="${z}" stroke="#5b6b80"/><text x="${w-pr2+4}" y="${z+4}" font-size="11" fill="#5b6b80">0</text>
+  <text x="${w-pr2+4}" y="${pt+4}" font-size="10" fill="#5b6b80">+${F(mx,0)}</text><text x="${w-pr2+4}" y="${h-pb}" font-size="10" fill="#5b6b80">−${F(mx,0)}</text>
+  ${s.map((v,k)=>`<rect data-k="${k}" x="${(pl+k*bw+1).toFixed(1)}" y="${(v>=0?z-v*e:z).toFixed(1)}" width="${(bw-2).toFixed(1)}" height="${Math.abs(v*e).toFixed(1)}" rx="2" fill="var(--s1)" opacity="${k===N-1?1:.55}" style="transform-origin:0 ${z}px;transform-box:view-box;${anima?`animation:cresce .6s ${k*40}ms both`:''}"></rect>`).join('')}
+  <text x="${pl}" y="${h-1}" font-size="11" fill="#5b6b80">${ax[0]}</text><text x="${w-pr2}" y="${h-1}" font-size="11" fill="#5b6b80" text-anchor="end">${ax[N-1]}</text>
+  <rect x="${pl}" y="0" width="${w-pl-pr2}" height="${h}" fill="transparent" class="hit"/></svg>`}
+ const mn=Math.min(...s),mx=Math.max(...s),r=(mx-mn)||1,X=k=>pl+k*(w-pl-pr2)/(N-1),Y=v=>pt+(mx-v)/r*(h-pt-pb);
+ const d=s.map((v,k)=>(k?'L':'M')+X(k).toFixed(1)+' '+Y(v).toFixed(1)).join(' ');
+ return `<svg class="graf" tabindex="0" viewBox="0 0 ${w} ${h}" role="img" aria-label="${ax[0]}: ${fv(i,s[0])}; ${ax[N-1]}: ${fv(i,s[N-1])}. ${dica0}" data-serie="${id}">
+  <line x1="${pl}" x2="${w-pr2}" y1="${Y(mx)}" y2="${Y(mx)}" stroke="#eef1f5"/><line x1="${pl}" x2="${w-pr2}" y1="${Y(mn)}" y2="${Y(mn)}" stroke="#eef1f5"/>
+  <text x="${w-pr2+4}" y="${Y(mx)+4}" font-size="10" fill="#5b6b80">${fv(i,mx)}</text><text x="${w-pr2+4}" y="${Y(mn)+4}" font-size="10" fill="#5b6b80">${fv(i,mn)}</text>
+  <path class="area" d="${d} L${X(N-1)} ${h-pb} L${X(0)} ${h-pb}Z" fill="var(--s1)"/>
+  <path class="${anima?'linha-anim':''}" d="${d}" fill="none" stroke="var(--s1)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle class="pt" cx="${X(N-1)}" cy="${Y(s[N-1])}" r="5" fill="var(--s1)" stroke="#fff" stroke-width="2"/>
+  <line class="cross" x1="0" x2="0" y1="${pt}" y2="${h-pb}"/>
+  <text x="${pl}" y="${h-1}" font-size="11" fill="#5b6b80">${ax[0]}</text><text x="${w-pr2}" y="${h-1}" font-size="11" fill="#5b6b80" text-anchor="end">${ax[N-1]}</text>
+  <rect x="${pl}" y="0" width="${w-pl-pr2}" height="${h}" fill="transparent" class="hit"/></svg>`;
+}
+function ligarSerie(svg,i,g=G){
+ if(!svg)return;const s=i.serie,ax=eixo(i),{w,h,pl,pt,pb}=g,pr2=g.pr,N=s.length,hit=svg.querySelector('.hit'),cross=svg.querySelector('.cross'),ponto=svg.querySelector('.pt');
+ const mn=Math.min(...s),mx=Math.max(...s),r=(mx-mn)||1;let atual=N-1;
+ const idx=e=>{const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(svg.getScreenCTM().inverse());const t=(q.x-pl)/(w-pl-pr2);return Math.max(0,Math.min(N-1,i.barras?Math.floor(t*N):Math.round(t*(N-1))))};
+ function mostrar(j,pt2){atual=j;svg.classList.add('ativo');
+  if(cross){const x=pl+j*(w-pl-pr2)/(N-1),y=pt+(mx-s[j])/r*(h-pt-pb);cross.setAttribute('x1',x);cross.setAttribute('x2',x);ponto.setAttribute('cx',x);ponto.setAttribute('cy',y)}
+  svg.querySelectorAll('rect[data-k]').forEach(b=>b.setAttribute('opacity',+b.dataset.k===j?1:.4));
+  const html=`<b>${fv(i,s[j])} ${i.un}</b>${ax[j]}`;if(pt2)dica(pt2,html);else{const b=svg.getBoundingClientRect();dica({clientX:b.left+(pl+j*(w-pl-pr2)/(N-1))/w*b.width,clientY:b.top},html)}}
+ function limpar(){semDica();svg.classList.remove('ativo');svg.querySelectorAll('rect[data-k]').forEach(b=>b.setAttribute('opacity',+b.dataset.k===N-1?1:.55));
+  if(ponto){ponto.setAttribute('cx',pl+(w-pl-pr2));ponto.setAttribute('cy',pt+(mx-s[N-1])/r*(h-pt-pb))}}
+ hit.addEventListener('pointermove',e=>mostrar(idx(e),e));
+ hit.addEventListener('pointerdown',e=>mostrar(idx(e),e));
+ hit.addEventListener('pointerleave',limpar);
+ svg.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();mostrar(Math.max(0,Math.min(N-1,atual+(e.key==='ArrowRight'?1:-1))))}});
+ svg.addEventListener('focus',()=>mostrar(atual));svg.addEventListener('blur',limpar);
+}
+function tabelaSerie(i){const ax=eixo(i);return `<table><thead><tr><th>Mês de referência</th><th class="n">${i.un}</th></tr></thead><tbody>${i.serie.map((v,k)=>`<tr><td>${ax[k]}</td><td class="n">${fv(i,v)}</td></tr>`).join('')}</tbody></table>`}
+function ligarTabela(raiz,Ix,P,g){raiz.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{const box=document.getElementById(b.dataset.tab),i=Ix[b.dataset.ind],on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);b.textContent=on?'gráfico':'tabela';box.innerHTML=on?tabelaSerie(i):grafSerie(P+b.dataset.ind,i,false,g);if(!on)ligarSerie(box.querySelector('svg'),i,g)})}
+function selos(t,ed){let s=`<span class="selo ${t.nat==='p'?'p':'r'}">${t.nat==='p'?'PESQUISA':'REGISTRO'}</span>`;if(t.manual)s+='<span class="selo m">MANUAL</span>';const a=idade(ed,t.ref);if(a>LIM[t.freq])s+=`<span class="selo velho">DE ${a} MESES ATRÁS</span>`;return s}
+function janela(Ix,Tx){const r=[...Object.values(Ix),...Tx.filter(t=>t.nat==='r'&&!t.manual)].map(x=>x.ref).sort();return rot(r[0])+' a '+rot(r[r.length-1])}
+const tileHTML=(t,ed)=>`<div class="tile"><div>${selos(t,ed)}</div><div class="v">${t.v}</div><div class="n">${t.nome}</div>${t.def?`<div class="def">${t.def}</div>`:''}${t.campo?`<div class="ref">campo ${t.campo}</div>`:''}<div class="acoes" style="justify-content:space-between"><span class="ref">${t.seta} · ref. ${t.refTxt||rot(t.ref)}</span>${bF({nome:t.nome,fonte:t.fonte,ref:t.refTxt||rot(t.ref),nat:t.nat,manual:t.manual,campo:t.campo,nota:t.nota})}</div></div>`;
+const fonteKPI=i=>({nome:i.b+': '+i.nome,fonte:i.fonte,ref:rot(i.ref),nat:i.nat});
+
+// dados de uma edição, lidos de RAIOX.edicoes[ed]
+function dadosEd(ed){const E=RAIOX.edicoes[ed].fatos,por={},Ix={},Tx=[];E.fatos.forEach(f=>por[f.id]=f);
+ Object.entries(IND).forEach(([k,i])=>{const f=por[k],c=CAT[k],serie=f.serie.map(p=>p.valor),v=f.valor,p=serie[serie.length-2];
+  Ix[k]={...i,nome:c.nome,dec:c.dec,un:f.unidade,nat:NATC[f.natureza],fonte:c.fonte,serie,val:v,ref:f.ref,setaTxt:i.seta(v,p)}});
+ E.fatos.forEach(f=>{if(IND[f.id]||Object.values(CAT).some(c=>c.par===f.id))return;const c=CAT[f.id],par=c.par?por[c.par]:null;
+  Tx.push({id:f.id,nome:c.nome,v:par?F(f.valor,0)+'% · '+F(par.valor,0)+'%':FMT[c.formato](f.valor,c.dec),num:f.valor,
+   un:par?`% endividadas (${F(par.valor,0)}% em atraso)`:f.unidade,seta:setaTile(f,c),nat:NATC[f.natureza],manual:!!c.manual,fonte:c.fonte,
+   ref:f.ref,refTxt:refTexto(f),freq:c.freq,campo:c.campo,def:c.def,nota:c.nota})});
+ return{Ix,Tx,a4ref:rot(E.por_renda.A4.ref)}}
+const errataHTML=ed=>ed==='2026-12'?`<div class="faixa-errata" role="note"><b>Errata em 20/12/2026:</b> o comprometimento de renda (A2) foi publicado como 27,6%; o correto é 27,5%.</div>`:'';
+function animarDentro(el){requestAnimationFrame(()=>requestAnimationFrame(()=>{el.querySelectorAll('[data-w]').forEach(b=>b.style.width=Math.min(100,b.dataset.w)+'%');el.querySelectorAll('[data-dash]').forEach(c=>c.setAttribute('stroke-dasharray',c.dataset.dash))}));
+ el.querySelectorAll('[data-dica]').forEach(x=>{x.onpointermove=e=>dica(e,x.dataset.dica);x.onpointerleave=semDica})}
+
+// ================= VISÃO GERAL =================
+function renderVisao(alvo,ed,opc={}){
+ const P=alvo.replace(/\W/g,''),{Ix,Tx}=dadosEd(ed),anima=primeiraCarga&&!reduz&&!opc.previa;primeiraCarga=false;let h=errataHTML(ed);
+ h+=`<section class="card hero" aria-labelledby="${P}-man"><div class="rot" style="color:#c9d3e0">Edição de ${nomeEd(ed)}${opc.previa?' · prévia':''}</div>
+  <p class="manchete" id="${P}-man">${opc.previa?'[A manchete aparece quando a leitura for assinada]':MANCH[ed]}</p>
+  <div class="meta"><span class="chip">Dados de ${janela(Ix,Tx)}</span><span class="chip">${opc.previa?'Leitura não assinada':'Assinada por '+AUTOR[ed]}</span><span class="chip">Veredito só com registros oficiais</span>
+  <a class="ib" href="#estado">Ver meu estado</a><a class="ib" href="#video">▶ Vídeo da edição</a></div></section>`;
+ h+=`<section class="kpis" aria-label="Os dois números do mês">${Object.entries(Ix).filter(([k])=>k==='A2').map(([k,i])=>{const f=fonteKPI(i);return `<article class="card kpi"><div class="topo-kpi"><span class="bloco">${i.b}</span><span class="seta">${i.setaTxt}</span></div>
+   <button class="valor-btn" type="button" data-fonte="${regF(f)}" aria-label="${i.fmt(i.val)} ${i.nome}. Ver fonte e datas"><span data-cont="${k}">${i.fmt(i.val)}</span></button><div class="desc">${i.nome}</div>
+   <div id="${P}-g-${k}">${grafSerie(P+k,i,anima)}</div>
+   <div class="acoes" style="justify-content:space-between"><span class="ref">ref. ${rot(i.ref)}</span><span class="acoes"><button class="ib" type="button" data-tab="${P}-g-${k}" data-ind="${k}" aria-pressed="false">tabela</button>${bF(f)}</span></div>
+   ${opc.previa?'':`<a class="mais" href="#${i.aba}">Detalhes de ${BLOCOS[i.aba].titulo} →</a>`}</article>`}).join('')}${kpiAnbHTML(opc)}</section>`;
+ const ctx=['A10','A9'].map(id=>Tx.find(t=>t.id===id));
+ h+=`<section class="card"><div class="secao-cab"><h2>Contexto: inflação e renda</h2><span class="aviso-sep">A renda vem de pesquisa por amostra</span></div><div class="tiles">${ctx.map(t=>tileHTML(t,ed)).join('')}</div></section>`;
+ // retrato por estado (resumo)
+ const ord=UFS.map(u=>[u,DUF[u].inad]).sort((a,b)=>b[1]-a[1]);
+ h+=`<section class="card"><div class="secao-cab"><h2>Retrato por estado: inadimplência</h2><span class="acoes"><span class="ref">ref. ${METR.inad.ref}</span>${bF({nome:METR.inad.lab,fonte:METR.inad.fonte,ref:METR.inad.ref,nat:'r'})}</span></div>
+  <div class="retrato"><div id="${P}-mini"></div>
+   <div><div class="top3"><div><h3>Maiores</h3><ol>${ord.slice(0,3).map(([u,v])=>`<li>${MAPA.ufs[u].nome} <b>${F(v)}%</b></li>`).join('')}</ol></div><div><h3>Menores</h3><ol>${ord.slice(-3).reverse().map(([u,v])=>`<li>${MAPA.ufs[u].nome} <b>${F(v)}%</b></li>`).join('')}</ol></div></div>
+   <p class="muted">Brasil: ${F(METR.inad.br)}%. Cores mais escuras, inadimplência maior (quintis).</p>
+   ${opc.previa?'':`<a class="btn" href="#estado" style="display:inline-flex;align-items:center;text-decoration:none">Abrir o mapa completo</a>`}</div></div></section>
+  <section class="card acoes" style="justify-content:space-between"><span class="muted">Todos os números desta edição, inclusive os por estado, com fonte, link, datas e licença.</span><button class="btn sec" type="button" data-csv>Baixar CSV</button></section>`;
+ const raiz=document.getElementById(alvo);raiz.innerHTML=h;
+ raiz.querySelector('[data-csv]').onclick=()=>baixarCSV(ed);
+ raiz.querySelectorAll('[data-cont]').forEach(el=>{const i=Ix[el.dataset.cont];contar(el,i.val,i.fmt,anima)});
+ ligarSerie(raiz.querySelector(`[data-serie="${P}A2"]`),Ix.A2);animarDentro(raiz);
+ ligarTabela(raiz,Ix,P,G);
+ // mini mapa: só clique leva ao mapa completo
+ const mini=document.getElementById(P+'-mini');
+ mini.innerHTML=`<svg class="mapa" viewBox="-4 -4 ${MAPA.w+8} ${MAPA.h+8}" role="img" aria-label="Mapa da inadimplência por estado; o ranking está ao lado e o mapa completo na aba Por estado">${UFS.map(u=>`<path class="uf" d="${MAPA.ufs[u].d}" data-uf="${u}" style="fill:${RAMPA[classe('inad',DUF[u].inad)]}"></path>`).join('')}</svg>`;
+ mini.querySelectorAll('path').forEach(p=>{const u=p.dataset.uf;
+  p.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')dica(e,`<b>${MAPA.ufs[u].nome}</b>${F(DUF[u].inad)}% · ${rank('inad',u)}º de 27<br><span style="opacity:.75">${opc.previa?'':'clique para abrir o estado'}</span>`)});
+  p.addEventListener('pointerleave',semDica);
+  if(!opc.previa)p.addEventListener('click',()=>{semDica();location.hash='#estado';ESTADO.ir&&ESTADO.ir(u,'inad')})});
+}
+
+// ================= ABAS DE BLOCO =================
+function a4HTML(a4ref){const mx=Math.max(...A4.faixas.map(f=>f[1]))*1.1;
+ return `<section class="card"><div class="secao-cab"><h2>${A4.nome}</h2><span class="acoes"><span class="ref">ref. ${a4ref} · traço = Brasil (${F(A4.br)}%)</span>${bF({nome:'A4 · '+A4.nome,fonte:A4.fonte,ref:a4ref,nat:'r'})}</span></div>
+  <div class="renda">${A4.faixas.map(([f,v])=>`<div class="l" data-dica="<b>${F(v)}%</b>inadimplência, renda ${f}"><span>${f}</span><div class="t"><div class="b" style="width:${v/mx*100}%"></div><div class="marca-br" style="left:${A4.br/mx*100}%"></div></div><b style="text-align:right">${F(v)}%</b></div>`).join('')}</div></section>`}
+function perfilHTML(u,titulo){const pf=perfilUF(u),mul=pf.mul,C=2*Math.PI*52,mulT=pf.cel.reduce((a,c)=>a+c[0],0);
+ return `<div class="acoes" style="justify-content:space-between"><h3>${titulo}</h3>${bF({nome:'Investidores do Tesouro Direto por gênero e idade',fonte:'Tesouro Transparente, Investidores do Tesouro Direto',ref:'jan/2027',nat:'r',nota:'Grupos com menos de 20 investidores aparecem como "< 20".'})}</div>
+  <div class="perfil"><div><svg class="donut" viewBox="0 0 140 140" role="img" aria-label="Mulheres ${F(mul*100,0)}%, homens ${F(100-mul*100,0)}%">
+    <circle cx="70" cy="70" r="52" fill="none" stroke="var(--s1)" stroke-width="18"/>
+    <circle cx="70" cy="70" r="52" fill="none" stroke="#fff" stroke-width="20" stroke-dasharray="0 ${C}" data-dash="${mul*C+2} ${C}" transform="rotate(-91 70 70)"/>
+    <circle cx="70" cy="70" r="52" fill="none" stroke="var(--s2)" stroke-width="18" stroke-dasharray="0 ${C}" data-dash="${mul*C} ${C}" transform="rotate(-90 70 70)"/>
+    <text x="70" y="66" text-anchor="middle" font-size="24" font-weight="800" fill="#0f1b2d">${F(mul*100,0)}%</text><text x="70" y="84" text-anchor="middle" font-size="11" fill="#5b6b80">são mulheres</text></svg>
+    <div class="leg-cat" style="justify-content:center"><span><i style="background:var(--s2)"></i>Mulheres ${fmtN(mulT)}</span><span><i style="background:var(--s1)"></i>Homens ${fmtN(pf.tot-mulT)}</span></div></div>
+   <div class="idades">${FX.map((f,j)=>`<div class="l" data-dica="<b>${f}</b>${fmtN(pf.n[j])} investidores"><span>${f}</span><div class="b" style="width:0%" data-w="${pf.n[j]<20?.5:pf.n[j]/Math.max(...pf.n)*100}"></div><span>${fmtN(pf.n[j])}</span></div>`).join('')}
+    <div class="muted">${pf.tot.toLocaleString('pt-BR')} investidores ativos · ref. jan/2027</div></div></div>
+  <div class="acoes" style="margin-top:8px"><button class="ib" type="button" data-idg aria-pressed="false">idade × gênero em tabela</button></div>
+  <div data-idgt hidden style="margin-top:8px"><table><thead><tr><th>Idade</th><th class="n">Mulheres</th><th class="n">Homens</th><th class="n">Total</th></tr></thead><tbody>${FX.map((f,j)=>`<tr><td>${f}</td><td class="n">${fmtN(pf.cel[j][0])}</td><td class="n">${fmtN(pf.cel[j][1])}</td><td class="n">${fmtN(pf.n[j])}</td></tr>`).join('')}</tbody></table><p class="muted">Grupos com menos de 20 investidores aparecem como "&lt; 20".</p></div>`}
+function ligarPerfil(el){const ig=el.querySelector('[data-idg]');if(ig)ig.onclick=()=>{const t=el.querySelector('[data-idgt]'),on=t.hidden;t.hidden=!on;ig.setAttribute('aria-pressed',on)};animarDentro(el)}
+function renderBloco(alvo,ed,bk){
+ const B=BLOCOS[bk],P=alvo.replace(/\W/g,''),{Ix,Tx,a4ref}=dadosEd(ed),i=Ix[B.kpi],f=fonteKPI(i),pega=ids=>ids.map(id=>Tx.find(t=>t.id===id));
+ let h=errataHTML(ed);
+ h+=`<section class="card"><div class="rot">Bloco · edição de ${nomeEd(ed)}</div><h2 style="font-size:24px;margin-top:4px">${B.titulo}</h2><p class="desc" style="margin:6px 0 0">${B.pergunta}</p></section>`;
+ if(B.antes==='anbima')h+=anbimaHTML(P);
+ h+=`<section class="card">${B.antes==='anbima'?'<h2 style="margin-bottom:8px">Tesouro Direto: quem investe</h2>':''}<div class="duas"><div id="${P}-g-${B.kpi}">${grafSerie(P+B.kpi,i,false,GG)}</div>
+   <div><div class="topo-kpi acoes" style="justify-content:space-between"><span class="bloco">${B.antes==='anbima'?'TESOURO DIRETO':i.b+' · NÚMERO DO MÊS'}</span><span class="seta">${i.setaTxt}</span></div>
+    <button class="valor-btn g" type="button" data-fonte="${regF(f)}" aria-label="${i.fmt(i.val)} ${i.nome}. Ver fonte e datas">${i.fmt(i.val)}</button>
+    <div class="desc">${i.nome}</div><p class="ref">ref. ${rot(i.ref)} · toque ou passe o mouse no gráfico</p>
+    <div class="acoes"><button class="ib" type="button" data-tab="${P}-g-${B.kpi}" data-ind="${B.kpi}" aria-pressed="false">tabela</button>${bF(f)}</div></div></div></section>`;
+ if(B.extra==='a4')h+=a4HTML(a4ref);
+ if(B.extra==='perfil')h+=`<section class="card" data-perfil>${perfilHTML('','Quem investe no Tesouro Direto (Brasil)')}</section>`;
+ h+=`<section class="card"><div class="secao-cab"><h2>Números oficiais</h2></div><div class="tiles">${pega(B.reg).map(t=>tileHTML(t,ed)).join('')}</div></section>`;
+ if(B.pes.length)h+=`<section class="card"><div class="secao-cab"><h2>O que dizem as pesquisas</h2><span class="aviso-sep">Pesquisas por amostra: não compare diretamente com os números oficiais</span></div><div class="tiles">${pega(B.pes).map(t=>tileHTML(t,ed)).join('')}</div></section>`;
+ if(B.met)h+=`<section class="card acoes" style="justify-content:space-between"><span class="muted">${METR[B.met].lab}, estado por estado.</span><a class="btn sec" href="#estado" data-met-ir="${B.met}" style="display:inline-flex;align-items:center;text-decoration:none">Ver no mapa por estado →</a></section>`;
+ const raiz=document.getElementById(alvo);raiz.innerHTML=h;
+ if(B.antes==='anbima')ligarAnbima(raiz,P);
+ ligarSerie(raiz.querySelector(`[data-serie="${P+B.kpi}"]`),i,GG);ligarTabela(raiz,Ix,P,GG);
+ animarDentro(raiz);const pf=raiz.querySelector('[data-perfil]');if(pf)ligarPerfil(pf);
+ const ir=raiz.querySelector('[data-met-ir]');if(ir)ir.onclick=()=>ESTADO.ir&&ESTADO.ir('',ir.dataset.metIr);
+}
+
+// ================= INVESTIMENTOS: ANBIMA (Varejo + Private) =================
+const PRODS=[['prev','Previdência (PGBL e VGBL)'],['fundos','Fundos de investimento'],['cdb','CDB e RDB'],['poup','Poupança'],['acoes','Ações'],['lci','LCI'],['lca','LCA'],['tesouro','Títulos públicos'],['estrut','FII, FIDC, FIP e ETF'],['crica','CRI e CRA'],['deb','Debêntures'],['outros','COE, LIG, LF e outros']];
+const SEGS={todos:'Todos',trad:'Varejo tradicional',alta:'Varejo alta renda',private:'Private'},SEGL=['trad','alta','private'];
+const REGS=[['SP','São Paulo'],['S','Sul'],['RJ','Rio de Janeiro'],['NE','Nordeste'],['MG','Minas Gerais'],['CO','Centro-Oeste'],['N','Norte'],['ES','Espírito Santo']];
+const REFANB=rot(ANBIMA.ref);
+function anbVal(fonte,seg,p,reg='BR'){const segs=seg==='todos'?SEGL:[seg];
+ return segs.reduce((a,s)=>{const d=fonte[s],g=k=>(d[k]&&d[k][reg])||0;let v;
+  if(p==='crica')v=g('cri')+g('cra');
+  else if(p==='outros')v=g('tvm')-['acoes','tesouro','cdb','lci','lca','cri','cra','deb'].reduce((x,k)=>x+g(k),0)+g('caixa');
+  else v=g(p);return a+v},0)}
+const bi=(seg,p,reg)=>anbVal(ANBIMA.volume,seg,p,reg)/1000;
+const fmtBi=v=>v>=1000?'R$ '+F(v/1000,2)+' tri':'R$ '+F(v,v<10?1:0)+' bi';
+const fmtMi=c=>c>=1e6?F(c/1e6,1)+' milhões de contas':Math.round(c).toLocaleString('pt-BR')+' contas';
+const fonteANB={nome:'Investimentos das pessoas físicas por produto, segmento e região',fonte:'ANBIMA, Estatísticas de Varejo e de Private (consolidado da indústria)',ref:REFANB,nat:'rp',manual:true,nota:'Planilhas baixadas pelo sócio e lidas do disco (o portal proíbe coleta automatizada). Contas não são pessoas.'};
+function anbimaHTML(P){
+ const segBR=SEGL.map(s=>[s,bi(s,'total')]),tot=segBR.reduce((a,x)=>a+x[1],0);
+ return `<section class="card" id="${P}-anb"><div class="secao-cab"><h2>Onde está o dinheiro das pessoas físicas</h2><span class="acoes"><span class="selo m">ANBIMA · MANUAL</span><span class="ref">ref. ${REFANB}</span>${bF(fonteANB)}</span></div>
+  <div class="duas" style="align-items:start"><div>
+   <div class="valor-btn g" style="cursor:default" id="${P}-anb-tot">${fmtBi(tot)}</div><div class="desc" id="${P}-anb-desc">investidos pelas pessoas físicas, somando varejo e private</div>
+   <div class="metricas" role="group" aria-label="Segmento">${Object.entries(SEGS).map(([k,n],j)=>`<button type="button" data-seg="${k}" aria-pressed="${j===0}">${n}</button>`).join('')}</div>
+  </div><p class="muted" style="margin:0">Valores em reais, por produto. A barra mostra o tamanho; o número à direita, a fatia do total do segmento. Passe o mouse ou toque numa barra para ver o número de contas.</p></div>
+  <div id="${P}-anb-barras" style="margin-top:8px"></div>
+  <div class="acoes" style="margin-top:6px"><button class="ib" type="button" data-anbtab aria-pressed="false">tabela por segmento</button></div>
+  <div data-anbt hidden style="overflow-x:auto;margin-top:8px"></div>
+  <p class="muted" style="margin:8px 0 0">Números reais das planilhas da ANBIMA de ${REFANB}, usados para testar o desenho. A variação mensal aparece a partir do segundo mês baixado.</p></section>
+ <section class="card"><div class="secao-cab"><h2>Quem tem o dinheiro: os três segmentos</h2><span class="acoes"><span class="ref">ref. ${REFANB}</span>${bF(fonteANB)}</span></div>
+  <div class="pilha" role="img" aria-label="${segBR.map(([s,v])=>SEGS[s]+' '+F(v/tot*100,0)+'%').join(', ')}">${segBR.map(([s,v],i)=>`<div style="width:${v/tot*100}%;background:${CORES[i]}" data-dica="<b>${SEGS[s]}</b>${fmtBi(v)} · ${F(v/tot*100,0)}% do total"></div>`).join('')}</div>
+  <div class="tiles" style="margin-top:12px">${segBR.map(([s,v],i)=>{const c=anbVal(ANBIMA.contas,s,'total');return `<div class="tile" style="border-left:6px solid ${CORES[i]}"><div class="n"><b>${SEGS[s]}</b></div><div class="v">${fmtBi(v)}</div><div class="n">${F(v/tot*100,0)}% do total · ${fmtMi(c)}</div><div class="ref">média de ${'R$ '+Math.round(v*1e9/c).toLocaleString('pt-BR')} por conta</div></div>`}).join('')}</div>
+  <p class="muted" style="margin:8px 0 0">Private: clientes com mais de R$ 5 milhões, pelo critério da ANBIMA. As faixas de varejo tradicional e alta renda seguem o critério de cada instituição. Uma pessoa pode ter várias contas.</p></section>
+ <section class="card"><div class="secao-cab"><h2>Onde moram os investimentos</h2><span class="acoes"><span class="ref">ref. ${REFANB}</span>${bF(fonteANB)}</span></div>
+  <div class="acoes"><label class="muted" for="${P}-anb-prod">Produto</label><select class="campo" id="${P}-anb-prod" style="flex:0 1 280px"><option value="total">Todos os produtos</option>${PRODS.map(([k,n])=>`<option value="${k}">${n}</option>`).join('')}</select></div>
+  <div id="${P}-anb-reg" style="margin-top:8px"></div>
+  <p class="muted" style="margin:8px 0 0">A ANBIMA separa só SP, RJ, MG e ES; os demais estados vêm agrupados por região. Por isso este recorte não entra no mapa por estado.</p></section>`}
+// número do mês de Investimentos: total investido (ANBIMA), com a divisão por segmento
+function kpiAnbHTML(opc){const segBR=SEGL.map(s=>[s,bi(s,'total')]),tot=segBR.reduce((a,x)=>a+x[1],0),poup=bi('todos','poup'),f={nome:'INVESTIMENTOS: investidos pelas pessoas físicas (varejo e private)',fonte:fonteANB.fonte,ref:REFANB,nat:'rp',manual:true,nota:fonteANB.nota};
+ return `<article class="card kpi"><div class="topo-kpi"><span class="bloco">INVESTIMENTOS</span><span class="seta">variação a partir do 2º mês</span></div>
+  <button class="valor-btn" type="button" data-fonte="${regF(f)}" aria-label="${fmtBi(tot)} investidos pelas pessoas físicas. Ver fonte e datas">${fmtBi(tot)}</button><div class="desc">investidos pelas pessoas físicas, inclusive ${fmtBi(poup)} na poupança</div>
+  <div class="pilha" style="margin-top:14px" role="img" aria-label="${segBR.map(([s,v])=>SEGS[s]+' '+F(v/tot*100,0)+'%').join(', ')}">${segBR.map(([s,v],i)=>`<div style="width:${v/tot*100}%;background:${CORES[i]}" data-dica="<b>${SEGS[s]}</b>${fmtBi(v)} · ${F(v/tot*100,0)}% do total"></div>`).join('')}</div>
+  <div class="leg-cat" style="margin-top:8px">${segBR.map(([s,v],i)=>`<span><i style="background:${CORES[i]}"></i>${SEGS[s]} ${F(v/tot*100,0)}%</span>`).join('')}</div>
+  <div class="acoes" style="justify-content:space-between;margin-top:8px"><span class="ref">ref. ${REFANB} · ANBIMA, lido das planilhas</span>${bF(f)}</div>
+  ${opc.previa?'':`<a class="mais" href="#investimentos">Detalhes de Investimentos →</a>`}</article>`}
+function linhaBarra(n,v,mx,dir,dicaTxt){return `<div class="prod" data-dica="${dicaTxt}"><span>${n}</span><div class="t"><div class="b" style="width:${v/mx*100}%"></div></div><b>${fmtBi(v)}</b><span class="pct">${dir}</span></div>`}
+function ligarAnbima(raiz,P){
+ const barras=document.getElementById(P+'-anb-barras'),tab=raiz.querySelector('[data-anbt]');
+ function seg(s){const tot=bi(s,'total'),it=PRODS.map(([k,n])=>[k,n,bi(s,k),anbVal(ANBIMA.contas,s,k)]).sort((a,b)=>b[2]-a[2]),mx=it[0][2];
+  document.getElementById(P+'-anb-tot').textContent=fmtBi(tot);
+  document.getElementById(P+'-anb-desc').textContent=s==='todos'?'investidos pelas pessoas físicas, somando varejo e private':'investidos no '+SEGS[s].toLowerCase();
+  barras.innerHTML=it.map(([k,n,v,c])=>linhaBarra(n,v,mx,F(v/tot*100,0)+'%',`<b>${n}</b>${fmtBi(v)} · ${F(v/tot*100,1)}% · ${fmtMi(c)}`)).join('');
+  raiz.querySelectorAll('[data-seg]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.seg===s));
+  barras.querySelectorAll('[data-dica]').forEach(x=>{x.onpointermove=e=>dica(e,x.dataset.dica);x.onpointerleave=semDica})}
+ raiz.querySelectorAll('[data-seg]').forEach(b=>b.onclick=()=>seg(b.dataset.seg));seg('todos');
+ tab.innerHTML=`<table><thead><tr><th>Produto</th>${SEGL.map(s=>`<th class="n">${SEGS[s]}</th>`).join('')}<th class="n">Total</th></tr></thead><tbody>${PRODS.map(([k,n])=>`<tr><td>${n}</td>${SEGL.map(s=>`<td class="n">${fmtBi(bi(s,k))}</td>`).join('')}<td class="n"><b>${fmtBi(bi('todos',k))}</b></td></tr>`).join('')}<tr><td><b>Total</b></td>${SEGL.map(s=>`<td class="n"><b>${fmtBi(bi(s,'total'))}</b></td>`).join('')}<td class="n"><b>${fmtBi(bi('todos','total'))}</b></td></tr></tbody></table>`;
+ const tb=raiz.querySelector('[data-anbtab]');tb.onclick=()=>{const on=tab.hidden;tab.hidden=!on;tb.setAttribute('aria-pressed',on)};
+ const selP=document.getElementById(P+'-anb-prod'),regBox=document.getElementById(P+'-anb-reg');
+ function reg(){const p=selP.value,nomeP=p==='total'?'todos os produtos':PRODS.find(x=>x[0]===p)[1],br=bi('todos',p,'BR'),it=REGS.map(([r,n])=>[n,bi('todos',p,r)]).sort((a,b)=>b[1]-a[1]),mx=it[0][1];
+  regBox.innerHTML=it.map(([n,v])=>linhaBarra(n,v,mx,F(v/br*100,0)+'%',`<b>${n}</b>${fmtBi(v)} em ${nomeP} · ${F(v/br*100,1)}% do Brasil`)).join('');
+  regBox.querySelectorAll('[data-dica]').forEach(x=>{x.onpointermove=e=>dica(e,x.dataset.dica);x.onpointerleave=semDica})}
+ selP.onchange=reg;reg();
+ raiz.querySelectorAll('.pilha [data-dica]').forEach(x=>{x.onpointermove=e=>dica(e,x.dataset.dica);x.onpointerleave=semDica});
+}
+
+// ================= POR ESTADO =================
+const ESTADO={};
+const CORES=['#2a78d6','#eb6834','#1baf7a'],TXTCOR=['#fff','#fff','#0f1b2d'];
+const badge=i=>`<i class="nb" style="background:${CORES[i]};color:${TXTCOR[i]}">${i+1}</i>`;
+function renderEstado(alvo,ed){
+ const P=alvo.replace(/\W/g,'');let h=errataHTML(ed);
+ h+=`<section class="card" aria-labelledby="${P}-mt"><div class="secao-cab"><h2 id="${P}-mt" tabindex="-1">Clique no seu estado</h2><span class="muted">Edição de ${nomeEd(ed)} · um indicador por vez: as fontes não se misturam</span></div>
+  <div class="metricas" role="group" aria-label="Modo do mapa"><button type="button" data-modo="um" aria-pressed="true">Um estado</button><button type="button" data-modo="comp" aria-pressed="false">Comparar até 3 estados</button></div>
+  <div class="mapa-wrap"><div>
+   <div class="acoes" data-so="um"><label class="muted" for="${P}-uf">Escolha seu estado</label><select class="campo" id="${P}-uf" style="flex:1 1 200px"><option value="">Brasil (média nacional)</option>${ORD.map(u=>`<option value="${u}">${MAPA.ufs[u].nome}</option>`).join('')}</select></div>
+   <div data-so="comp" hidden><div class="acoes"><label class="muted" for="${P}-add">Adicionar estado</label><select class="campo" id="${P}-add" style="flex:1 1 200px"></select></div><div class="acoes" id="${P}-chips" style="margin-top:8px"></div></div>
+   <div class="metricas" role="group" aria-label="Indicador do mapa">${Object.entries(METR).map(([k,m],j)=>`<button type="button" data-met="${k}" aria-pressed="${j===0}">${m.nome}</button>`).join('')}</div>
+   <div id="${P}-mapa"></div>
+   <div class="peq" role="group" aria-label="Estados pequenos no mapa"><span class="muted">Estados pequenos:</span>${PEQ.map(u=>`<button type="button" data-peq="${u}" aria-pressed="false" title="${MAPA.ufs[u].nome}">${u}</button>`).join('')}</div>
+   <p class="dica-mapa" id="${P}-dica"></p>
+   <div class="legenda" id="${P}-leg"></div>
+   <div class="acoes" style="margin-top:8px"><button class="ib" type="button" id="${P}-maptab" aria-pressed="false">ranking em tabela</button><button class="ib" type="button" data-pular>pular o mapa</button></div>
+   <div id="${P}-maptabela" hidden style="max-height:320px;overflow:auto;margin-top:8px"></div></div>
+   <div class="painel-uf" id="${P}-painel"></div></div>
+  <p class="sr-only" aria-live="polite" id="${P}-live"></p></section>`;
+ const raiz=document.getElementById(alvo);raiz.innerHTML=h;
+ const est={met:'inad',uf:'',foco:ORD[0],modo:'um',comp:[null,null,null]};
+ const box=document.getElementById(P+'-mapa'),nomeU=u=>MAPA.ufs[u].nome;
+ box.innerHTML=`<svg class="mapa" viewBox="-4 -4 ${MAPA.w+8} ${MAPA.h+8}" role="group" aria-label="Mapa do Brasil por estado">${UFS.map(u=>`<path class="uf" d="${MAPA.ufs[u].d}" data-uf="${u}" tabindex="-1" role="button"></path>`).join('')}<g class="siglas">${UFS.filter(u=>BB[u].a>2200).map(u=>`<text x="${BB[u].cx}" y="${BB[u].cy+4}" data-sig="${u}">${u}</text>`).join('')}</g><g class="sel"></g></svg>`;
+ const svg=box.querySelector('svg'),gsel=svg.querySelector('g.sel'),pth=u=>svg.querySelector(`path[data-uf="${u}"]`);
+ const curto=m=>METR[m].curto||METR[m].fmt,lista=()=>est.comp.map((u,i)=>u?{u,i}:null).filter(Boolean);
+ const marcado=u=>est.modo==='um'?u===est.uf:est.comp.includes(u);
+ const anunciar=t=>{document.getElementById(P+'-live').textContent=t};
+ function rovar(u){svg.querySelectorAll('path.uf').forEach(p=>p.setAttribute('tabindex',p.dataset.uf===u?0:-1));est.foco=u}
+ function pintar(){const m=METR[est.met],L=lista();
+  svg.querySelectorAll('path.uf').forEach(p=>{const u=p.dataset.uf,val=DUF[u][est.met];p.style.fill=RAMPA[classe(est.met,val)];p.setAttribute('aria-label',`${nomeU(u)}: ${m.fmt(val)}, ${rank(est.met,u)}º de 27${est.modo==='comp'&&est.comp.includes(u)?', na comparação':''}`);p.setAttribute('aria-pressed',marcado(u))});
+  svg.querySelectorAll('[data-sig]').forEach(t=>{t.setAttribute('fill',classe(est.met,DUF[t.dataset.sig][est.met])>=3?'#fff':'#0f1b2d');t.style.display=est.modo==='comp'&&est.comp.includes(t.dataset.sig)?'none':''});
+  gsel.innerHTML=est.modo==='um'?(est.uf?`<path class="contorno" d="${MAPA.ufs[est.uf].d}"></path>`:'')
+   :L.map(({u})=>`<path class="contorno" d="${MAPA.ufs[u].d}"></path>`).join('')+L.map(({u,i})=>`<circle cx="${BB[u].cx}" cy="${BB[u].cy}" r="14" fill="${CORES[i]}" stroke="#fff" stroke-width="2.5" pointer-events="none"></circle><text x="${BB[u].cx}" y="${BB[u].cy+5}" fill="${TXTCOR[i]}" style="font-size:14px">${i+1}</text>`).join('');
+  raiz.querySelectorAll('[data-peq]').forEach(b=>b.setAttribute('aria-pressed',marcado(b.dataset.peq)));
+  raiz.querySelectorAll('[data-met]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.met===est.met));
+  raiz.querySelectorAll('[data-modo]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.modo===est.modo));
+  raiz.querySelectorAll('[data-so]').forEach(x=>x.hidden=x.dataset.so!==est.modo);
+  document.getElementById(P+'-mt').textContent=est.modo==='um'?'Clique no seu estado':'Compare até 3 estados';
+  document.getElementById(P+'-dica').textContent=est.modo==='um'?'No teclado: Tab entra no mapa, setas trocam de estado, Enter escolhe.':'Clique ou toque num estado para pôr ou tirar da comparação (até 3). No teclado: setas e Enter.';
+  // escolha na comparação
+  const add=document.getElementById(P+'-add'),cheio=L.length>=3;
+  add.innerHTML=`<option value="">${cheio?'Limite de 3: remova um estado':'Escolha um estado…'}</option>`+ORD.filter(u=>!est.comp.includes(u)).map(u=>`<option value="${u}">${nomeU(u)}</option>`).join('');add.disabled=cheio;
+  document.getElementById(P+'-chips').innerHTML=L.length?L.map(({u,i})=>`<span class="chip-comp" style="border-color:${CORES[i]}">${badge(i)}${nomeU(u)}<button type="button" data-rm="${u}" aria-label="Remover ${nomeU(u)} da comparação">×</button></span>`).join(''):'<span class="muted">Nenhum estado escolhido ainda.</span>';
+  raiz.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{alternar(b.dataset.rm);const n=raiz.querySelector('[data-rm]');(n||add).focus()});
+  const g=[[],[],[],[],[]];UFS.forEach(u=>g[classe(est.met,DUF[u][est.met])].push(DUF[u][est.met]));
+  document.getElementById(P+'-leg').innerHTML=`<span class="tit">${m.lab} · ref. ${m.ref} · quintis: cada cor reúne 5 ou 6 estados</span>`+g.map((x,j)=>`<span class="item"><span class="c" style="background:${RAMPA[j]}"></span>${curto(est.met)(Math.min(...x))}–${curto(est.met)(Math.max(...x))} (${x.length})</span>`).join('');
+  const ord=UFS.map(u=>[u,DUF[u][est.met]]).sort((a,b)=>b[1]-a[1]);
+  document.getElementById(P+'-maptabela').innerHTML=`<table><thead><tr><th>#</th><th>Estado</th><th class="n">${m.lab}</th></tr></thead><tbody>${ord.map(([u,val],j)=>`<tr><td>${j+1}º</td><td>${nomeU(u)}</td><td class="n">${m.fmt(val)}</td></tr>`).join('')}</tbody></table>`;
+  if(est.modo==='um')painel();else painelComp()}
+ function escolher(u){est.uf=u;if(u)rovar(u);pintar();const m=METR[est.met];anunciar(u?`${nomeU(u)}: ${m.nome.toLowerCase()} ${m.fmt(DUF[u][est.met])}, ${rank(est.met,u)}º de 27.`:'Brasil, média nacional.')}
+ function alternar(u){const k=est.comp.indexOf(u);
+  if(k>=0){est.comp[k]=null;anunciar(`${nomeU(u)} saiu da comparação.`)}
+  else{const f=est.comp.indexOf(null);if(f<0){anunciar('Limite de 3 estados: remova um para pôr outro.');dicaEm(pth(u),'<b>Limite de 3 estados</b>remova um para pôr outro');return}est.comp[f]=u;anunciar(`${nomeU(u)} entrou na comparação, cor ${f+1}.`)}
+  rovar(u);pintar()}
+ const acao=u=>est.modo==='um'?escolher(est.uf===u?'':u):alternar(u);
+ function painel(){
+  const u=est.uf,el=document.getElementById(P+'-painel'),nome=u?nomeU(u):'Brasil';
+  const bul=Object.entries(METR).map(([k,m])=>{const mx=Math.max(...UFS.map(x=>DUF[x][k]))*1.05,v=u?DUF[u][k]:m.br;
+   return `<div class="bullet"><div class="lin1"><span>${m.nome} ${m.manual?'<span class="selo m">SERASA · MANUAL</span>':''}</span><span class="acoes"><span class="v">${m.fmt(v)}</span>${bF({nome:m.lab,fonte:m.fonte,ref:m.ref,nat:m.nat,manual:m.manual,nota:k==='td'?'Investidores ativos ÷ adultos (IBGE) × 1.000.':null})}</span></div>
+   <div class="trilho"><div class="barra" style="width:0%" data-w="${v/mx*100}"></div><div class="marca-br" style="left:${m.br/mx*100}%"></div></div>
+   <div class="rank">${u?`<b>${rank(k,u)}º de 27</b> · `:''}traço = Brasil (${m.fmt(m.br)}) · ref. ${m.ref}</div></div>`}).join('');
+  el.innerHTML=`<div class="sub">${u?'Região '+REG[MAPA.ufs[u].regiao]+' · escolha outro estado ou compare até 3':'Média nacional · clique num estado do mapa'}</div><h2 tabindex="-1">${nome}</h2>${bul}
+   <div style="margin-top:16px">${perfilHTML(u,'Quem investe no Tesouro Direto'+(u?' em '+nome:''))}</div>
+   <div class="acoes" style="margin-top:8px">${u?`<button class="btn sec" type="button" data-br>Voltar para Brasil</button><button class="btn" type="button" data-cmp>Comparar ${nome} com outros</button>`:''}</div>`;
+  ligarPerfil(el);
+  const br=el.querySelector('[data-br]');if(br)br.onclick=()=>{escolher('');document.getElementById(P+'-uf').focus()};
+  const cp=el.querySelector('[data-cmp]');if(cp)cp.onclick=()=>{modo('comp');document.getElementById(P+'-add').focus()};
+  document.getElementById(P+'-uf').value=u;
+ }
+ function painelComp(){
+  const el=document.getElementById(P+'-painel'),L=lista();
+  if(!L.length){el.innerHTML=`<h2 tabindex="-1">Comparar estados</h2><p class="muted">Escolha até 3 estados no mapa, nos botões ou na lista. Cada um recebe uma cor e um número fixos, que não mudam se outro sair.</p>`;return}
+  const blocos=Object.entries(METR).map(([k,m])=>{const mx=Math.max(...UFS.map(x=>DUF[x][k]))*1.05,vs=L.map(({u})=>[u,DUF[u][k]]).sort((a,b)=>b[1]-a[1]);
+   return `<div class="cmp-bloco"><div class="lin1"><h3>${m.nome} ${m.manual?'<span class="selo m">SERASA · MANUAL</span>':''}</h3>${bF({nome:m.lab,fonte:m.fonte,ref:m.ref,nat:m.nat,manual:m.manual})}</div>
+    ${L.map(({u,i})=>{const v=DUF[u][k];return `<div class="cmp-l" data-dica="<b>${nomeU(u)}</b>${m.fmt(v)} · ${rank(k,u)}º de 27"><span class="nm">${badge(i)}${nomeU(u)}</span><div class="trilho"><div class="barra" style="width:0%;background:${CORES[i]}" data-w="${v/mx*100}"></div><div class="marca-br" style="left:${m.br/mx*100}%"></div></div><b class="v">${m.fmt(v)}</b><span class="rk">${rank(k,u)}º</span></div>`}).join('')}
+    <div class="rank">traço = Brasil (${m.fmt(m.br)}) · posição entre 27 · ref. ${m.ref}${L.length>1?` · maior: ${nomeU(vs[0][0])}; menor: ${nomeU(vs[vs.length-1][0])}`:''}</div></div>`}).join('');
+  const pfs=L.map(({u,i})=>({u,i,pf:perfilUF(u)}));
+  const mulh=`<div class="cmp-bloco"><div class="lin1"><h3>Mulheres entre os investidores do Tesouro</h3>${bF({nome:'Investidores do Tesouro Direto por gênero',fonte:'Tesouro Transparente, Investidores do Tesouro Direto',ref:'jan/2027',nat:'r'})}</div>
+    ${pfs.map(({u,i,pf})=>`<div class="cmp-l"><span class="nm">${badge(i)}${nomeU(u)}</span><div class="trilho"><div class="barra" style="width:0%;background:${CORES[i]}" data-w="${pf.mul*100/0.5*100/100}"></div><div class="marca-br" style="left:${34/0.5}%"></div></div><b class="v">${F(pf.mul*100,0)}%</b><span class="rk"></span></div>`).join('')}
+    <div class="rank">traço = Brasil (34%) · ref. jan/2027</div></div>`;
+  const idd=`<div class="cmp-bloco"><h3>Idade dos investidores do Tesouro (% do total do estado)</h3><div style="overflow-x:auto"><table style="margin-top:6px"><thead><tr><th>Idade</th>${pfs.map(({u,i})=>`<th class="n">${badge(i)}${u}</th>`).join('')}</tr></thead><tbody>${FX.map((f,j)=>`<tr><td>${f}</td>${pfs.map(({pf})=>`<td class="n">${pf.n[j]<20?'&lt; 20 pessoas':F(pf.n[j]/pf.tot*100,0)+'%'}</td>`).join('')}</tr>`).join('')}<tr><td><b>Total</b></td>${pfs.map(({pf})=>`<td class="n"><b>${pf.tot.toLocaleString('pt-BR')}</b></td>`).join('')}</tr></tbody></table></div></div>`;
+  const tab=`<div data-cmpt hidden style="overflow-x:auto;margin-top:8px"><table><thead><tr><th>Indicador</th>${L.map(({u})=>`<th class="n">${nomeU(u)}</th>`).join('')}<th class="n">Brasil</th></tr></thead><tbody>${Object.entries(METR).map(([k,m])=>`<tr><td>${m.nome} (ref. ${m.ref})</td>${L.map(({u})=>`<td class="n">${m.fmt(DUF[u][k])} · ${rank(k,u)}º</td>`).join('')}<td class="n">${m.fmt(m.br)}</td></tr>`).join('')}<tr><td>Mulheres entre investidores do Tesouro</td>${pfs.map(({pf})=>`<td class="n">${F(pf.mul*100,0)}%</td>`).join('')}<td class="n">34%</td></tr></tbody></table></div>`;
+  el.innerHTML=`<div class="sub">Comparação · cores e números fixos por estado</div><h2 tabindex="-1">${L.map(({u})=>nomeU(u)).join(' × ')}</h2>${blocos}${mulh}${idd}
+   <div class="acoes" style="margin-top:8px"><button class="ib" type="button" data-cmptab aria-pressed="false">tudo em tabela</button><button class="btn sec" type="button" data-limpar>Limpar comparação</button></div>${tab}`;
+  animarDentro(el);
+  const tb=el.querySelector('[data-cmptab]');tb.onclick=()=>{const t=el.querySelector('[data-cmpt]'),on=t.hidden;t.hidden=!on;tb.setAttribute('aria-pressed',on)};
+  el.querySelector('[data-limpar]').onclick=()=>{est.comp=[null,null,null];pintar();anunciar('Comparação limpa.');document.getElementById(P+'-add').focus()};
+ }
+ function modo(mo){if(est.modo===mo)return;
+  if(mo==='comp'){if(est.uf&&!est.comp.includes(est.uf)){const f=est.comp.indexOf(null);if(f>=0)est.comp[f]=est.uf}}
+  else{const L=lista();est.uf=L.length?L[0].u:''}
+  est.modo=mo;pintar();anunciar(mo==='comp'?'Modo comparação: escolha até 3 estados.':'Modo um estado.')}
+ svg.querySelectorAll('path.uf').forEach(p=>{const u=p.dataset.uf;
+  p.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const m=METR[est.met];dica(e,`<b>${nomeU(u)}</b>${m.fmt(DUF[u][est.met])} · ${rank(est.met,u)}º de 27<br><span style="opacity:.75">${est.modo==='um'?'clique para ver o perfil':(est.comp.includes(u)?'clique para tirar da comparação':'clique para comparar')}</span>`)});
+  p.addEventListener('pointerleave',semDica);
+  p.addEventListener('click',()=>{semDica();acao(u)});
+  p.addEventListener('focus',()=>{const m=METR[est.met];dicaEm(p,`<b>${nomeU(u)}</b>${m.fmt(DUF[u][est.met])} · ${rank(est.met,u)}º de 27`)});
+  p.addEventListener('blur',semDica);
+  p.addEventListener('keydown',e=>{const k=ORD.indexOf(u);let n=null;
+   if(e.key==='ArrowRight'||e.key==='ArrowDown')n=ORD[(k+1)%27];else if(e.key==='ArrowLeft'||e.key==='ArrowUp')n=ORD[(k+26)%27];else if(e.key==='Home')n=ORD[0];else if(e.key==='End')n=ORD[26];
+   else if(e.key==='Enter'||e.key===' '){e.preventDefault();acao(u);return}
+   if(n){e.preventDefault();rovar(n);pth(n).focus()}})});
+ rovar(ORD[0]);
+ raiz.querySelectorAll('[data-modo]').forEach(b=>b.onclick=()=>modo(b.dataset.modo));
+ raiz.querySelectorAll('[data-met]').forEach(b=>b.onclick=()=>{est.met=b.dataset.met;pintar()});
+ raiz.querySelectorAll('[data-peq]').forEach(b=>b.onclick=()=>acao(b.dataset.peq));
+ raiz.querySelector('[data-pular]').onclick=()=>document.querySelector('#'+P+'-painel h2').focus();
+ document.getElementById(P+'-uf').onchange=e=>escolher(e.target.value);
+ document.getElementById(P+'-add').onchange=e=>{const u=e.target.value;if(u){alternar(u);document.getElementById(P+'-add').focus()}};
+ const mt=document.getElementById(P+'-maptab');mt.onclick=()=>{const t=document.getElementById(P+'-maptabela'),on=t.hidden;t.hidden=!on;mt.setAttribute('aria-pressed',on)};
+ ESTADO.ir=(u,met)=>{if(met)est.met=met;est.modo='um';escolher(u||'')};
+ pintar();
+}
+
+function baixarCSV(ed){
+ const {Ix,Tx,a4ref}=dadosEd(ed),n=v=>String(v).replace('.',','),L=[['edicao','id','indicador','recorte','valor','unidade','fonte','link','referencia','coleta','natureza','licenca','observacao']];
+ Object.entries(Ix).forEach(([k,i])=>L.push([ed,k,i.nome,'Brasil',n(i.val),i.un,i.fonte,'https://exemplo.invalido/'+k,rot(i.ref),'10/02/2027',NAT[i.nat],'ODbL',(ficticio(ed)?'VALOR FICTICIO':'')]));
+ Tx.forEach(t=>L.push([ed,t.id,t.nome,'Brasil',n(t.num),t.un,t.fonte,'https://exemplo.invalido/'+t.id,t.refTxt||rot(t.ref),'10/02/2027',NAT[t.nat],/^(BCB|Tesouro|IBGE)/.test(t.fonte)?'ODbL / dados abertos':'ver termos da fonte',(ficticio(ed)?'VALOR FICTICIO':'')]));
+ SEGL.concat(['todos']).forEach(s=>PRODS.concat([['total','Total']]).forEach(([k,nm])=>L.push([ed,'ANB-'+k,'Investido pelas PF: '+nm,s==='todos'?'Brasil (varejo + private)':SEGS[s],n(+bi(s,k).toFixed(1)),'R$ bilhões','ANBIMA, Estatísticas de Varejo e de Private','https://data.anbima.com.br/publicacoes/estatisticas-de-varejo',REFANB,'baixado pelo sócio',NAT.rp,'ANBIMA: reprodução com crédito, sem alterar os dados','VALOR REAL USADO NO PROTÓTIPO'])));
+ A4.faixas.forEach(([f,v])=>L.push([ed,'A4',A4.nome,'renda '+f,n(v),'%',A4.fonte,'https://exemplo.invalido/A4',a4ref,'10/02/2027',NAT.r,'ODbL',(ficticio(ed)?'VALOR FICTICIO':'')]));
+ ORD.forEach(u=>Object.entries(METR).forEach(([k,m])=>L.push([ed,'UF-'+k,m.lab,MAPA.ufs[u].nome,n(+DUF[u][k].toFixed(1)),k==='td'?'por mil adultos':'%',m.fonte,'https://exemplo.invalido/'+k,m.ref,'10/02/2027',NAT[m.nat],k==='neg'?'ver termos da fonte':'ODbL',(ficticio(ed)?'VALOR FICTICIO':'')])));
+ const csv=L.map(l=>l.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(';')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv'}));a.download='raiox-pf_'+ed+'_PROTOTIPO.csv';a.click();
+}
+
+// ================= seletor de edição: ‹ ano mês › =================
+let edAtual=EDS[EDS.length-1];
+const selAno=document.getElementById('ed-ano'),selMes=document.getElementById('ed-mes'),btAnt=document.getElementById('ed-ant'),btProx=document.getElementById('ed-prox');
+function pintarSeletor(){const anos=[...new Set(EDS.map(e=>e.slice(0,4)))],ano=edAtual.slice(0,4);
+ selAno.innerHTML=anos.map(a=>`<option ${a===ano?'selected':''}>${a}</option>`).join('');
+ selMes.innerHTML=MES.map((m,k)=>{const v=String(k+1).padStart(2,'0'),tem=EDS.includes(ano+'-'+v);return `<option value="${v}" ${tem?'':'disabled'} ${ano+'-'+v===edAtual?'selected':''}>${m[0].toUpperCase()+m.slice(1)}${tem?'':' (sem edição)'}</option>`}).join('');
+ const k=EDS.indexOf(edAtual);btAnt.disabled=k===0;btProx.disabled=k===EDS.length-1;
+ btAnt.setAttribute('aria-label',k>0?'Edição anterior: '+nomeEd(EDS[k-1]):'Não há edição anterior');btProx.setAttribute('aria-label',k<EDS.length-1?'Próxima edição: '+nomeEd(EDS[k+1]):'Não há edição mais nova')}
+function setEd(ed){edAtual=ed;pintarSeletor();renderTudo();vidAtual=null;renderVideo()}
+selAno.onchange=()=>setEd(EDS.filter(e=>e.startsWith(selAno.value)).pop());
+selMes.onchange=()=>setEd(selAno.value+'-'+selMes.value);
+btAnt.onclick=()=>{const k=EDS.indexOf(edAtual);if(k>0){setEd(EDS[k-1]);(btAnt.disabled?selMes:btAnt).focus()}};
+btProx.onclick=()=>{const k=EDS.indexOf(edAtual);if(k<EDS.length-1){setEd(EDS[k+1]);(btProx.disabled?selMes:btProx).focus()}};
+function renderTudo(){carregarEd(edAtual);renderVisao('aba-visao',edAtual);Object.keys(BLOCOS).forEach(b=>renderBloco('aba-'+b,edAtual,b));renderEstado('aba-estado',edAtual)}
+
+// ================= vídeo =================
+const VIDEOS={'2027-02':{titulo:'Fevereiro: a dívida pesa mais no orçamento',dur:'4:12'},'2027-01':{titulo:'Janeiro: o Tesouro Direto cresce no Nordeste',dur:'3:48'},'2026-12':null};
+let vidAtual=null;
+function idYT(url){const m=String(url).match(/(?:youtu\.be\/|v=|embed\/|shorts\/|live\/)([\w-]{11})/);return m?m[1]:null}
+const iframeYT=(id,titulo)=>`<iframe src="https://www.youtube-nocookie.com/embed/${id}?rel=0&cc_load_policy=1&hl=pt-BR&cc_lang_pref=pt" title="${titulo} (YouTube; legendas pelo botão CC)" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
+function renderVideo(){
+ const ed=edAtual,v=VIDEOS[ed],tit='Vídeo da edição de '+nomeEd(ed);document.getElementById('v-tit').textContent=tit;
+ const box=document.getElementById('video-box');
+ if(vidAtual)box.innerHTML=iframeYT(vidAtual,tit);
+ else if(v)box.innerHTML=`<div style="text-align:center;padding:20px"><div class="play" aria-hidden="true">▶</div><b style="color:#fff;font-size:18px">${v.titulo}</b><div>${v.dur} · vídeo fictício: no painel real, aqui fica o player do YouTube, que toca com um clique</div></div>`;
+ else box.innerHTML=`<div style="text-align:center;padding:20px">Esta edição não tem vídeo.</div>`;
+ document.getElementById('v-info').textContent=v?'Vídeo não listado, cadastrado pelo sócio na prévia. Toca só quando você clicar; legendas pelo botão CC.':'';
+ document.getElementById('lista-v').innerHTML=Object.entries(VIDEOS).map(([e,x])=>`<button type="button" aria-pressed="${e===ed}" data-ed="${e}"><b>${nomeEd(e)}</b><br><span class="muted">${x?x.titulo+' · '+x.dur:'sem vídeo'}</span></button>`).join('');
+ document.querySelectorAll('#lista-v button').forEach(b=>b.onclick=()=>setEd(b.dataset.ed));
+}
+document.getElementById('v-testar').onclick=()=>{const id=idYT(document.getElementById('v-url').value);if(!id){document.getElementById('v-info').textContent='Link do YouTube não reconhecido.';return}vidAtual=id;renderVideo();document.getElementById('v-info').textContent='Link de teste carregado: clique no player para tocar.'};
+
+// ================= prévia =================
+let st={coletaA5:false,justA5:'',assinado:null,teto:false,video:null,videoOk:false};
+const FATOS=['28,3','28,1','3,1','5,4','3,46','50','49,6','0,2','0,3','20,9','81','29','4,1','5,9','9,4','3.410','3,1','4,6','31','9,47','1,02'],MESES_F=['nov/2026','dez/2026','jan/2027','fev/2027','jun/2026','set/2026'];
+const RASC='A dívida pesa cada vez mais no orçamento das famílias. A parte da renda que vai para dívidas chegou a 28,3% (ref. dez/2026), a quinta alta seguida, e a inadimplência ficou em 6,1% (ref. dez/2026). As pessoas físicas tinham R$ 9,47 trilhões investidos (ref. set/2026). O Tesouro Direto chegou a 3,46 milhões de investidores, 50 mil a mais (ref. mar/2027).';
+const txt=document.getElementById('txt-leitura');txt.value=RASC;
+function validar(){const t=txt.value,ruins=[];
+ (t.match(/\d+(?:[.,]\d+)*/g)||[]).forEach(n=>{const v=parseFloat(n.replace(/\./g,'').replace(',','.'));if(Number.isInteger(v)&&v<=12&&!n.includes(','))return;if(v>=2020&&v<=2030)return;if(!FATOS.includes(n))ruins.push(n)});
+ (t.match(/(?:jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)\/\d{4}/g)||[]).forEach(m=>{if(!MESES_F.includes(m))ruins.push(m)});
+ const u=[...new Set(ruins)];document.getElementById('valid-leitura').innerHTML=u.length?`<p class="erro" style="font-size:13px">Bloqueio: não existe nos fatos do mês: ${u.map(x=>`<mark class="semfato">${x}</mark>`).join(', ')}. (Nos fatos: inadimplência 5,4%, ref. dez/2026; Tesouro Direto ref. fev/2027.)</p>`:'<p class="muted" style="color:#1d4d2e;font-weight:600">✓ Todos os números e meses existem nos fatos do mês.</p>';return u}
+txt.addEventListener('input',()=>{if(st.assinado){st.assinado=null;document.getElementById('msg-assinar').textContent='O texto mudou depois da assinatura: assinatura removida.'}renderPrevia()});
+function renderPrevia(){const ruins=validar(),it=[];
+ if(!st.coletaA5&&!st.justA5)it.push(`<li class="bloq"><div><span>✕</span><span><b>Bloqueio:</b> A5 (saldo de crédito PF) não foi coletado.</span></div><div class="acoes"><button class="btn sec" type="button" id="a5-rodar">Rodar a coleta de novo</button><input type="text" id="just-a5" aria-label="Justificativa para publicar sem A5" placeholder="ou justifique publicar sem A5"><button class="btn sec" type="button" id="a5-just">Registrar justificativa</button></div></li>`);
+ else it.push(`<li class="ok"><div><span>✓</span><span>${st.coletaA5?'A5 coletado na nova tentativa.':'A5 sai como "indisponível nesta edição": '+st.justA5}</span></div></li>`);
+ if(ruins.length)it.push(`<li class="bloq"><div><span>✕</span><span><b>Bloqueio:</b> a leitura cita ${ruins.join(', ')}, que não existe nos fatos.</span></div></li>`);
+ if(st.video&&!st.videoOk)it.push(`<li class="bloq"><div><span>✕</span><span><b>Bloqueio:</b> vídeo cadastrado, mas ainda não confirmado que os números citados estão nos fatos.</span></div></li>`);
+ ['A6 (saldo da poupança) variou acima do limite configurado. Confira.','A1 repete a referência da edição anterior (nov/2026).','M3 (B3): checagem pedida a Sócio 2 (fictício) em 08/03/2027, pendente.','M5 e M6 passaram do limite de defasagem.'].forEach(a=>it.push(`<li class="alerta"><div><span>!</span><span>Alerta: ${a}</span></div></li>`));
+ document.getElementById('checagem').innerHTML=it.join('');
+ const r1=document.getElementById('a5-rodar');if(r1){r1.onclick=()=>{st.coletaA5=true;renderPrevia()};document.getElementById('a5-just').onclick=()=>{const v=document.getElementById('just-a5').value.trim();if(v){st.justA5=v;renderPrevia()}}}
+ document.getElementById('btn-assinar').disabled=ruins.length>0;
+ const s=document.getElementById('selo-ia');if(st.assinado){s.textContent='ASSINADA POR '+st.assinado.toUpperCase();s.className='selo-ia ok'}else{s.textContent='RASCUNHO GERADO POR IA — não publicado';s.className='selo-ia'}
+ const g=st.teto?50:3.2;document.getElementById('gasto').textContent='R$ '+F(g,2);document.getElementById('barra-custo').style.width=g/50*100+'%';
+ document.getElementById('btn-regerar').disabled=st.teto;
+ const mot=[];if(!st.coletaA5&&!st.justA5)mot.push('A5 sem coleta nem justificativa');if(ruins.length)mot.push('a leitura cita itens fora dos fatos');if(!st.assinado)mot.push('leitura não assinada');if(st.video&&!st.videoOk)mot.push('números do vídeo não confirmados');
+ document.getElementById('btn-publicar').disabled=mot.length>0;document.getElementById('motivo-pub').textContent=mot.length?'Indisponível: '+mot.join('; ')+'.':'Tudo pronto. Alertas não bloqueiam.';}
+document.getElementById('btn-assinar').onclick=()=>{if(validar().length)return;st.assinado=document.getElementById('sel-autor').value;document.getElementById('msg-assinar').textContent='Assinada. Se o texto mudar, a assinatura cai.';renderPrevia()};
+document.getElementById('chk-teto').onchange=e=>{st.teto=e.target.checked;document.getElementById('msg-assinar').textContent=st.teto?'Teto de IA atingido: nenhum rascunho novo neste mês; edite o texto atual.':'';renderPrevia()};
+document.getElementById('btn-publicar').onclick=()=>{document.getElementById('motivo-pub').textContent='Protótipo: a edição de março seria publicada agora.'};
+document.getElementById('btn-regerar').onclick=()=>{document.getElementById('msg-assinar').textContent='Protótipo: um novo rascunho seria gerado e o custo somado.'};
+document.getElementById('p-video-ok').onclick=()=>{const v=document.getElementById('p-video').value.trim(),id=idYT(v),msg=document.getElementById('p-video-msg'),box=document.getElementById('p-video-box');
+ if(!v){st.video=null;box.hidden=true;document.getElementById('p-video-conf').hidden=true;msg.textContent='Sem link: a edição sai sem vídeo.'}
+ else if(!id){msg.textContent='Link do YouTube não reconhecido.';return}
+ else{st.video=id;st.videoOk=false;document.getElementById('chk-video').checked=false;box.hidden=false;box.innerHTML=iframeYT(id,'Vídeo da edição de março de 2027, prévia');document.getElementById('p-video-conf').hidden=false;msg.textContent='Link salvo. Assista aqui e confirme os números antes de publicar.'}
+ renderPrevia()};
+document.getElementById('chk-video').onchange=e=>{st.videoOk=e.target.checked;renderPrevia()};
+renderPrevia();
+
+// ================= manuais =================
+const MAN=[['M1','Famílias endividadas e em atraso','CNC, PEIC','mensal','jan/2027',0],['M2','Negativados por UF, idade, gênero','Serasa','mensal','jan/2027',0],['M3','Investidores PF na B3','B3','trimestral','dez/2026',0],['M4','Investimentos das PF por produto, segmento e região (planilhas)','ANBIMA, Varejo e Private','mensal','set/2026',0],['M5','% sem reserva de emergência','ANBIMA Raio X','anual','nov–dez/2025',1],['M6','Endividamento de risco','BCB, REF','semestral','jun/2026',1]];
+document.getElementById('tab-manuais').innerHTML=MAN.map(r=>`<tr>${r.slice(0,5).map(c=>`<td>${c}</td>`).join('')}<td>${r[5]?'<b style="color:#a3241a">Acima do limite: conferir edição nova</b>':'Em dia'}</td></tr>`).join('');
+document.getElementById('f-ind').innerHTML=MAN.map(r=>`<option ${r[0]==='M3'?'selected':''}>${r[0]} · ${r[1]}</option>`).join('');
+const fNat=document.getElementById('f-nat');fNat.onchange=()=>{const p=fNat.value==='p';document.getElementById('l-campo').hidden=!p;document.getElementById('l-amostra').hidden=!p};
+document.getElementById('form-manual').onsubmit=e=>{e.preventDefault();const li=document.getElementById('f-link'),ok=/^https?:\/\/\S+/.test(li.value.trim());li.setAttribute('aria-invalid',!ok);document.getElementById('erro-link').hidden=ok;if(!ok){li.focus();return}const c=document.getElementById('conf-ia');c.hidden=false;c.focus()};
+document.getElementById('m-salvar').onclick=()=>document.getElementById('msg-manual').textContent='Salvo em 10/03/2027 por Sócio 1 (fictício).';
+document.getElementById('m-corrigir').onclick=()=>{document.getElementById('conf-ia').hidden=true;document.getElementById('f-valor').focus()};
+document.getElementById('m-pedir').onclick=()=>document.getElementById('msg-manual').textContent='Salvo. Checagem pedida a Sócio 2 (fictício); aparece como alerta na prévia até ser respondida.';
+
+// ================= histórico =================
+function crit(n){document.getElementById('estado-crit').innerHTML=`<div class="contador" role="img" aria-label="${n} de 3 edições seguidas sem erro">${[1,2,3].map(k=>`<span class="${k<=n?'cheio':''}" aria-hidden="true">${k}</span>`).join('')}</div>`+(n>=3?'<b>Critério atingido.</b> Os sócios podem decidir se abrem ao público.':`<span>${n} de 3 · falta${3-n>1?'m':''} ${3-n}</span>`)}
+crit(2);document.getElementById('chk-3de3').onchange=e=>crit(e.target.checked?3:2);
+document.getElementById('btn-err').onclick=()=>{document.getElementById('confirma-err').hidden=false;document.getElementById('btn-err-ok').focus()};
+document.getElementById('btn-err-cancel').onclick=()=>{document.getElementById('confirma-err').hidden=true;document.getElementById('btn-err').focus()};
+document.getElementById('btn-err-ok').onclick=()=>{document.getElementById('confirma-err').hidden=true;document.getElementById('msg-err').textContent='Protótipo: erro registrado, errata criada, contador zerado.';crit(0)};
+
+// ================= abas =================
+const ABAS=['visao','dividas','investimentos','estado','video','previa','manuais','historico'];let previaFeita=false;
+function aba(){let a=(location.hash||'#visao').slice(1);if(a==='painel')a='visao';const nome=ABAS.includes(a)?a:'visao';
+ ABAS.forEach(n=>document.getElementById('aba-'+n).hidden=n!==nome);
+ document.querySelectorAll('nav.abas a').forEach(x=>{if(x.dataset.aba===nome){x.setAttribute('aria-current','page');x.scrollIntoView({block:'nearest',inline:'nearest'})}else x.removeAttribute('aria-current')});
+ if(nome==='previa'&&!previaFeita){renderVisao('previa-render','2027-03',{previa:true});previaFeita=true}
+ window.scrollTo(0,0);if(!pop.hidden)pop.hidden=true;semDica()}
+addEventListener('hashchange',aba);
+pintarSeletor();renderTudo();renderVideo();aba();
+</script>
+</body>
+</html>

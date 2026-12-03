@@ -6,7 +6,7 @@ Painel mensal que responde à pergunta **"O brasileiro está investindo ou se en
 
 ## Situação
 
-O projeto está em **planejamento**, pela metodologia AF3. Ainda não há ciclo de coleta nem painel em funcionamento.
+O planejamento foi aprovado (pacote v1.1) e a **execução** está no incremento **I0 (fundação)**. Ainda não há coleta real: as edições em `edicoes/` são **fictícias**, exceto os números da ANBIMA.
 
 - O protótipo navegável (`prototipo/`) usa **números fictícios**, exceto o bloco de investimentos da ANBIMA. Esse bloco traz números das Estatísticas de Varejo e de Private de set/2026, com crédito à ANBIMA.
 - Os documentos de planejamento estão na raiz:
@@ -25,13 +25,31 @@ O projeto está em **planejamento**, pela metodologia AF3. Ainda não há ciclo 
 | [DECISOES.md](DECISOES.md) | Registro de decisões |
 | [UX_PARECER.md](UX_PARECER.md) | Pareceres de UX |
 
-## Ver o protótipo
+## Estrutura
+
+| Pasta | Conteúdo |
+|---|---|
+| `raiox_pessoas/` | Código Python 3.12 (validação, geração dos dados do painel, varredura de segurança) |
+| `config/` | Fontes, IA, sócios (só apelidos) e lista fechada de indicadores |
+| `edicoes/AAAA-MM/` | Fatos e leitura de cada edição (hoje fictícios) |
+| `manual/anbima/` | Números extraídos das planilhas da ANBIMA, com crédito (as planilhas ficam fora do git) |
+| `site/` | Painel estático; `site/dados/edicoes.js` é gerado a partir de `edicoes/` |
+| `prototipo/` | Protótipo v0.9 aprovado, guardado como referência |
+| `tests/` | Testes (pytest e Playwright) |
+
+## Rodar localmente
 
 ```
-python -m http.server 8765 --bind 127.0.0.1 --directory prototipo
+python -m venv .venv
+.venv/Scripts/python -m pip install --require-hashes -r requirements-dev.txt
+.venv/Scripts/python -m playwright install chromium
+.venv/Scripts/python -m raiox_pessoas validar
+.venv/Scripts/python -m raiox_pessoas site
+.venv/Scripts/python -m pytest
+python -m http.server 8765 --bind 127.0.0.1 --directory site
 ```
 
-Depois abra http://127.0.0.1:8765.
+Depois abra http://127.0.0.1:8765. Depois de mudar `edicoes/`, `config/` ou `manual/anbima/`, rode `python -m raiox_pessoas site` e faça o commit de `site/dados/edicoes.js` (o CI confere).
 
 ## Fontes e créditos
 

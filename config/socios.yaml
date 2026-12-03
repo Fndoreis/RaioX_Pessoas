@@ -1,0 +1,9 @@
+# Só apelidos. O repositório é público (DEC-032): nenhum e-mail entra aqui.
+# Os e-mails autorizados ficam numa variável secreta da Function (ARQUITETURA 7.1),
+# que converte o e-mail do Access no apelido abaixo.
+# PROVISÓRIO: os sócios escolhem os apelidos definitivos.
+socios:
+  - apelido: socio1
+    exibicao: Sócio 1
+  - apelido: socio2
+    exibicao: Sócio 2
