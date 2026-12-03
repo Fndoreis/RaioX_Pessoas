@@ -283,7 +283,7 @@ Especialista convocado em contexto separado, com os artefatos originais. Veredit
 ## 12. Decisões que dependem do sócio
 
 1. ~~Criar o repositório~~: **criado público em 02/12/2026** (DEC-032). Pendente: como o ciclo recebe as planilhas da ANBIMA sem versioná-las no repositório público (ex.: artefato privado ou upload no próprio disparo), a definir na Etapa 7.
-2. **Modelo da IA:** o padrão é o Opus 5.5 (~R$ 17/mês estimados). Trocar por Sonnet 5.5 (cerca da metade) é opção do sócio.
+2. ~~Modelo da IA~~: **Opus 5.5 confirmado pelo sócio em 02/12/2026** (DEC-033).
 3. **Captação da poupança:** o padrão [P] da seção 3.1.
 
 O resto está decidido acima como padrão contestável.

@@ -87,7 +87,7 @@ Painel público e marca; nome definitivo (H1); Pix; Observatório Febraban; perg
 | RNF03 | O painel interno só abre com login do Cloudflare Access; a API **falha fechada** sem configuração. |
 | RNF04 | Funciona em desktop e celular. Contraste mínimo WCAG 2.1 AA. Todo gráfico tem uma tabela equivalente acessível. |
 | RNF05 | Português do Brasil; números no formato brasileiro (1.234,5) e datas dd/mm/aaaa. |
-| RNF06 | Identidade visual do Raio-X Fundos PF (DEC-016). |
+| RNF06 | Identidade visual da AF3, igual à do painel público do Raio-X Fundos PF (DEC-016, DEC-033): faixa de aviso, topo escuro com "Produzido por" e o logo da AF3, Inter e Space Grotesk, abas sublinhadas. |
 | RNF07 | Falha de uma fonte não derruba o ciclo: o indicador fica "indisponível nesta edição" e a RN08 é aplicada. |
 | RNF08 | Arquivos grandes (CSV do Tesouro, ~410 MB) são baixados, agregados e descartados no ciclo; nunca vão para o git. |
 | RNF09 | Logs e CSV não contêm segredos nem microdados. |
