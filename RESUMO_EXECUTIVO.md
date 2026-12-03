@@ -24,7 +24,7 @@ Responder todo mês, primeiro para os sócios, à pergunta **"O brasileiro está
 
 ## Protótipo
 
-`prototipo/index.html` **v0.9, aguardando aprovação** (DEC-036; a v0.8 foi aprovada na DEC-034):
+`prototipo/index.html` **v0.9, aprovado** (DEC-037; substitui a v0.8 da DEC-034):
 - identidade visual da AF3;
 - visão geral e abas;
 - seletor ‹ ano mês ›;
@@ -68,7 +68,7 @@ Prazo livre (DEC-011). Detalhes em PLAN.md e TESTS.md.
 
 ## O que depende do sócio
 
-**Agora:** aprovar a mudança da DEC-036 (protótipo v0.9 e plano revisto). O plano v1.0 já foi aprovado (DEC-035).
+**Agora:** nada. O plano foi aprovado (DEC-035) e a mudança da DEC-036 também (DEC-037). Falta só confirmar o recebimento do pacote v1.1 no ambiente do AF3-DEV.
 
 **Ao longo da execução:**
 - ligar o Cloudflare Pages e o Access (T0.4);
@@ -83,4 +83,4 @@ Prazo livre (DEC-011). Detalhes em PLAN.md e TESTS.md.
 
 - Etapas 0 a 8 concluídas (CONFORMIDADE.md).
 - Etapa 9 não se aplica (projeto Padrão).
-- Etapa 10: plano aprovado (DEC-035) e pacote v1.0 gerado. Com a aprovação da DEC-036, gero o adendo v1.1.
+- Etapa 10: plano aprovado (DEC-035), mudança aprovada (DEC-037) e pacote v1.1 gerado, que substitui o v1.0.

@@ -29,7 +29,7 @@
 | 7 — Plano de execução e testes | Concluída: PLAN.md (8 incrementos, rastreabilidade) e TESTS.md (estratégia, DoD, QA, UX, auditoria OpenAI) |
 | 8 — Autoverificação | Concluída: CONFORMIDADE.md (textos desatualizados corrigidos no SPEC v0.8 e na ARQUITETURA v0.4) |
 | 9 — Revisão independente | Não aplicável (Padrão) |
-| 10 — Aprovação e transferência | Plano aprovado em 02/12/2026 (DEC-035). Pacote `AF3_RaioX_PF_planejamento_v1.0_2026-12-02` gerado e disponibilizado; **transferência aguardando confirmação** do sócio ou do DEV. **Mudança depois da aprovação (DEC-036):** blocos Dívidas e Investimentos, protótipo v0.9; aguarda nova aprovação do sócio e o adendo v1.1 |
+| 10 — Aprovação e transferência | Plano aprovado em 02/12/2026 (DEC-035). Pacote `AF3_RaioX_PF_planejamento_v1.0_2026-12-02` gerado e disponibilizado; **transferência aguardando confirmação** do sócio ou do DEV. **Mudança depois da aprovação (DEC-036):** blocos Dívidas e Investimentos, protótipo v0.9, **aprovada** (DEC-037). Pacote `AF3_RaioX_PF_planejamento_v1.1_2026-12-02` gerado e disponibilizado (substitui o v1.0); **transferência aguardando confirmação** |
 
 ## Artefatos
 
@@ -37,9 +37,9 @@
 |---|---|---|---|
 | planejamento.md | 0.2 | 29/11/2026 | Pergunta central, público, inventário de fontes, 16 indicadores (M6 pela DEC-020), riscos |
 | CONTEXTO.md | 0.1 | 29/11/2026 | Este arquivo |
-| DECISOES.md | 1.4 | 02/12/2026 | Decisões DEC-001 a DEC-036, estado da transferência; hipóteses H1–H4 aceitas |
+| DECISOES.md | 1.5 | 02/12/2026 | Decisões DEC-001 a DEC-037, estado da transferência; hipóteses H1–H4 aceitas |
 | SPEC.md | 0.9 | 02/12/2026 | Blocos Dívidas e Investimentos (DEC-036). Escopo, 16 indicadores (M4 redefinido; fontes confirmadas), regras RN01–RN23, requisitos não funcionais RNF01–RNF09, histórias H01–H19 |
-| prototipo/index.html | 0.9 | 02/12/2026 | Blocos Dívidas e Investimentos; total investido (ANBIMA) como número do mês; contexto na Visão geral (DEC-036). Antes, v0.8: Identidade visual da AF3 (DEC-033) sobre a v0.7 aprovada. Protótipo navegável descartável, dados fictícios (exceto ANBIMA, real de set/2026); visão geral + abas por bloco, mapa clicável, comparação de até 3 UFs, Investindo por produto/segmento/região, gráficos interativos, aba de vídeo, seletor ‹ ano mês ›. Abrir por servidor local (`.claude/launch.json`) |
+| prototipo/index.html | 0.9 | 02/12/2026 | Blocos Dívidas e Investimentos; total investido (ANBIMA) como número do mês; contexto na Visão geral (DEC-036), aprovado (DEC-037). Antes, v0.8: Identidade visual da AF3 (DEC-033) sobre a v0.7 aprovada. Protótipo navegável descartável, dados fictícios (exceto ANBIMA, real de set/2026); visão geral + abas por bloco, mapa clicável, comparação de até 3 UFs, Investindo por produto/segmento/região, gráficos interativos, aba de vídeo, seletor ‹ ano mês ›. Abrir por servidor local (`.claude/launch.json`) |
 | prototipo/anbima_dados.js | 1.0 | 30/11/2026 | Volume e contas da ANBIMA (Varejo + Private, ref. set/2026) extraídos das planilhas do sócio |
 | dados_manuais/anbima/ | — | 30/11/2026 | Planilhas de Varejo e Private baixadas pelo sócio (camada manual, RN23) |
 | ARQUITETURA.md | 0.5 | 02/12/2026 | Captação da poupança retirada (DEC-036). Etapa 6: arquitetura, fontes confirmadas, IA, segurança, custos, contratos e parecer de Arquitetura e Segurança |
