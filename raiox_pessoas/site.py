@@ -30,13 +30,32 @@ def montar(cfg: dict | None = None, pasta_manual: Path = manual.PASTA_MANUAL, **
             "faixas_idade": cat["faixas_idade"],
         },
         "socios": {s["apelido"]: s["exibicao"] for s in cfg["socios"]["socios"]},
+        # nome, licença e página de cada fonte automática, para o ⓘ e o CSV (T4.5, T4.6)
+        "fontes": {fid: {k: f[k] for k in ("nome", "licenca", "link")} for fid, f in cfg["fontes"]["fontes"].items()},
         "edicoes": tudo["edicoes"],
         "anbima": tudo["anbima"],
         # último registro de cada indicador manual, com nome da fonte e link (RN01), e o esquema do formulário
-        "manual": manual.mais_recentes(meses_manual, max(meses_manual)) if meses_manual else {},
+        "manual": _links_permitidos(manual.mais_recentes(meses_manual, max(meses_manual)) if meses_manual else {}, cfg),
         "manuais": {iid: {k: m[k] for k in ("unidade", "faixa", "defasagem_max")} | {"tabela": bool(m.get("tabela"))}
                     for iid, m in cfg["fontes"]["manuais"].items()},
     }
+
+
+def _links_permitidos(regs: dict[str, dict], cfg: dict) -> dict[str, dict]:
+    """T4.6: o link digitado só vai ao painel se for https e de domínio permitido para o indicador.
+
+    O workflow dados-manuais já recusa o resto; aqui é a segunda barreira, para o caso de um arquivo
+    em manual/ editado à mão. Link recusado vira None e o painel mostra só o nome da fonte.
+    """
+    man = cfg["fontes"]["manuais"]
+    out = {}
+    for iid, r in regs.items():
+        try:
+            link = manual.checar_link(r.get("link"), man[iid]["dominios"], iid)
+        except (manual.ErroManual, KeyError):
+            link = None
+        out[iid] = {**r, "link": link}
+    return out
 
 
 def gerar_texto(dados: dict) -> str:

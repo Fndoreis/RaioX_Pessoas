@@ -1,10 +1,12 @@
 # Fontes abertas da v1 (ARQUITETURA, seção 3; SPEC, seção 3).
+# link: página pública da fonte, mostrada no ⓘ e no CSV do painel (T4.5, T4.6). Só https.
 # I1: SGS e SIDRA. I2: SCR.data, Tesouro, CVM e PNAD (SIDRA 6390/5436).
 
 fontes:
   BCB_SGS:
     nome: Banco Central, Sistema Gerenciador de Séries Temporais (SGS)
     licenca: ODbL
+    link: https://www3.bcb.gov.br/sgspub/
     series:
       A1: [29037, 29038]
       A2: [29035]
@@ -14,16 +16,19 @@ fontes:
   BCB_SCR:
     nome: Banco Central, SCR.data
     licenca: ODbL
+    link: https://www.bcb.gov.br/estabilidadefinanceira/scrdata
     indicadores: [A4]
   TESOURO_TD:
     nome: Tesouro Transparente, investidores do Tesouro Direto
     conjunto: investidores-do-tesouro-direto
     licenca: ODbL
+    link: https://www.tesourotransparente.gov.br/ckan/dataset/investidores-do-tesouro-direto
     indicadores: [A7]
   CVM_PERFIL:
     nome: CVM, Perfil Mensal dos fundos
     colunas: [NR_COTST_PF_VAREJO, NR_COTST_PF_PB]
     licenca: dados abertos CVM
+    link: https://dados.cvm.gov.br/dataset/fi-doc-perfil_mensal
     indicadores: [A8]
   IBGE_SIDRA:
     nome: IBGE, SIDRA
@@ -31,6 +36,12 @@ fontes:
       A9: [6390, 5436]
       A10: [1737]
     licenca: dados abertos IBGE
+    link: https://sidra.ibge.gov.br/
+  # M4: planilhas baixadas pelo sócio (RN23); só o crédito e o link vão ao painel.
+  ANBIMA_ESTAT:
+    nome: ANBIMA, Estatísticas de Varejo e de Private
+    licenca: "ANBIMA: reprodução com crédito, sem alterar os dados"
+    link: https://www.anbima.com.br/pt_br/informar/estatisticas/varejo-private-e-gestores-de-patrimonio.htm
 
 # Coleta por indicador (I1: T1.1–T1.4; I2: T2.2–T2.4).
 # defasagem: meses entre o mês da edição e a referência esperada (ARQUITETURA 9.4). [I] Medida em
