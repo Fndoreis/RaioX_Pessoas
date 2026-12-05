@@ -3,90 +3,618 @@
  "fatos": {
   "edicao": "2026-12",
   "fatos": [
-   {"id": "A1", "valor": 50.02, "unidade": "%", "ref": "2026-09", "estado": "ok", "var": {"valor": -0.3, "unidade": "p.p.", "periodo": "mes"},
-    "serie": [{"ref": "2026-08", "valor": 50.32}, {"ref": "2026-09", "valor": 50.02}]},
-   {"id": "A2", "valor": 50.6, "unidade": "%", "ref": "2026-10", "estado": "ok"},
-   {"id": "A5", "valor": 4.7231, "unidade": "R$ trilhões", "ref": "2026-10", "estado": "ok", "var": {"valor": 0.84, "unidade": "%", "periodo": "mes"}},
-   {"id": "A7", "valor": 3.3912, "unidade": "milhões", "ref": "2026-11", "estado": "ok"},
-   {"id": "A9", "valor": 3812, "unidade": "R$", "ref": "2026-10", "ref_inicio": "2026-08", "estado": "ok", "var": {"valor": 3.5, "unidade": "%", "periodo": "12m"}},
-   {"id": "A8", "unidade": "milhões", "ref": "2026-10", "estado": "indisponivel"}
+   {
+    "id": "A1",
+    "valor": 50.02,
+    "unidade": "%",
+    "ref": "2026-09",
+    "estado": "ok",
+    "var": {
+     "valor": -0.3,
+     "unidade": "p.p.",
+     "periodo": "mes"
+    },
+    "serie": [
+     {
+      "ref": "2026-08",
+      "valor": 50.32
+     },
+     {
+      "ref": "2026-09",
+      "valor": 50.02
+     }
+    ]
+   },
+   {
+    "id": "A2",
+    "valor": 50.6,
+    "unidade": "%",
+    "ref": "2026-10",
+    "estado": "ok"
+   },
+   {
+    "id": "A5",
+    "valor": 4.7231,
+    "unidade": "R$ trilhões",
+    "ref": "2026-10",
+    "estado": "ok",
+    "var": {
+     "valor": 0.84,
+     "unidade": "%",
+     "periodo": "mes"
+    }
+   },
+   {
+    "id": "A7",
+    "valor": 3.3912,
+    "unidade": "milhões",
+    "ref": "2026-11",
+    "estado": "ok"
+   },
+   {
+    "id": "A9",
+    "valor": 3812,
+    "unidade": "R$",
+    "ref": "2026-10",
+    "ref_inicio": "2026-08",
+    "estado": "ok",
+    "var": {
+     "valor": 3.5,
+     "unidade": "%",
+     "periodo": "12m"
+    }
+   },
+   {
+    "id": "A8",
+    "unidade": "milhões",
+    "ref": "2026-10",
+    "estado": "indisponivel"
+   }
   ],
-  "por_uf": {"A4": {"ref": "2026-10", "brasil": 6.36, "valores": {"TO": 11.61, "DF": 4.68}}},
-  "por_renda": {"A4": {"ref": "2026-10", "brasil": 6.36, "faixas": [{"faixa": "ate_1", "valor": 10.39}]}}
+  "por_uf": {
+   "A4": {
+    "ref": "2026-10",
+    "brasil": 6.36,
+    "valores": {
+     "TO": 11.61,
+     "DF": 4.68
+    }
+   }
+  },
+  "por_renda": {
+   "A4": {
+    "ref": "2026-10",
+    "brasil": 6.36,
+    "faixas": [
+     {
+      "faixa": "ate_1",
+      "valor": 10.39
+     }
+    ]
+   }
+  }
  },
  "casos": [
-  {"nome": "arredondamento para 0 casas vale", "texto": "A dívida chegou a 50% da renda.",
-   "citados": [{"id_fato": "A1", "valor_exibido": "50%"}], "esperado": []},
-  {"nome": "50,0% também vale para 50,02%", "texto": "A dívida chegou a 50,0% da renda.",
-   "citados": [{"id_fato": "A1", "valor_exibido": "50,0%"}], "esperado": []},
-  {"nome": "truncar não vale (50% para 50,6%)", "texto": "O peso é de 50% da renda.",
-   "citados": [{"id_fato": "A2", "valor_exibido": "50%"}], "esperado": ["valor_nao_bate"]},
-  {"nome": "51% vale para 50,6%", "texto": "O peso é de 51% da renda.",
-   "citados": [{"id_fato": "A2", "valor_exibido": "51%"}], "esperado": []},
-  {"nome": "tri", "texto": "O saldo de crédito é de R$ 4,72 tri.",
-   "citados": [{"id_fato": "A5", "valor_exibido": "R$ 4,72 tri"}], "esperado": []},
-  {"nome": "trilhões por extenso", "texto": "O saldo de crédito é de R$ 4,7 trilhões.",
-   "citados": [{"id_fato": "A5", "valor_exibido": "R$ 4,7 trilhões"}], "esperado": []},
-  {"nome": "bi", "texto": "O saldo de crédito é de R$ 4.723 bi.",
-   "citados": [{"id_fato": "A5", "valor_exibido": "R$ 4.723 bi"}], "esperado": []},
-  {"nome": "escala errada", "texto": "O saldo de crédito é de R$ 4,72 bi.",
-   "citados": [{"id_fato": "A5", "valor_exibido": "R$ 4,72 bi"}], "esperado": ["valor_nao_bate"]},
-  {"nome": "mi e milhões", "texto": "São 3,39 milhões de investidores, ou 3,4 mi.",
-   "citados": [{"id_fato": "A7", "valor_exibido": "3,39 milhões"}, {"id_fato": "A7", "valor_exibido": "3,4 mi"}], "esperado": []},
-  {"nome": "mil", "texto": "São 3.391 mil investidores.",
-   "citados": [{"id_fato": "A7", "valor_exibido": "3.391 mil"}], "esperado": []},
-  {"nome": "variação de taxa em p.p.", "texto": "A dívida caiu 0,3 p.p. no mês.",
-   "citados": [{"id_fato": "A1.var", "valor_exibido": "0,3 p.p."}], "esperado": []},
-  {"nome": "variação de taxa com sinal", "texto": "A dívida variou -0,3 p.p. no mês.",
-   "citados": [{"id_fato": "A1.var", "valor_exibido": "-0,3 p.p."}], "esperado": []},
-  {"nome": "sinal trocado", "texto": "A dívida variou +0,3 p.p. no mês.",
-   "citados": [{"id_fato": "A1.var", "valor_exibido": "+0,3 p.p."}], "esperado": ["valor_nao_bate"]},
-  {"nome": "taxa em % no lugar de p.p.", "texto": "A dívida caiu 0,3% no mês.",
-   "citados": [{"id_fato": "A1.var", "valor_exibido": "0,3%"}], "esperado": ["unidade_trocada"]},
-  {"nome": "valor em p.p. no lugar de %", "texto": "O crédito subiu 0,84 p.p.",
-   "citados": [{"id_fato": "A5.var", "valor_exibido": "0,84 p.p."}], "esperado": ["unidade_trocada"]},
-  {"nome": "variação de valor em %", "texto": "O crédito subiu 0,8% no mês.",
-   "citados": [{"id_fato": "A5.var", "valor_exibido": "0,8%"}], "esperado": []},
-  {"nome": "R$ em número que não é dinheiro", "texto": "São R$ 3,39 milhões.",
-   "citados": [{"id_fato": "A7", "valor_exibido": "R$ 3,39 milhões"}], "esperado": ["unidade_trocada"]},
-  {"nome": "out/26 é a referência", "texto": "Em out/26 o peso foi de 51%.",
-   "citados": [{"id_fato": "A2", "valor_exibido": "51%"}], "esperado": []},
-  {"nome": "mês por extenso", "texto": "Em outubro de 2026 o peso foi de 51%.",
-   "citados": [{"id_fato": "A2", "valor_exibido": "51%"}], "esperado": []},
-  {"nome": "mês sem fato", "texto": "Em março de 2026 o peso foi de 51%.",
-   "citados": [{"id_fato": "A2", "valor_exibido": "51%"}], "esperado": ["mes_sem_fato"]},
-  {"nome": "abreviação com ano de 4 dígitos sem fato", "texto": "Em jan/2027 o peso foi de 51%.",
-   "citados": [{"id_fato": "A2", "valor_exibido": "51%"}], "esperado": ["mes_sem_fato"]},
-  {"nome": "mês da série e janela vale", "texto": "Em agosto de 2026 a dívida era 50,3%; a renda de ago–out/2026 foi de R$ 3.812.",
-   "citados": [{"id_fato": "A1.serie.2026-08", "valor_exibido": "50,3%"}, {"id_fato": "A9", "valor_exibido": "R$ 3.812"}], "esperado": []},
-  {"nome": "mês sem ano que nenhum fato tem", "texto": "Em fevereiro o peso foi de 51%.",
-   "citados": [{"id_fato": "A2", "valor_exibido": "51%"}], "esperado": ["mes_sem_fato"]},
-  {"nome": "marco minúsculo sem ano não é mês", "texto": "Um marco: 51% da renda.",
-   "citados": [{"id_fato": "A2", "valor_exibido": "51%"}], "esperado": []},
-  {"nome": "número fora da lista", "texto": "O peso é de 51% e a inadimplência, 6,4%.",
-   "citados": [{"id_fato": "A2", "valor_exibido": "51%"}], "esperado": ["numero_sem_citacao"]},
-  {"nome": "anos e ordinais até 10 não são checados", "texto": "Em 2026, pelo 3º mês e em três blocos, o peso foi de 51%; 2 de 5 sinais.",
-   "citados": [{"id_fato": "A2", "valor_exibido": "51%"}], "esperado": []},
-  {"nome": "ordinal acima de 10 é checado", "texto": "É o 12º mês seguido.",
-   "citados": [], "esperado": ["numero_sem_citacao"]},
-  {"nome": "citação de fato inexistente", "texto": "O peso é de 51%.",
-   "citados": [{"id_fato": "Z9", "valor_exibido": "51%"}], "esperado": ["citacao_sem_fato"]},
-  {"nome": "citação de fato indisponível", "texto": "São 14,9 milhões de cotistas.",
-   "citados": [{"id_fato": "A8", "valor_exibido": "14,9 milhões"}], "esperado": ["citacao_sem_fato"]},
-  {"nome": "mais de 2 casas", "texto": "A dívida é de 50,020%.",
-   "citados": [{"id_fato": "A1", "valor_exibido": "50,020%"}], "esperado": ["casas_demais"]},
-  {"nome": "ponto decimal à inglesa", "texto": "A dívida é de 50.02%.",
-   "citados": [{"id_fato": "A1", "valor_exibido": "50%"}], "esperado": ["formato_invalido"]},
-  {"nome": "valor exibido que não é número", "texto": "A dívida é alta.",
-   "citados": [{"id_fato": "A1", "valor_exibido": "metade"}], "esperado": ["formato_invalido"]},
-  {"nome": "recortes por UF e por renda", "texto": "No TO, 11,6%; até 1 salário, 10,4%; no Brasil, 6,36%.",
-   "citados": [{"id_fato": "por_uf.A4.TO", "valor_exibido": "11,6%"}, {"id_fato": "por_renda.A4.ate_1", "valor_exibido": "10,4%"},
-               {"id_fato": "por_uf.A4.brasil", "valor_exibido": "6,36%"}], "esperado": []},
-  {"nome": "UF que não existe no recorte", "texto": "No AC, 7%.",
-   "citados": [{"id_fato": "por_uf.A4.AC", "valor_exibido": "7%"}], "esperado": ["citacao_sem_fato"]},
-  {"nome": "id no texto não vira número", "texto": "O indicador A2 ficou em 51%.",
-   "citados": [{"id_fato": "A2", "valor_exibido": "51%"}], "esperado": []},
-  {"nome": "ordem dos problemas: texto, depois citações", "texto": "Em maio de 2026, 99%.",
-   "citados": [{"id_fato": "A2", "valor_exibido": "50%"}], "esperado": ["mes_sem_fato", "numero_sem_citacao", "valor_nao_bate"]}
+  {
+   "nome": "arredondamento para 0 casas vale",
+   "texto": "A dívida chegou a 50% da renda.",
+   "citados": [
+    {
+     "id_fato": "A1",
+     "valor_exibido": "50%"
+    }
+   ],
+   "esperado": []
+  },
+  {
+   "nome": "50,0% também vale para 50,02%",
+   "texto": "A dívida chegou a 50,0% da renda.",
+   "citados": [
+    {
+     "id_fato": "A1",
+     "valor_exibido": "50,0%"
+    }
+   ],
+   "esperado": []
+  },
+  {
+   "nome": "truncar não vale (50% para 50,6%)",
+   "texto": "O peso é de 50% da renda.",
+   "citados": [
+    {
+     "id_fato": "A2",
+     "valor_exibido": "50%"
+    }
+   ],
+   "esperado": [
+    "valor_nao_bate"
+   ]
+  },
+  {
+   "nome": "51% vale para 50,6%",
+   "texto": "O peso é de 51% da renda.",
+   "citados": [
+    {
+     "id_fato": "A2",
+     "valor_exibido": "51%"
+    }
+   ],
+   "esperado": []
+  },
+  {
+   "nome": "tri",
+   "texto": "O saldo de crédito é de R$ 4,72 tri.",
+   "citados": [
+    {
+     "id_fato": "A5",
+     "valor_exibido": "R$ 4,72 tri"
+    }
+   ],
+   "esperado": []
+  },
+  {
+   "nome": "trilhões por extenso",
+   "texto": "O saldo de crédito é de R$ 4,7 trilhões.",
+   "citados": [
+    {
+     "id_fato": "A5",
+     "valor_exibido": "R$ 4,7 trilhões"
+    }
+   ],
+   "esperado": []
+  },
+  {
+   "nome": "bi",
+   "texto": "O saldo de crédito é de R$ 4.723 bi.",
+   "citados": [
+    {
+     "id_fato": "A5",
+     "valor_exibido": "R$ 4.723 bi"
+    }
+   ],
+   "esperado": []
+  },
+  {
+   "nome": "escala errada",
+   "texto": "O saldo de crédito é de R$ 4,72 bi.",
+   "citados": [
+    {
+     "id_fato": "A5",
+     "valor_exibido": "R$ 4,72 bi"
+    }
+   ],
+   "esperado": [
+    "valor_nao_bate"
+   ]
+  },
+  {
+   "nome": "mi e milhões",
+   "texto": "São 3,39 milhões de investidores, ou 3,4 mi.",
+   "citados": [
+    {
+     "id_fato": "A7",
+     "valor_exibido": "3,39 milhões"
+    },
+    {
+     "id_fato": "A7",
+     "valor_exibido": "3,4 mi"
+    }
+   ],
+   "esperado": []
+  },
+  {
+   "nome": "mil",
+   "texto": "São 3.391 mil investidores.",
+   "citados": [
+    {
+     "id_fato": "A7",
+     "valor_exibido": "3.391 mil"
+    }
+   ],
+   "esperado": []
+  },
+  {
+   "nome": "variação de taxa em p.p.",
+   "texto": "A dívida caiu 0,3 p.p. no mês.",
+   "citados": [
+    {
+     "id_fato": "A1.var",
+     "valor_exibido": "0,3 p.p."
+    }
+   ],
+   "esperado": []
+  },
+  {
+   "nome": "variação de taxa com sinal",
+   "texto": "A dívida variou -0,3 p.p. no mês.",
+   "citados": [
+    {
+     "id_fato": "A1.var",
+     "valor_exibido": "-0,3 p.p."
+    }
+   ],
+   "esperado": []
+  },
+  {
+   "nome": "sinal trocado",
+   "texto": "A dívida variou +0,3 p.p. no mês.",
+   "citados": [
+    {
+     "id_fato": "A1.var",
+     "valor_exibido": "+0,3 p.p."
+    }
+   ],
+   "esperado": [
+    "valor_nao_bate"
+   ]
+  },
+  {
+   "nome": "taxa em % no lugar de p.p.",
+   "texto": "A dívida caiu 0,3% no mês.",
+   "citados": [
+    {
+     "id_fato": "A1.var",
+     "valor_exibido": "0,3%"
+    }
+   ],
+   "esperado": [
+    "unidade_trocada"
+   ]
+  },
+  {
+   "nome": "valor em p.p. no lugar de %",
+   "texto": "O crédito subiu 0,84 p.p.",
+   "citados": [
+    {
+     "id_fato": "A5.var",
+     "valor_exibido": "0,84 p.p."
+    }
+   ],
+   "esperado": [
+    "unidade_trocada"
+   ]
+  },
+  {
+   "nome": "variação de valor em %",
+   "texto": "O crédito subiu 0,8% no mês.",
+   "citados": [
+    {
+     "id_fato": "A5.var",
+     "valor_exibido": "0,8%"
+    }
+   ],
+   "esperado": []
+  },
+  {
+   "nome": "R$ em número que não é dinheiro",
+   "texto": "São R$ 3,39 milhões.",
+   "citados": [
+    {
+     "id_fato": "A7",
+     "valor_exibido": "R$ 3,39 milhões"
+    }
+   ],
+   "esperado": [
+    "unidade_trocada"
+   ]
+  },
+  {
+   "nome": "out/26 é a referência",
+   "texto": "Em out/26 o peso foi de 51%.",
+   "citados": [
+    {
+     "id_fato": "A2",
+     "valor_exibido": "51%"
+    }
+   ],
+   "esperado": []
+  },
+  {
+   "nome": "mês por extenso",
+   "texto": "Em outubro de 2026 o peso foi de 51%.",
+   "citados": [
+    {
+     "id_fato": "A2",
+     "valor_exibido": "51%"
+    }
+   ],
+   "esperado": []
+  },
+  {
+   "nome": "mês sem fato",
+   "texto": "Em março de 2026 o peso foi de 51%.",
+   "citados": [
+    {
+     "id_fato": "A2",
+     "valor_exibido": "51%"
+    }
+   ],
+   "esperado": [
+    "mes_sem_fato"
+   ]
+  },
+  {
+   "nome": "abreviação com ano de 4 dígitos sem fato",
+   "texto": "Em jan/2027 o peso foi de 51%.",
+   "citados": [
+    {
+     "id_fato": "A2",
+     "valor_exibido": "51%"
+    }
+   ],
+   "esperado": [
+    "mes_sem_fato"
+   ]
+  },
+  {
+   "nome": "mês da série e janela vale",
+   "texto": "Em agosto de 2026 a dívida era 50,3%; a renda de ago–out/2026 foi de R$ 3.812.",
+   "citados": [
+    {
+     "id_fato": "A1.serie.2026-08",
+     "valor_exibido": "50,3%"
+    },
+    {
+     "id_fato": "A9",
+     "valor_exibido": "R$ 3.812"
+    }
+   ],
+   "esperado": []
+  },
+  {
+   "nome": "mês sem ano que nenhum fato tem",
+   "texto": "Em fevereiro o peso foi de 51%.",
+   "citados": [
+    {
+     "id_fato": "A2",
+     "valor_exibido": "51%"
+    }
+   ],
+   "esperado": [
+    "mes_sem_fato"
+   ]
+  },
+  {
+   "nome": "marco minúsculo sem ano não é mês",
+   "texto": "Um marco: 51% da renda.",
+   "citados": [
+    {
+     "id_fato": "A2",
+     "valor_exibido": "51%"
+    }
+   ],
+   "esperado": []
+  },
+  {
+   "nome": "número fora da lista",
+   "texto": "O peso é de 51% e a inadimplência, 6,4%.",
+   "citados": [
+    {
+     "id_fato": "A2",
+     "valor_exibido": "51%"
+    }
+   ],
+   "esperado": [
+    "numero_sem_citacao"
+   ]
+  },
+  {
+   "nome": "anos e ordinais até 10 não são checados",
+   "texto": "Em 2026, pelo 3º mês e em três blocos, o peso foi de 51%; 2 de 5 sinais.",
+   "citados": [
+    {
+     "id_fato": "A2",
+     "valor_exibido": "51%"
+    }
+   ],
+   "esperado": []
+  },
+  {
+   "nome": "ordinal acima de 10 é checado",
+   "texto": "É o 12º mês seguido.",
+   "citados": [],
+   "esperado": [
+    "numero_sem_citacao"
+   ]
+  },
+  {
+   "nome": "citação de fato inexistente",
+   "texto": "O peso é de 51%.",
+   "citados": [
+    {
+     "id_fato": "Z9",
+     "valor_exibido": "51%"
+    }
+   ],
+   "esperado": [
+    "citacao_sem_fato"
+   ]
+  },
+  {
+   "nome": "citação de fato indisponível",
+   "texto": "São 14,9 milhões de cotistas.",
+   "citados": [
+    {
+     "id_fato": "A8",
+     "valor_exibido": "14,9 milhões"
+    }
+   ],
+   "esperado": [
+    "citacao_sem_fato"
+   ]
+  },
+  {
+   "nome": "mais de 2 casas",
+   "texto": "A dívida é de 50,020%.",
+   "citados": [
+    {
+     "id_fato": "A1",
+     "valor_exibido": "50,020%"
+    }
+   ],
+   "esperado": [
+    "casas_demais"
+   ]
+  },
+  {
+   "nome": "ponto decimal à inglesa",
+   "texto": "A dívida é de 50.02%.",
+   "citados": [
+    {
+     "id_fato": "A1",
+     "valor_exibido": "50%"
+    }
+   ],
+   "esperado": [
+    "formato_invalido"
+   ]
+  },
+  {
+   "nome": "valor exibido que não é número",
+   "texto": "A dívida é alta.",
+   "citados": [
+    {
+     "id_fato": "A1",
+     "valor_exibido": "metade"
+    }
+   ],
+   "esperado": [
+    "formato_invalido"
+   ]
+  },
+  {
+   "nome": "recortes por UF e por renda",
+   "texto": "No TO, 11,6%; até 1 salário, 10,4%; no Brasil, 6,36%.",
+   "citados": [
+    {
+     "id_fato": "por_uf.A4.TO",
+     "valor_exibido": "11,6%"
+    },
+    {
+     "id_fato": "por_renda.A4.ate_1",
+     "valor_exibido": "10,4%"
+    },
+    {
+     "id_fato": "por_uf.A4.brasil",
+     "valor_exibido": "6,36%"
+    }
+   ],
+   "esperado": []
+  },
+  {
+   "nome": "UF que não existe no recorte",
+   "texto": "No AC, 7%.",
+   "citados": [
+    {
+     "id_fato": "por_uf.A4.AC",
+     "valor_exibido": "7%"
+    }
+   ],
+   "esperado": [
+    "citacao_sem_fato"
+   ]
+  },
+  {
+   "nome": "id no texto não vira número",
+   "texto": "O indicador A2 ficou em 51%.",
+   "citados": [
+    {
+     "id_fato": "A2",
+     "valor_exibido": "51%"
+    }
+   ],
+   "esperado": []
+  },
+  {
+   "nome": "ordem dos problemas: texto, depois citações",
+   "texto": "Em maio de 2026, 99%.",
+   "citados": [
+    {
+     "id_fato": "A2",
+     "valor_exibido": "50%"
+    }
+   ],
+   "esperado": [
+    "mes_sem_fato",
+    "numero_sem_citacao",
+    "valor_nao_bate"
+   ]
+  }
+ ],
+ "citar": [
+  {
+   "nome": "cita valor, variação, recorte e série",
+   "texto": "A dívida é de 50% (caiu 0,3 p.p.); em ago/26 era 50,3%. No TO, 11,6%; até 1 salário, 10,4%. Crédito: R$ 4,72 tri.",
+   "esperado": [
+    {
+     "id_fato": "A1",
+     "valor_exibido": "50%"
+    },
+    {
+     "id_fato": "A1.var",
+     "valor_exibido": "0,3 p.p."
+    },
+    {
+     "id_fato": "A1.serie.2026-08",
+     "valor_exibido": "50,3%"
+    },
+    {
+     "id_fato": "por_uf.A4.TO",
+     "valor_exibido": "11,6%"
+    },
+    {
+     "id_fato": "por_renda.A4.ate_1",
+     "valor_exibido": "10,4%"
+    },
+    {
+     "id_fato": "A5",
+     "valor_exibido": "R$ 4,72 tri"
+    }
+   ],
+   "problemas": []
+  },
+  {
+   "nome": "número sem fato fica de fora e a validação aponta",
+   "texto": "A inadimplência foi de 7,7% e o peso, 51%.",
+   "esperado": [
+    {
+     "id_fato": "A2",
+     "valor_exibido": "51%"
+    }
+   ],
+   "problemas": [
+    "numero_sem_citacao"
+   ]
+  },
+  {
+   "nome": "truncado não é citado",
+   "texto": "O peso é de 50% da renda.",
+   "esperado": [
+    {
+     "id_fato": "A1",
+     "valor_exibido": "50%"
+    }
+   ],
+   "problemas": []
+  },
+  {
+   "nome": "unidade trocada não é citada",
+   "texto": "A dívida caiu 0,3% no mês.",
+   "esperado": [],
+   "problemas": [
+    "numero_sem_citacao"
+   ]
+  },
+  {
+   "nome": "repetido cita uma vez",
+   "texto": "51% hoje; 51% ontem.",
+   "esperado": [
+    {
+     "id_fato": "A2",
+     "valor_exibido": "51%"
+    }
+   ],
+   "problemas": []
+  }
  ]
 }

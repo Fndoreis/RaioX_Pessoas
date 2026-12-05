@@ -111,6 +111,98 @@
     return !(n.real && t !== "R$");
   }
 
+  function todos(re, s, fn) {
+    var rx = new RegExp(re, "gi"), m, ms = [];
+    while ((m = rx.exec(s)) !== null) { ms.push(m); if (m[0].length === 0) rx.lastIndex++; }
+    ms.forEach(fn);
+  }
+
+  // Problemas de mês e os números do texto que precisam de fato ({n, pos, invalido}).
+  function varrer(texto, fatos) {
+    var meses = [], tokens = [];
+    var validos = mesesValidos(fatos);
+    var numerosMeses = {};
+    Object.keys(validos).forEach(function (m) { numerosMeses[parseInt(m.slice(5, 7), 10)] = true; });
+    var mascara = String(texto).split("");
+    function tampar(m) { for (var i = m.index; i < m.index + m[0].length; i++) mascara[i] = " "; }
+    function mp(trecho, detalhe, pos) { meses.push({ tipo: "mes_sem_fato", trecho: trecho, detalhe: detalhe, _pos: pos }); }
+    todos(RE_DATA, String(texto), function (m) {
+      var mes = ano(m[2]) + "-" + dois(mesNum(m[1]));
+      if (!validos[mes]) mp(m[0], mes + " não é referência de nenhum fato", m.index);
+      tampar(m);
+    });
+    todos(RE_ISO, mascara.join(""), function (m) {
+      if (!validos[m[1] + "-" + m[2]]) mp(m[0], m[0] + " não é referência de nenhum fato", m.index);
+      tampar(m);
+    });
+    [RE_FAIXA, RE_MES_SO].forEach(function (re) {
+      todos(re, mascara.join(""), function (m) {
+        if (!numerosMeses[mesNum(m[1])]) mp(m[1], m[1] + ": nenhum fato tem esse mês", m.index);
+        tampar(m);
+      });
+    });
+    var limpo = mascara.join("");
+    var rx = new RegExp(RE_NUM, "g"), m;
+    while ((m = rx.exec(limpo)) !== null) {
+      if (m[0].length === 0) { rx.lastIndex++; continue; }
+      var fim = m.index + m[0].length;
+      if (fim + 1 < limpo.length && ".,".indexOf(limpo.charAt(fim)) >= 0 && "0123456789".indexOf(limpo.charAt(fim + 1)) >= 0) {
+        tokens.push({ n: null, pos: m.index, invalido: limpo.slice(m.index, fim + 2) });
+        continue;
+      }
+      var n = ler(m);
+      if (n.simples && !n.milhar) {
+        var v = Math.floor(n.mantissa);
+        if (v <= 10 || (m[3].length === 4 && v >= 1900 && v <= 2100)) continue;
+      }
+      if (n.ordinal && n.mantissa <= 10) continue;
+      tokens.push({ n: n, pos: m.index, invalido: null });
+    }
+    return { meses: meses, tokens: tokens };
+  }
+
+  // Todos os id_fato possíveis, na mesma ordem do Python.
+  function alvos(fatos) {
+    var ids = [];
+    (fatos.fatos || []).forEach(function (f) {
+      if (f.estado === "indisponivel") return;
+      ids.push(f.id);
+      if (f["var"]) ids.push(f.id + ".var");
+      (f.serie || []).forEach(function (p) { ids.push(f.id + ".serie." + p.ref); });
+    });
+    var pu = fatos.por_uf || {};
+    Object.keys(pu).sort().forEach(function (uid) {
+      if (uid === "A7_PERFIL" || uid === "ADULTOS") return;
+      ids.push("por_uf." + uid + ".brasil");
+      Object.keys(pu[uid].valores || {}).sort().forEach(function (u) { ids.push("por_uf." + uid + "." + u); });
+    });
+    var pr = fatos.por_renda || {};
+    Object.keys(pr).sort().forEach(function (iid) {
+      ids.push("por_renda." + iid + ".brasil");
+      (pr[iid].faixas || []).forEach(function (x) { ids.push("por_renda." + iid + "." + x.faixa); });
+    });
+    return ids;
+  }
+
+  // Citação automática do texto editado pelo sócio (gêmea de numeros.citar em Python).
+  function citar(texto, fatos, catalogo) {
+    var cand = alvos(fatos).map(function (i) { return [i, alvo(i, fatos, catalogo)]; });
+    var out = [], vistos = {};
+    varrer(texto, fatos).tokens.forEach(function (t) {
+      var n = t.n;
+      if (!n || n.casas > 2) return;
+      for (var k = 0; k < cand.length; k++) {
+        var a = cand[k][1];
+        if (a && unidadeOk(n, a[1]) && bate(a[0], n)) {
+          var chave = cand[k][0] + "|" + n.trecho;
+          if (!vistos[chave]) { vistos[chave] = true; out.push({ id_fato: cand[k][0], valor_exibido: n.trecho }); }
+          break;
+        }
+      }
+    });
+    return out;
+  }
+
   function validar(texto, citados, fatos, catalogo) {
     var problemas = [];
     function p(tipo_, trecho, detalhe, pos) {
@@ -130,60 +222,22 @@
       else if (!bate(a[0], n)) p("valor_nao_bate", exib, idf + ": não é o valor do fato arredondado");
     });
 
-    var validos = mesesValidos(fatos);
-    var numerosMeses = {};
-    Object.keys(validos).forEach(function (m) { numerosMeses[parseInt(m.slice(5, 7), 10)] = true; });
-    var mascara = String(texto).split("");
-    function tampar(m) { for (var i = m.index; i < m.index + m[0].length; i++) mascara[i] = " "; }
-    function todos(re, s, fn) {
-      var rx = new RegExp(re, "gi"), m;
-      var ms = [];
-      while ((m = rx.exec(s)) !== null) { ms.push(m); if (m[0].length === 0) rx.lastIndex++; }
-      ms.forEach(fn);
-    }
-    todos(RE_DATA, String(texto), function (m) {
-      var mes = ano(m[2]) + "-" + dois(mesNum(m[1]));
-      if (!validos[mes]) p("mes_sem_fato", m[0], mes + " não é referência de nenhum fato", m.index);
-      tampar(m);
-    });
-    todos(RE_ISO, mascara.join(""), function (m) {
-      if (!validos[m[1] + "-" + m[2]]) p("mes_sem_fato", m[0], m[0] + " não é referência de nenhum fato", m.index);
-      tampar(m);
-    });
-    [RE_FAIXA, RE_MES_SO].forEach(function (re) {
-      todos(re, mascara.join(""), function (m) {
-        if (!numerosMeses[mesNum(m[1])]) p("mes_sem_fato", m[1], m[1] + ": nenhum fato tem esse mês", m.index);
-        tampar(m);
-      });
-    });
-
-    var limpo = mascara.join("");
-    var rx = new RegExp(RE_NUM, "g"), m;
-    while ((m = rx.exec(limpo)) !== null) {
-      if (m[0].length === 0) { rx.lastIndex++; continue; }
-      var fim = m.index + m[0].length;
-      if (fim + 1 < limpo.length && ".,".indexOf(limpo.charAt(fim)) >= 0 && "0123456789".indexOf(limpo.charAt(fim + 1)) >= 0) {
-        p("formato_invalido", limpo.slice(m.index, fim + 2), "use vírgula para decimais e ponto para milhar", m.index);
-        continue;
-      }
-      var n = ler(m);
-      if (n.simples && !n.milhar) {
-        var v = Math.floor(n.mantissa);
-        if (v <= 10 || (m[3].length === 4 && v >= 1900 && v <= 2100)) continue;
-      }
-      if (n.ordinal && n.mantissa <= 10) continue;
-      var alvoN = assinado(n);
+    var v = varrer(texto, fatos);
+    v.meses.forEach(function (x) { problemas.push(x); });
+    v.tokens.forEach(function (t) {
+      if (t.invalido) { p("formato_invalido", t.invalido, "use vírgula para decimais e ponto para milhar", t.pos); return; }
+      var n = t.n, alvoN = assinado(n);
       var achou = lidos.some(function (c) {
         return Math.abs(assinado(c) - alvoN) <= 1e-9 * Math.max(1, Math.abs(alvoN)) && c.unidade === n.unidade;
       });
-      if (!achou) p("numero_sem_citacao", n.trecho, "número no texto que não está em numeros_citados", m.index);
-    }
+      if (!achou) p("numero_sem_citacao", n.trecho, "número no texto que não está em numeros_citados", t.pos);
+    });
     problemas.sort(function (a, b) { return a._pos - b._pos; });
     problemas.forEach(function (x) { delete x._pos; });
     return problemas;
   }
 
-  var api = { validar: validar, lerValor: lerValor, alvo: alvo, mesesValidos: mesesValidos };
+  var api = { validar: validar, citar: citar, alvos: alvos, lerValor: lerValor, alvo: alvo, mesesValidos: mesesValidos };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else raiz.RaioxNumeros = api;
 })(typeof window !== "undefined" ? window : this);

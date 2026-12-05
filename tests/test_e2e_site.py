@@ -182,6 +182,8 @@ def _com_raiox(navegador, url, js_ajuste, hash_="", **kw):
     erros = []
     pag.on("pageerror", lambda e: erros.append(str(e)))
     pag.route("https://fonts.*/**", lambda r: r.abort())
+    # sem rede no teste: o player do YouTube vira uma página vazia
+    pag.route("https://www.youtube-nocookie.com/**", lambda r: r.fulfill(status=200, content_type="text/html", body=""))
     pag.add_init_script("Object.defineProperty(window,'RAIOX',{configurable:true,set(v){(" + js_ajuste + ")(v);"
                         "Object.defineProperty(window,'RAIOX',{value:v,writable:true,configurable:true})}})")
     pag.goto(url + "index.html" + hash_)
@@ -270,7 +272,7 @@ def test_s_xss_texto_digitado_e_da_leitura_aparece_como_texto(navegador, url):
     """T4.6 / S-XSS: manchete, errata e fonte manual com marcação ou link javascript: não executam nada."""
     ruim = '<img src=x onerror="window.__xss=1">'
     ajuste = ("v=>{const e=Object.keys(v.edicoes).sort().pop(),L=v.edicoes[e].leitura;L.manchete=" + repr(ruim)
-              + ";L.errata='<script>window.__xss=1<\\/script>';v.manual=v.manual||{};"
+              + ";v.edicoes[e].errata='<script>window.__xss=1<\\/script>';v.manual=v.manual||{};"
               "v.manual.M3=Object.assign({},v.manual.M3||{},{id:'M3',valor:5.9,ref:'2026-10',autor:'socio1',data:'2026-12-01',"
               "fonte_nome:" + repr(ruim) + ",link:'javascript:window.__xss=1'})}")
     pag, erros = _com_raiox(navegador, url, ajuste)
@@ -325,6 +327,190 @@ def test_a11y_axe_sem_violacoes_serias(navegador, url, aba, largura):
         pytest.skip("axe-core ausente: rode `npm ci`")
     pag, _ = _abrir(navegador, url, largura=largura, altura=900, hash_=aba)
     pag.wait_for_timeout(1600)
+    pag.add_script_tag(path=str(AXE))
+    res = pag.evaluate("""a=>axe.run('#aba-'+a+', header, nav, footer',
+      {runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}})
+      .then(r=>r.violations.filter(v=>['serious','critical'].includes(v.impact))
+      .map(v=>v.id+': '+v.nodes.slice(0,3).map(n=>n.target.join(' ')).join(' | ')))""", aba[1:])
+    assert res == []
+    pag.close()
+
+
+# ---------------------------------------------------------------- I6: prévia, vídeo e histórico
+
+TEXTO_OK = "Em nov/2026, 28,1% da renda; crédito de R$ 3,9 tri; 3,41 milhões no Tesouro; 81% endividadas."
+SHA = "ab" * 32
+
+
+def _previa_js(leitura="{}", extra=""):
+    """Põe em RAIOX.previa uma edição aberta (cópia da mais recente, sem o selo de teste)."""
+    return ("v=>{const e=Object.keys(v.edicoes).sort().pop(),f=JSON.parse(JSON.stringify(v.edicoes[e].fatos));"
+            "delete f.ficticio;f.edicao='2027-03';"
+            "v.previa={mes:'2027-03',fatos:f,leitura:Object.assign({edicao:'2027-03',estado:'rascunho',origem:'ia',"
+            f"manchete:'',texto:{TEXTO_OK!r},numeros_citados:[]}},{leitura}),"
+            "alertas:[{origem:'ciclo',tipo:'variacao',id:'A6',detalhe:'variou acima do limite'}],"
+            "bloqueios:[],indisponiveis:[],aviso_ia:null};"
+            "v.custos={mes:'2027-03',total_brl:3.2,teto_brl:50,estimado:true};" + extra + "}")
+
+
+def _api(pag):
+    """Intercepta /api/* e guarda o corpo de cada POST; responde como a Function (202, apelido)."""
+    enviados = []
+
+    def responder(rota):
+        enviados.append((rota.request.url.rsplit("/", 1)[-1], rota.request.post_data_json))
+        rota.fulfill(status=202, content_type="application/json", body='{"ok":true,"por":"socio1"}')
+    pag.route("**/api/**", responder)
+    return enviados
+
+
+def test_e2e_prv_trava_de_numeros_e_assinatura(navegador, url):
+    """E2E-PRV / I-ASS no navegador: número sem fato bloqueia; o pedido de assinatura leva texto e vídeo."""
+    bloq = "v.previa.bloqueios=[{tipo:'nao_assinada',detalhe:'a leitura ainda não foi assinada'}];"
+    pag, erros = _com_raiox(navegador, url, _previa_js(extra=bloq), "#previa")
+    enviados = _api(pag)
+    assert pag.locator("#p-tit").inner_text() == "Prévia da edição de março de 2027"
+    assert pag.locator("#selo-ia").inner_text() == "RASCUNHO GERADO POR IA — não publicado"
+    assert pag.locator("#btn-publicar").is_disabled()
+    assert "leitura não assinada" in pag.locator("#motivo-pub").inner_text()
+    assert "variou acima do limite" in pag.locator("#checagem").inner_text()
+    assert "4 citados" in pag.locator("#valid-leitura").inner_text()
+    pag.fill("#txt-leitura", TEXTO_OK + " E 35,2% em mar/2031.")
+    assert pag.locator("#valid-leitura mark.semfato").all_inner_texts() == ["35,2%", "mar/2031"]
+    assert pag.locator("#btn-assinar").is_disabled()
+    pag.fill("#txt-leitura", TEXTO_OK)
+    pag.fill("#p-video", "https://evil.example/x")
+    assert pag.locator("#btn-assinar").is_disabled()
+    pag.fill("#p-video", "https://youtu.be/dQw4w9WgXcQ")
+    pag.click("#p-video-ok")
+    assert "youtube-nocookie.com/embed/dQw4w9WgXcQ" in pag.locator("#p-video-box iframe").get_attribute("src")
+    pag.click("#btn-assinar")
+    pag.wait_for_function("document.getElementById('msg-assinar').textContent.includes('Assinatura enviada')")
+    assert enviados == [("assinar", {"mes": "2027-03", "texto": TEXTO_OK, "video": "https://youtu.be/dQw4w9WgXcQ"})]
+    assert _sem_erros(erros) == []
+    pag.close()
+
+
+def test_e2e_prv_so_publica_sem_bloqueio(navegador, url):
+    """E2E-PRV: vídeo sem confirmação e indicador indisponível sem justificativa bloqueiam; resolvidos, publica."""
+    lei = f"{{estado:'assinada',origem:'socio',autor:'socio1',data:'2027-03-10',sha256:'{SHA}',sha256_fatos:'{SHA}',video:'dQw4w9WgXcQ'}}"
+    pag, erros = _com_raiox(navegador, url, _previa_js(lei, "v.previa.indisponiveis=['A3'];"), "#previa")
+    enviados = _api(pag)
+    assert pag.locator("#selo-ia").inner_text().startswith("ASSINADA POR")
+    pub = pag.locator("#btn-publicar")
+    assert pub.is_disabled()
+    motivo = pag.locator("#motivo-pub").inner_text()
+    assert "números do vídeo não confirmados" in motivo and "A3 sem coleta nem justificativa" in motivo
+    assert pag.locator("#p-video-box iframe").count() == 1
+    assert "autoplay" not in pag.locator("#p-video-box iframe").get_attribute("src")
+    pag.check("#chk-video")
+    assert pub.is_disabled()
+    pag.fill("#checagem input[type=text]", "SGS fora do ar no dia 10")
+    pag.locator("#checagem input[type=text]").dispatch_event("change")
+    assert pub.is_enabled()
+    assert pag.locator("#motivo-pub").inner_text() == "Tudo pronto. Alertas não bloqueiam."
+    # mexer no texto assinado volta a bloquear
+    pag.fill("#txt-leitura", TEXTO_OK + " Mais.")
+    assert pub.is_disabled() and "texto alterado depois da assinatura" in pag.locator("#motivo-pub").inner_text()
+    pag.fill("#txt-leitura", TEXTO_OK)
+    pub.click()
+    pag.wait_for_function("document.getElementById('msg-publicar').textContent.includes('Publicação enviada')")
+    assert enviados == [("publicar", {"mes": "2027-03", "sha256_leitura": SHA, "video_confirmado": True,
+                                      "justificativas": {"A3": "SGS fora do ar no dia 10"}})]
+    assert _sem_erros(erros) == []
+    pag.close()
+
+
+def test_e2e_prv_sem_edicao_aberta(navegador, url):
+    pag, erros = _abrir(navegador, url, hash_="#previa")
+    assert pag.locator("#p-vazia").is_visible()
+    assert pag.locator("#aba-previa .pv:visible").count() == 0
+    assert _sem_erros(erros) == []
+    pag.close()
+
+
+def test_s_xss_previa_texto_e_alertas_como_texto(navegador, url):
+    """S-XSS na prévia: rascunho, aviso da IA e alertas com marcação aparecem como texto."""
+    ruim = '<img src=x onerror="window.__xss=1">'
+    extra = (f"v.previa.leitura.texto={ruim!r};v.previa.aviso_ia={ruim!r};"
+             f"v.previa.alertas=[{{origem:'ia',tipo:'x',id:null,detalhe:{ruim!r}}}];"
+             f"v.previa.leitura.problemas=[{{tipo:'rn07',trecho:{ruim!r},detalhe:'x'}}];"
+             f"v.previa.bloqueios=[{{tipo:'sem_fonte',detalhe:{ruim!r}}}];")
+    pag, erros = _com_raiox(navegador, url, _previa_js(extra=extra), "#previa")
+    pag.wait_for_timeout(200)
+    assert pag.locator("#txt-leitura").input_value() == ruim
+    assert ruim in pag.locator("#checagem").inner_text()
+    assert ruim in pag.locator("#p-aviso-ia").inner_text()
+    assert pag.locator("img[src=x]").count() == 0
+    assert pag.evaluate("window.__xss") is None
+    assert _sem_erros(erros) == []
+    pag.close()
+
+
+def test_e2e_vid_nao_toca_sozinho_e_sem_link_avisa(navegador, url):
+    """E2E-VID (RN21): player do youtube-nocookie sem autoplay; sem link, "Esta edição não tem vídeo"."""
+    ajuste = "v=>{const e=Object.keys(v.edicoes).sort().pop();v.edicoes[e].leitura.video='dQw4w9WgXcQ'}"
+    pag, erros = _com_raiox(navegador, url, ajuste, "#video")
+    src = pag.locator("#video-box iframe").get_attribute("src")
+    assert src.startswith("https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?") and "autoplay" not in src
+    assert pag.locator("#lista-v button").first.inner_text().endswith("com vídeo")
+    pag.locator("#lista-v button").nth(1).click()
+    assert pag.locator("#video-box").inner_text() == "Esta edição não tem vídeo."
+    assert pag.locator("#video-box iframe").count() == 0
+    assert _sem_erros(erros) == []
+    pag.close()
+
+
+def test_e2e_err_historico_contador_e_registro(navegador, url):
+    """I-ERR no navegador: histórico com errata, contador e o formulário que envia a /api/erro."""
+    ajuste = ("v=>{const e=Object.keys(v.edicoes).sort().pop(),d=v.edicoes[e];"
+              "d.publicado={edicao:e,por:'socio2',quando:'2027-02-12T10:00:00Z',sha256_leitura:'" + SHA + "',"
+              "sha256_fatos:'" + SHA + "',video:null,justificativas:{}};"
+              "d.erros={edicao:e,erros:[{indicador:'A2',valor_publicado:28.1,valor_correto:28.4,fonte:'https://bcb.gov.br',"
+              "achado_em:'2027-02-20',registrado_em:'2027-02-21T00:00:00Z',por:'socio1'}]};"
+              "d.errata='Comprometimento: publicado 28,1, correto 28,4';v.contador=0}")
+    pag, erros = _com_raiox(navegador, url, ajuste, "#historico")
+    enviados = _api(pag)
+    assert pag.locator("#estado-crit").inner_text().strip().endswith("0 de 3 · faltam 3")
+    linha = pag.locator("#tab-hist tr").first.inner_text()
+    assert "12/02/2027" in linha and "1 — Comprometimento: publicado 28,1, correto 28,4" in linha
+    assert "edição de teste" in pag.locator("#tab-hist tr").nth(1).inner_text()
+    assert pag.locator("#e-ed option").count() == 1
+    assert pag.locator("#e-pub").input_value() == "28,1"
+    pag.click("#btn-err")
+    assert pag.locator("#confirma-err").is_hidden()
+    assert pag.locator("#erro-e-cor").is_visible() and pag.locator("#erro-e-fonte").is_visible()
+    pag.fill("#e-cor", "28,4")
+    pag.fill("#e-data", "2026-12-01")
+    pag.fill("#e-fonte", "https://www.bcb.gov.br/estatisticas")
+    pag.click("#btn-err")
+    assert pag.locator("#confirma-err").is_visible()
+    pag.click("#btn-err-ok")
+    pag.wait_for_function("document.getElementById('msg-err').textContent.includes('Erro enviado')")
+    assert enviados == [("erro", {"mes": "2027-02", "registro": {"indicador": "A2", "valor_publicado": 28.1,
+                                  "valor_correto": 28.4, "fonte": "https://www.bcb.gov.br/estatisticas",
+                                  "achado_em": "2026-12-01", "descricao": ""}})]
+    assert _sem_erros(erros) == []
+    pag.close()
+
+
+def test_e2e_err_tres_seguidas_abrem_o_criterio(navegador, url):
+    pag, _ = _com_raiox(navegador, url, "v=>{v.contador=3}", "#historico")
+    assert "Critério de abertura atingido" in pag.locator("#estado-crit").inner_text()
+    pag.close()
+
+
+@pytest.mark.parametrize("largura", [1280, 375], ids=["desktop", "375px"])
+@pytest.mark.parametrize("aba", ["#previa", "#video", "#historico"])
+def test_a11y_axe_abas_de_gestao(navegador, url, aba, largura):
+    """A11Y nas abas do I6, com uma prévia aberta (bloqueios, vídeo e justificativa na tela)."""
+    if not AXE.exists():
+        if os.environ.get("RAIOX_EXIGIR_AXE") == "1":
+            pytest.fail("axe-core ausente: rode `npm ci`")
+        pytest.skip("axe-core ausente: rode `npm ci`")
+    lei = f"{{estado:'assinada',origem:'socio',autor:'socio1',sha256:'{SHA}',sha256_fatos:'{SHA}',video:'dQw4w9WgXcQ'}}"
+    pag, _ = _com_raiox(navegador, url, _previa_js(lei, "v.previa.indisponiveis=['A3'];"), aba, largura=largura)
+    pag.wait_for_timeout(1200)
     pag.add_script_tag(path=str(AXE))
     res = pag.evaluate("""a=>axe.run('#aba-'+a+', header, nav, footer',
       {runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}})

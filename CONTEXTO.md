@@ -41,7 +41,8 @@
 | I3 — Camada manual | **Concluído**: T3.1 (Functions), T3.3 (esquema, workflow `dados-manuais` e aba "Dados manuais") e T3.4 (comando `anbima`) mesclados no `main` (PR #7). T3.2 (token) cadastrada pelo sócio em 05/12/2026; API do painel respondendo com login (TESTS 6). Os botões que disparam workflows ainda não foram usados em produção. DEC-041 (vínculos externos da ANBIMA) aceita pelo sócio | DEC-041, DEC-042, DEC-043; `raiox_pessoas/anbima.py`, `manual.py`; `painel_api/`; `functions/api/` |
 | I4 — Painel com dados reais | **Concluído**: T4.1–T4.6 mesclados no `main` (PR #9); A11Y com axe-core (DEC-045). Vídeo, Prévia e Histórico seguem como protótipo até I5–I7 | DEC-044, DEC-045; `site/index.html`; testes E2E-PAI, E2E-UF, U-CSV, S-XSS, A11Y |
 | I5 — IA | **Em andamento**: T5.1, T5.3–T5.6 feitos com cliente falso (DEC-046). Pacote `anthropic` 2.17.0 travado. Faltam: chave da Anthropic e limite de gasto (T5.2, sócio) e as rodadas reais IA-CHK e IA-RAS | DEC-046; `raiox_pessoas/ia.py`, `raiox_pessoas/numeros.py`, `site/numeros.js`; testes U-TETO, U-NUM, S-INJ |
-| I6 e I7 | Pendentes | PLAN.md |
+| I6 — Prévia, assinatura e publicação | **Feito no código** (T6.1–T6.5, DEC-047): prévia em `edicoes/`, workflows `assinar`, `publicar`, `registrar-erro` e `rascunho`, rotas da API e abas Prévia, Vídeo e Histórico com dados reais. A primeira edição real depende do ciclo do mês e, para o rascunho da IA, da chave (T5.2) | DEC-047; `raiox_pessoas/publicacao.py`; testes I-ASS, I-PUB, S-PUB, I-ERR, E2E-PRV, E2E-VID, A11Y |
+| I7 | Pendente | PLAN.md |
 
 ## Artefatos
 
@@ -49,7 +50,7 @@
 |---|---|---|---|
 | planejamento.md | 0.2 | 29/11/2026 | Pergunta central, público, inventário de fontes, 16 indicadores (M6 pela DEC-020), riscos |
 | CONTEXTO.md | 0.1 | 29/11/2026 | Este arquivo |
-| DECISOES.md | 1.9 | 05/12/2026 | Decisões DEC-001 a DEC-046 (DEC-038 a DEC-046: detalhes da execução), estado da transferência; hipóteses H1–H4 aceitas |
+| DECISOES.md | 2.0 | 05/12/2026 | Decisões DEC-001 a DEC-047 (DEC-038 a DEC-047: detalhes da execução), estado da transferência; hipóteses H1–H4 aceitas |
 | SPEC.md | 0.9 | 02/12/2026 | Blocos Dívidas e Investimentos (DEC-036). Escopo, 16 indicadores (M4 redefinido; fontes confirmadas), regras RN01–RN23, requisitos não funcionais RNF01–RNF09, histórias H01–H19 |
 | prototipo/index.html | 0.9 | 02/12/2026 | Blocos Dívidas e Investimentos; total investido (ANBIMA) como número do mês; contexto na Visão geral (DEC-036), aprovado (DEC-037). Antes, v0.8: Identidade visual da AF3 (DEC-033) sobre a v0.7 aprovada. Protótipo navegável descartável, dados fictícios (exceto ANBIMA, real de set/2026); visão geral + abas por bloco, mapa clicável, comparação de até 3 UFs, Investindo por produto/segmento/região, gráficos interativos, aba de vídeo, seletor ‹ ano mês ›. Abrir por servidor local (`.claude/launch.json`) |
 | prototipo/anbima_dados.js | 1.0 | 30/11/2026 | Volume e contas da ANBIMA (Varejo + Private, ref. set/2026) extraídos das planilhas do sócio |

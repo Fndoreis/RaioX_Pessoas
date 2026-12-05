@@ -25,6 +25,7 @@ const RE_MES = /^\d{4}-(0[1-9]|1[0-2])$/;
 const RE_TIME = /^[a-z0-9-]+\.cloudflareaccess\.com$/;
 const RE_REPO = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
 const RE_APELIDO = /^[a-z0-9_-]{1,32}$/;
+const RE_SHA = /^[0-9a-f]{64}$/;
 const FOLGA = 60; // segundos de tolerância de relógio
 const CACHE_CHAVES = 3600; // segundos
 
@@ -216,6 +217,39 @@ export const ACOES = {
       }
       return { mes: mes(c.mes), autor: apelido, registros: JSON.stringify(c.registros) };
     },
+  },
+  // I6 (T6.2–T6.5): o navegador só pede; tudo é validado de novo no workflow (raiox_pessoas/publicacao.py)
+  assinar: {
+    metodo: 'POST', limite: 32 * 1024, workflow: 'assinar.yml',
+    inputs: (c, apelido) => {
+      if (typeof c.texto !== 'string' || !c.texto.trim() || c.texto.length > 6000) throw new Recusa(400, 'texto: de 1 a 6000 caracteres');
+      if (c.video !== undefined && (typeof c.video !== 'string' || c.video.length > 200)) throw new Recusa(400, 'video: link até 200 caracteres');
+      return { mes: mes(c.mes), autor: apelido, texto: c.texto, video: c.video || '' };
+    },
+  },
+  publicar: {
+    metodo: 'POST', limite: 4 * 1024, workflow: 'publicar.yml',
+    inputs: (c, apelido) => {
+      if (typeof c.sha256_leitura !== 'string' || !RE_SHA.test(c.sha256_leitura)) throw new Recusa(400, 'sha256_leitura inválido');
+      if (typeof c.video_confirmado !== 'boolean') throw new Recusa(400, 'video_confirmado: verdadeiro ou falso');
+      const j = c.justificativas ?? {};
+      if (!j || typeof j !== 'object' || Array.isArray(j) || Object.keys(j).length > 20) throw new Recusa(400, 'justificativas: objeto {id: texto}');
+      return {
+        mes: mes(c.mes), autor: apelido, sha256_leitura: c.sha256_leitura,
+        video_confirmado: String(c.video_confirmado), justificativas: JSON.stringify(j),
+      };
+    },
+  },
+  erro: {
+    metodo: 'POST', limite: 4 * 1024, workflow: 'registrar-erro.yml',
+    inputs: (c, apelido) => {
+      if (!c.registro || typeof c.registro !== 'object' || Array.isArray(c.registro)) throw new Recusa(400, 'registro: objeto');
+      return { mes: mes(c.mes), autor: apelido, registro: JSON.stringify(c.registro) };
+    },
+  },
+  rascunho: {
+    metodo: 'POST', limite: 1024, workflow: 'rascunho.yml',
+    inputs: (c) => ({ mes: mes(c.mes) }),
   },
   situacao: { metodo: 'GET' },
 };
