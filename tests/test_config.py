@@ -41,6 +41,9 @@ def _mudar(cfg, caminho, valor):
         (("indicadores", "indicadores", "M1", "par"), "NAO_EXISTE", "par"),
         (("fontes", "fontes", "BCB_SGS", "series"), {"Z9": [1]}, "lista fechada"),
         (("fontes", "dominios_proibidos"), [], "RN05"),
+        (("fontes", "fontes", "BCB_SGS", "link"), "http://www3.bcb.gov.br/sgspub/", "T4.6"),
+        (("indicadores", "indicadores", "A2", "quebras"), [{"ref": "2025-13", "nota": "x"}], "RN12"),
+        (("indicadores", "indicadores", "A2", "quebras"), [{"ref": "2025-01", "nota": " "}], "RN12"),
     ],
 )
 def test_config_invalida_e_recusada(cfg, caminho, valor, trecho):
