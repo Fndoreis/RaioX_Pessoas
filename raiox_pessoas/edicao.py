@@ -5,6 +5,8 @@ O contrato de fatos.json é o da ARQUITETURA 9.1, detalhado pelo DEV:
 - 'serie' (opcional): até 12 pares {ref, valor} para os gráficos dos números do mês;
 - 'var' (opcional): variação {valor, unidade, periodo};
 - 'ref_inicio' (opcional): início de uma referência em janela (ex.: trimestre móvel);
+- 'base_ipca' (opcional): mês do IPCA usado como base de um valor deflacionado (RN03);
+- um fato 'indisponivel' não tem valor nem série.
 - 'por_renda' e 'por_uf': recortes, com os mesmos tipos.
 """
 
@@ -22,7 +24,7 @@ PASTA_ANBIMA = RAIZ / "manual" / "anbima"
 RE_MES = re.compile(r"^\d{4}-(0[1-9]|1[0-2])$")
 ESTADOS = {"ok", "defasado", "indisponivel"}
 PERIODOS = {"mes", "trimestre", "12m"}
-CHAVES_FATO = {"id", "valor", "unidade", "ref", "ref_inicio", "fonte", "natureza", "estado", "var", "serie"}
+CHAVES_FATO = {"id", "valor", "unidade", "ref", "ref_inicio", "fonte", "natureza", "estado", "var", "serie", "base_ipca"}
 NUMERO = (int, float)
 
 
@@ -62,6 +64,12 @@ def validar_fatos(dados: dict, cfg: dict, edicao: str) -> None:
             raise ErroEdicao(f"{onde}: estado {f.get('estado')!r}")
         if f["estado"] != "indisponivel":
             _num(f.get("valor"), onde)
+        elif "valor" in f or "serie" in f:
+            raise ErroEdicao(f"{onde}: fato indisponível não tem valor nem série")
+        if "base_ipca" in f:
+            _mes(f["base_ipca"], onde + ".base_ipca")
+            if f["base_ipca"] < f.get("ref", ""):
+                raise ErroEdicao(f"{onde}: base do IPCA anterior à referência")
         if f.get("unidade") not in unidades:
             raise ErroEdicao(f"{onde}: unidade {f.get('unidade')!r} fora da lista")
         if f.get("natureza") != catalogo["indicadores"][iid]["natureza"]:

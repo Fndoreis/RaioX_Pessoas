@@ -1,7 +1,5 @@
 # Fontes abertas da v1 (ARQUITETURA, seção 3; SPEC, seção 3).
-# A coleta entra no I1 (SGS, SIDRA) e no I2 (SCR.data, Tesouro, CVM).
-# defasagem_esperada: meses entre o mês da edição e a referência esperada (ARQUITETURA 9.4).
-# Os limites de variação atípica (RN08) são definidos no I1, com as séries reais.
+# I1: SGS e SIDRA. I2: SCR.data, Tesouro, CVM e PNAD (SIDRA 6390/5436).
 
 fontes:
   BCB_SGS:
@@ -13,31 +11,45 @@ fontes:
       A3: [21084, 21112]
       A5: [20541]
       A6: [7836]
-    defasagem_esperada: 2
   BCB_SCR:
     nome: Banco Central, SCR.data
     licenca: ODbL
     indicadores: [A4]
-    defasagem_esperada: 2
   TESOURO_TD:
     nome: Tesouro Transparente, investidores do Tesouro Direto
     conjunto: investidores-do-tesouro-direto
     licenca: ODbL
     indicadores: [A7]
-    defasagem_esperada: 1
   CVM_PERFIL:
     nome: CVM, Perfil Mensal dos fundos
     colunas: [NR_COTST_PF_VAREJO, NR_COTST_PF_PB]
     licenca: dados abertos CVM
     indicadores: [A8]
-    defasagem_esperada: 2
   IBGE_SIDRA:
     nome: IBGE, SIDRA
     tabelas:
       A9: [6390, 5436]
       A10: [1737]
     licenca: dados abertos IBGE
-    defasagem_esperada: 1
+
+# Coleta do I1, por indicador (T1.1–T1.4).
+# defasagem: meses entre o mês da edição e a referência esperada (ARQUITETURA 9.4). [I] Medida em
+#   05/12/2026: 29037 e 29035 saem um mês depois das outras séries do SGS; o IPCA, um mês depois.
+# faixa: valores plausíveis (RN04). Fora dela, o fato sai "indisponivel" e a checagem avisa.
+# variacao_maxima: variação no mês acima da qual a checagem avisa (RN08). [I] Valores iniciais do DEV,
+#   para o sócio ajustar. Em "p.p." para taxas e em "%" para saldos.
+# escala: multiplica o valor bruto (SGS 20541 e 7836 vêm em R$ milhões; o painel mostra R$ trilhões).
+# deflacionar: valor real em reais do último mês com IPCA (RN03).
+coleta:
+  A1: {fonte: BCB_SGS, codigo: 29037, extras: [29038], unidade: "%", var: "p.p.", defasagem: 3, faixa: [0, 100], variacao_maxima: 1.5}
+  A2: {fonte: BCB_SGS, codigo: 29035, unidade: "%", var: "p.p.", defasagem: 3, faixa: [0, 100], variacao_maxima: 1.0}
+  A3: {fonte: BCB_SGS, codigo: 21084, extras: [21112], unidade: "%", var: "p.p.", defasagem: 2, faixa: [0, 100], variacao_maxima: 0.5}
+  A5: {fonte: BCB_SGS, codigo: 20541, unidade: "R$ trilhões", escala: 1.0e-6, deflacionar: true, var: "%", defasagem: 2, faixa: [0.5, 20], variacao_maxima: 3}
+  A6: {fonte: BCB_SGS, codigo: 7836, unidade: "R$ trilhões", escala: 1.0e-6, deflacionar: true, var: "%", defasagem: 2, faixa: [0.2, 5], variacao_maxima: 3}
+  A10: {fonte: IBGE_SIDRA, tabela: 1737, variavel: 2265, unidade: "%", var: "p.p.", defasagem: 1, faixa: [-10, 50], variacao_maxima: 1.0}
+
+# Número-índice do IPCA, usado na deflação (SIDRA 1737, variável 2266).
+ipca_indice: {tabela: 1737, variavel: 2266}
 
 # Domínios proibidos em código, configuração, workflows e site (RN05).
 # Textos de citação da fonte que precisem do domínio são listados em "citacoes_permitidas",

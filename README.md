@@ -6,7 +6,7 @@ Painel mensal que responde à pergunta **"O brasileiro está investindo ou se en
 
 ## Situação
 
-O planejamento foi aprovado (pacote v1.1) e a **execução** está no incremento **I0 (fundação)**. Ainda não há coleta real: as edições em `edicoes/` são **fictícias**, exceto os números da ANBIMA.
+O planejamento foi aprovado (pacote v1.1) e a **execução** está no **I1**. A coleta real do Banco Central e do IPCA já roda (`python -m raiox_pessoas ciclo --mes AAAA-MM`), mas o painel ainda mostra edições **fictícias** em `edicoes/`, exceto os números da ANBIMA.
 
 - O protótipo navegável (`prototipo/`) usa **números fictícios**, exceto o bloco de investimentos da ANBIMA. Esse bloco traz números das Estatísticas de Varejo e de Private de set/2026, com crédito à ANBIMA.
 - Os documentos de planejamento estão na raiz:
