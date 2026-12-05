@@ -277,7 +277,7 @@ footer{font-size:13px;line-height:19px;color:var(--cinza);border-top:1px solid v
 <main class="cont" id="aba-manuais" hidden>
   <section class="card">
     <div class="secao-cab"><h2>Dados manuais</h2><span class="muted">B3: só digitação; nenhum sistema ou IA acessa o site da B3.</span></div>
-    <div style="overflow-x:auto"><table><thead><tr><th>ID</th><th>Indicador</th><th>Fonte</th><th>Frequência</th><th>Última ref.</th><th>Situação</th></tr></thead><tbody id="tab-manuais"></tbody></table></div>
+    <div style="overflow-x:auto" tabindex="0" role="region" aria-label="Tabela dos dados manuais (role para os lados)"><table><thead><tr><th>ID</th><th>Indicador</th><th>Fonte</th><th>Frequência</th><th>Última ref.</th><th>Situação</th></tr></thead><tbody id="tab-manuais"></tbody></table></div>
     <p class="muted" style="margin:8px 0 0">A ANBIMA (M4) não é digitada aqui: as planilhas são lidas no computador do sócio pelo comando <code>python -m raiox_pessoas anbima</code>.</p>
   </section>
   <section class="card">
@@ -305,7 +305,7 @@ footer{font-size:13px;line-height:19px;color:var(--cinza);border-top:1px solid v
 <main class="cont" id="aba-historico" hidden>
   <section class="card"><h2>Critério de abertura: 3 edições seguidas sem erro</h2><div class="acoes" id="estado-crit" style="margin-top:10px"></div>
     <p class="muted" style="margin:6px 0 0">Conta as edições publicadas depois do último erro registrado. Edições de teste não contam.</p></section>
-  <section class="card"><h3>Edições</h3><div style="overflow-x:auto"><table><thead><tr><th>Edição</th><th>Publicada</th><th>Assinada por</th><th>Vídeo</th><th>Erros</th></tr></thead><tbody id="tab-hist"></tbody></table></div></section>
+  <section class="card"><h3>Edições</h3><div style="overflow-x:auto" tabindex="0" role="region" aria-label="Tabela das edições (role para os lados)"><table><thead><tr><th>Edição</th><th>Publicada</th><th>Assinada por</th><th>Vídeo</th><th>Erros</th></tr></thead><tbody id="tab-hist"></tbody></table></div></section>
   <section class="card"><h3>Registrar erro numa edição publicada</h3>
     <p class="muted" id="err-vazio" hidden>Nenhuma edição publicada ainda: o registro de erro abre depois da primeira publicação.</p>
     <form class="f" id="form-err" novalidate style="margin-top:10px"><label>Edição<select id="e-ed"></select></label><label>Indicador<select id="e-ind"></select></label>
