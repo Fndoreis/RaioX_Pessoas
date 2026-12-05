@@ -53,10 +53,11 @@ class Cliente:
                 self.dormir(self.espera * (2**n))
         raise ErroFonte(f"{url}: {ultimo}")
 
-    def _repetir(self, url: str, fazer):
+    def _repetir(self, url: str, fazer, tentativas: int | None = None):
         """Chama fazer() até dar certo; erro do pedido (4xx, exceto 429) não se repete."""
         ultimo = None
-        for n in range(self.tentativas):
+        tentativas = tentativas or self.tentativas
+        for n in range(tentativas):
             try:
                 return fazer()
             except ErroHTTP as e:
@@ -65,18 +66,28 @@ class Cliente:
                     break
             except (requests.RequestException, OSError) as e:
                 ultimo = type(e).__name__
-            if n < self.tentativas - 1:
-                self.dormir(self.espera * (2**n))
+            if n < tentativas - 1:
+                self.dormir(min(self.espera * (2**n), 60))
         raise ErroFonte(f"{url}: {ultimo}")
 
-    def baixar(self, url: str, destino: Path, limite_bytes: int = 3 * 1024**3) -> Path:
-        """Baixa em fluxo para `destino`, sem passar de `limite_bytes`. Apaga o parcial se falhar."""
+    def baixar(self, url: str, destino: Path, limite_bytes: int = 3 * 1024**3, tentativas: int = 6) -> Path:
+        """Baixa em fluxo para `destino`, sem passar de `limite_bytes`. Apaga o parcial se falhar.
+
+        Se a conexão cair no meio, a nova tentativa pede só o que falta (Range). Se o servidor
+        não aceitar o pedido parcial (responde 200), recomeça do zero.
+        """
+        destino.unlink(missing_ok=True)
+
         def fazer():
-            with self.sessao.get(url, stream=True, timeout=(10, 300)) as r:
-                if r.status_code != 200:
+            ja = destino.stat().st_size if destino.exists() else 0
+            cab = {"Range": f"bytes={ja}-"} if ja else {}
+            with self.sessao.get(url, stream=True, timeout=(10, 300), headers=cab) as r:
+                if ja and r.status_code == 416:  # já estava completo
+                    return destino
+                if r.status_code not in ((200, 206) if ja else (200,)):
                     raise ErroHTTP(r.status_code)
-                total = 0
-                with destino.open("wb") as f:
+                modo, total = ("ab", ja) if r.status_code == 206 else ("wb", 0)
+                with destino.open(modo) as f:
                     for bloco in r.iter_content(1 << 20):
                         total += len(bloco)
                         if total > limite_bytes:
@@ -84,7 +95,7 @@ class Cliente:
                         f.write(bloco)
             return destino
         try:
-            return self._repetir(url, fazer)
+            return self._repetir(url, fazer, tentativas)
         except BaseException:
             destino.unlink(missing_ok=True)
             raise
