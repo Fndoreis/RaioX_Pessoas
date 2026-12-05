@@ -40,7 +40,7 @@
 | I2 — Demais fontes automáticas | **Concluído**: T2.1–T2.4 mesclados no `main` (PRs #4 e #5). T2.5: ciclo completo no Actions em 29 min 28 s (TESTS 6). Critério de "ativo" do Tesouro confirmado pelo sócio (DEC-040 a) | DEC-040; `raiox_pessoas/scr.py`, `cvm.py`, `tesouro.py`, `ibge.py` |
 | I3 — Camada manual | **Concluído**: T3.1 (Functions), T3.3 (esquema, workflow `dados-manuais` e aba "Dados manuais") e T3.4 (comando `anbima`) mesclados no `main` (PR #7). T3.2 (token) cadastrada pelo sócio em 05/12/2026; API do painel respondendo com login (TESTS 6). Os botões que disparam workflows ainda não foram usados em produção. DEC-041 (vínculos externos da ANBIMA) aceita pelo sócio | DEC-041, DEC-042, DEC-043; `raiox_pessoas/anbima.py`, `manual.py`; `painel_api/`; `functions/api/` |
 | I4 — Painel com dados reais | **Concluído**: T4.1–T4.6 mesclados no `main` (PR #9); A11Y com axe-core (DEC-045). Vídeo, Prévia e Histórico seguem como protótipo até I5–I7 | DEC-044, DEC-045; `site/index.html`; testes E2E-PAI, E2E-UF, U-CSV, S-XSS, A11Y |
-| I5 — IA | **Em andamento**: T5.1, T5.3–T5.6 feitos com cliente falso (DEC-046). Faltam: pacote `anthropic` no `requirements.txt` (download a autorizar), chave da Anthropic e limite de gasto (T5.2, sócio) e as rodadas reais IA-CHK e IA-RAS | DEC-046; `raiox_pessoas/ia.py`, `raiox_pessoas/numeros.py`, `site/numeros.js`; testes U-TETO, U-NUM, S-INJ |
+| I5 — IA | **Em andamento**: T5.1, T5.3–T5.6 feitos com cliente falso (DEC-046). Pacote `anthropic` 2.17.0 travado. Faltam: chave da Anthropic e limite de gasto (T5.2, sócio) e as rodadas reais IA-CHK e IA-RAS | DEC-046; `raiox_pessoas/ia.py`, `raiox_pessoas/numeros.py`, `site/numeros.js`; testes U-TETO, U-NUM, S-INJ |
 | I6 e I7 | Pendentes | PLAN.md |
 
 ## Artefatos

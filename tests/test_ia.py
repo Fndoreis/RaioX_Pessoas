@@ -295,3 +295,29 @@ def test_ia_ras_rascunho_passa_na_trava(cfg, fatos):
     res = ia.rascunho(fatos, [], cfg, ia.TransporteAnthropic(cfg["ia"]), ia.Teto(cfg["ia"]))
     assert "aviso" not in res, res
     assert res["problemas"] == [], res
+
+
+def test_transporte_real_monta_o_pedido_e_le_o_uso(cfg, monkeypatch):
+    """Com o SDK instalado e uma chave falsa: nada sai para a rede; confere o pedido e a leitura do uso."""
+    pytest.importorskip("anthropic")
+    from types import SimpleNamespace as NS
+
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "chave-falsa")
+    t = ia.TransporteAnthropic(cfg["ia"])
+    visto = {}
+
+    def criar(**kw):
+        visto.update(kw)
+        its = [NS(type="message", input_tokens=100, output_tokens=0),
+               NS(type="fallback_message", input_tokens=100, output_tokens=50, cache_read_input_tokens=10)]
+        return NS(stop_reason="end_turn", model="claude-opus-5-5", usage=NS(iterations=its),
+                  content=[NS(type="thinking", thinking=""), NS(type="text", text='{"alertas": []}')])
+
+    monkeypatch.setattr(t.cliente.beta.messages, "create", criar)
+    r = t.enviar({"modelo": "claude-opus-5-5", "max_tokens": 10, "sistema": "s", "usuario": "u",
+                  "esquema": ia.esquema_alertas(["A2"])})
+    assert visto["fallbacks"] == "default" and visto["betas"] == [ia.BETA_FALLBACK]
+    assert visto["output_config"]["effort"] == "medium" and visto["output_config"]["format"]["type"] == "json_schema"
+    assert "tools" not in visto and "thinking" not in visto
+    assert r["texto"] == '{"alertas": []}' and [u["tipo"] for u in r["uso"]] == ["message", "fallback_message"]
+    assert r["uso"][1]["cache_leitura"] == 10
