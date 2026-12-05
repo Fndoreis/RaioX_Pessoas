@@ -1,7 +1,8 @@
-"""Clientes das fontes abertas do I1: BCB SGS e IBGE SIDRA (T1.1, T1.2).
+"""Clientes das fontes abertas: BCB SGS e IBGE SIDRA (I1); arquivos grandes do I2.
 
 O acesso à rede fica em `Cliente`, que pode ser trocado nos testes por respostas gravadas.
 Toda série devolvida é uma lista de (ref "AAAA-MM", valor) em ordem de data, sem mês repetido.
+Arquivos (SCR.data, Tesouro, CVM) são baixados em fluxo para uma pasta temporária (`baixar`).
 """
 
 from __future__ import annotations
@@ -9,6 +10,7 @@ from __future__ import annotations
 import re
 import time
 from collections.abc import Callable
+from pathlib import Path
 
 import requests
 
@@ -50,6 +52,57 @@ class Cliente:
             if n < self.tentativas - 1:
                 self.dormir(self.espera * (2**n))
         raise ErroFonte(f"{url}: {ultimo}")
+
+    def _repetir(self, url: str, fazer):
+        """Chama fazer() até dar certo; erro do pedido (4xx, exceto 429) não se repete."""
+        ultimo = None
+        for n in range(self.tentativas):
+            try:
+                return fazer()
+            except ErroHTTP as e:
+                ultimo = str(e)
+                if e.status < 500 and e.status != 429:
+                    break
+            except (requests.RequestException, OSError) as e:
+                ultimo = type(e).__name__
+            if n < self.tentativas - 1:
+                self.dormir(self.espera * (2**n))
+        raise ErroFonte(f"{url}: {ultimo}")
+
+    def baixar(self, url: str, destino: Path, limite_bytes: int = 3 * 1024**3) -> Path:
+        """Baixa em fluxo para `destino`, sem passar de `limite_bytes`. Apaga o parcial se falhar."""
+        def fazer():
+            with self.sessao.get(url, stream=True, timeout=(10, 300)) as r:
+                if r.status_code != 200:
+                    raise ErroHTTP(r.status_code)
+                total = 0
+                with destino.open("wb") as f:
+                    for bloco in r.iter_content(1 << 20):
+                        total += len(bloco)
+                        if total > limite_bytes:
+                            raise ErroFonte(f"{url}: arquivo maior que o limite de {limite_bytes} bytes")
+                        f.write(bloco)
+            return destino
+        try:
+            return self._repetir(url, fazer)
+        except BaseException:
+            destino.unlink(missing_ok=True)
+            raise
+
+    def cauda(self, url: str, n: int = 65536) -> bytes:
+        """Últimos n bytes do arquivo (Range). Serve para ler o índice de um .zip sem baixá-lo."""
+        def fazer():
+            r = self.sessao.get(url, headers={"Range": f"bytes=-{int(n)}"}, timeout=(10, 60))
+            if r.status_code not in (200, 206):
+                raise ErroHTTP(r.status_code)
+            return r.content[-n:]
+        return self._repetir(url, fazer)
+
+
+class ErroHTTP(Exception):
+    def __init__(self, status: int):
+        super().__init__(f"HTTP {status}")
+        self.status = status
 
 
 def _ym(ano: int, mes: int) -> str:
@@ -137,3 +190,11 @@ def ultima_sidra(cliente: Cliente, tabela: int, variavel: int) -> str:
     if not m:
         raise ErroFonte(f"SIDRA {tabela}: período fora do formato")
     return _ym(int(m.group(1)), int(m.group(2)))
+
+
+def sidra_linhas(cliente: Cliente, caminho: str) -> list[dict]:
+    """Linhas de uma consulta qualquer ao SIDRA (`/values/...`), sem o cabeçalho."""
+    dados = cliente.get_json("https://apisidra.ibge.gov.br/values/" + caminho.lstrip("/"))
+    if not isinstance(dados, list) or not dados or dados[0].get("V") != "Valor":
+        raise ErroFonte(f"SIDRA {caminho}: cabeçalho fora do formato")
+    return dados[1:]

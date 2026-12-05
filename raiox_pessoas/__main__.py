@@ -4,8 +4,8 @@ Comandos:
   validar   lê e valida config/, edicoes/ e manual/anbima/
   site      gera site/dados/edicoes.js (use --verificar para só conferir se está em dia)
   varrer    procura e-mail, segredo, domínio proibido e workflow inseguro nos arquivos versionados
-  ciclo     coleta SGS e IPCA do mês e grava fatos, checagem e respostas brutas (I1)
-  disponibilidade  rodada leve: diz se cada fonte já tem o mês esperado (I1)
+  ciclo     coleta as fontes abertas do mês e grava fatos, checagem e brutos (I1, I2)
+  disponibilidade  rodada leve: diz se cada fonte já tem o mês esperado
 
 O comando 'anbima' (I3) entra num incremento seguinte.
 """
@@ -28,7 +28,7 @@ def main(argv: list[str] | None = None) -> int:
     ps = sub.add_parser("site", help="gera site/dados/edicoes.js")
     ps.add_argument("--verificar", action="store_true", help="só confere se o arquivo está em dia")
     sub.add_parser("varrer", help="varredura de segurança dos arquivos versionados")
-    pc = sub.add_parser("ciclo", help="coleta e calcula o mês (I1: SGS e IPCA)")
+    pc = sub.add_parser("ciclo", help="coleta e calcula o mês (SGS, SIDRA, SCR.data, CVM, Tesouro)")
     pc.add_argument("--mes", default="", help="AAAA-MM; vazio = mês atual")
     pc.add_argument("--saida", default="saida", help="pasta de saída (fora do git)")
     pc.add_argument("--se-disponivel", action="store_true", help="só roda se todas as fontes já têm o mês esperado")
