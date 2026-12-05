@@ -1,0 +1,55 @@
+# Novo rascunho da IA para a prévia aberta (PLAN T6.1; H09). Disparado só pela Function /api/rascunho.
+# Não troca uma leitura já assinada; respeita o teto de gasto (RN11). Sem chave, grava só o aviso.
+name: rascunho
+
+on:
+  workflow_dispatch:
+    inputs:
+      mes:
+        description: "Mês da prévia (AAAA-MM)"
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: raiox-ciclo
+  cancel-in-progress: false
+
+jobs:
+  gravar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write  # só este job commita
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Dependências (com hash travado)
+        run: python -m pip install --require-hashes -r requirements.txt
+
+      - name: Checagem e rascunho da IA
+        env:
+          MES: ${{ inputs.mes }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          python -m raiox_pessoas ia --edicao --mes "$MES"
+          python -m raiox_pessoas site
+          python -m raiox_pessoas validar
+
+      - name: Commit pelo bot (o apelido vai na mensagem, nunca o e-mail)
+        env:
+          MES: ${{ inputs.mes }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add edicoes/ site/dados/edicoes.js
+          git add custos/ 2>/dev/null || true  # só existe depois da primeira chamada
+          python -m raiox_pessoas varrer  # depois do add: cobre os arquivos novos
+          if git diff --cached --quiet; then echo "nada mudou"; exit 0; fi
+          git commit -m "Novo rascunho da IA para $MES"
+          git push

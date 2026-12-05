@@ -1,0 +1,62 @@
+# Registro de erro em edição publicada (PLAN T6.5; H16; RN09). Disparado só pela Function /api/erro. O erro
+# é permanente: vira errata na edição e zera o contador de edições seguidas sem erro (DEC-008).
+name: registrar-erro
+
+on:
+  workflow_dispatch:
+    inputs:
+      mes:
+        description: "Mês da edição publicada (AAAA-MM)"
+        required: true
+      autor:
+        description: "Apelido do sócio (preenchido pela Function)"
+        required: true
+      registro:
+        description: "JSON com indicador, valor_publicado, valor_correto, fonte, achado_em e descricao"
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: raiox-ciclo
+  cancel-in-progress: false
+
+jobs:
+  gravar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write  # só este job commita
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Dependências (com hash travado)
+        run: python -m pip install --require-hashes -r requirements.txt
+
+      - name: Validar e registrar
+        env:
+          MES: ${{ inputs.mes }}
+          AUTOR: ${{ inputs.autor }}
+          REGISTRO: ${{ inputs.registro }}
+        run: |
+          python -m raiox_pessoas erro --mes "$MES" --autor "$AUTOR" --registro "$REGISTRO"
+          python -m raiox_pessoas site
+          python -m raiox_pessoas validar
+
+      - name: Commit pelo bot (o apelido vai na mensagem, nunca o e-mail)
+        env:
+          MES: ${{ inputs.mes }}
+          AUTOR: ${{ inputs.autor }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add edicoes/ site/dados/edicoes.js
+          python -m raiox_pessoas varrer  # depois do add: cobre os arquivos novos
+          if git diff --cached --quiet; then echo "nada mudou"; exit 0; fi
+          git commit -m "Erro registrado na edição $MES ($AUTOR)"
+          git push

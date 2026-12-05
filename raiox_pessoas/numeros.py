@@ -140,6 +140,91 @@ def _unidade_ok(n: dict, tipo: str) -> bool:
     return not (n["real"] and tipo != "R$")
 
 
+def _varrer(texto: str, fatos: dict) -> tuple[list[dict], list[dict]]:
+    """Problemas de mês e os números do texto que precisam de fato ({n, pos, invalido})."""
+    problemas: list[dict] = []
+    validos = meses_validos(fatos)
+    numeros_meses = {int(m[5:7]) for m in validos}
+    mascara = list(texto)
+
+    def tampar(m):
+        for i in range(m.start(), m.end()):
+            mascara[i] = " "
+
+    for m in RE_DATA.finditer(texto):
+        mes = f"{_ano(m.group(2)):04d}-{_mes_num(m.group(1)):02d}"
+        if mes not in validos:
+            problemas.append({"tipo": "mes_sem_fato", "trecho": m.group(0),
+                              "detalhe": f"{mes} não é referência de nenhum fato", "_pos": m.start()})
+        tampar(m)
+    for m in RE_ISO.finditer("".join(mascara)):
+        if f"{m.group(1)}-{m.group(2)}" not in validos:
+            problemas.append({"tipo": "mes_sem_fato", "trecho": m.group(0),
+                              "detalhe": f"{m.group(0)} não é referência de nenhum fato", "_pos": m.start()})
+        tampar(m)
+    for rx in (RE_FAIXA, RE_MES_SO):
+        for m in rx.finditer("".join(mascara)):
+            if _mes_num(m.group(1)) not in numeros_meses:
+                problemas.append({"tipo": "mes_sem_fato", "trecho": m.group(1),
+                                  "detalhe": f"{m.group(1)}: nenhum fato tem esse mês", "_pos": m.start()})
+            tampar(m)
+
+    limpo = "".join(mascara)
+    tokens = []
+    for m in RE_NUM.finditer(limpo):
+        fim = m.end()
+        if fim + 1 < len(limpo) and limpo[fim] in ".," and limpo[fim + 1] in "0123456789":
+            tokens.append({"n": None, "pos": m.start(), "invalido": limpo[m.start():fim + 2]})
+            continue
+        n = _ler(m)
+        if n["simples"] and not n["milhar"]:
+            v = int(n["mantissa"])
+            if v <= 10 or (len(m.group(3)) == 4 and 1900 <= v <= 2100):
+                continue  # numerais pequenos e anos isolados
+        if n["ordinal"] and n["mantissa"] <= 10:
+            continue
+        tokens.append({"n": n, "pos": m.start(), "invalido": None})
+    return problemas, tokens
+
+
+def alvos(fatos: dict) -> list[str]:
+    """Todos os id_fato possíveis, numa ordem fixa (a mesma do JS)."""
+    ids = []
+    for f in fatos.get("fatos", []):
+        if f.get("estado") == "indisponivel":
+            continue
+        ids.append(f["id"])
+        if "var" in f:
+            ids.append(f["id"] + ".var")
+        ids += [f"{f['id']}.serie.{p['ref']}" for p in f.get("serie", [])]
+    for uid in sorted(fatos.get("por_uf", {})):
+        if uid in ("A7_PERFIL", "ADULTOS"):
+            continue
+        ids += [f"por_uf.{uid}.brasil"] + [f"por_uf.{uid}.{u}" for u in sorted(fatos["por_uf"][uid].get("valores", {}))]
+    for iid in sorted(fatos.get("por_renda", {})):
+        r = fatos["por_renda"][iid]
+        ids += [f"por_renda.{iid}.brasil"] + [f"por_renda.{iid}.{x['faixa']}" for x in r.get("faixas", [])]
+    return ids
+
+
+def citar(texto: str, fatos: dict, catalogo: dict | None = None) -> list[dict]:
+    """Citação automática do texto editado pelo sócio: cada número vai ao primeiro fato que ele representa
+    (mesma unidade, arredondamento de 0 a 2 casas). Número sem fato fica de fora e a validação o aponta."""
+    candidatos = [(i, alvo(i, fatos, catalogo)) for i in alvos(fatos)]
+    out, vistos = [], set()
+    for t in _varrer(texto, fatos)[1]:
+        n = t["n"]
+        if n is None or n["casas"] > 2:
+            continue
+        for idf, a in candidatos:
+            if a and _unidade_ok(n, a[1]) and _bate(a[0], n):
+                if (idf, n["trecho"]) not in vistos:
+                    vistos.add((idf, n["trecho"]))
+                    out.append({"id_fato": idf, "valor_exibido": n["trecho"]})
+                break
+    return out
+
+
 def validar(texto: str, citados: list[dict], fatos: dict, catalogo: dict | None = None) -> list[dict]:
     problemas: list[dict] = []
 
@@ -164,46 +249,16 @@ def validar(texto: str, citados: list[dict], fatos: dict, catalogo: dict | None 
         elif not _bate(a[0], n):
             p("valor_nao_bate", exib, f"{idf}: não é o valor do fato arredondado")
 
-    validos = meses_validos(fatos)
-    numeros_meses = {int(m[5:7]) for m in validos}
-    mascara = list(texto)
-
-    def tampar(m):
-        for i in range(m.start(), m.end()):
-            mascara[i] = " "
-
-    for m in RE_DATA.finditer(texto):
-        mes = f"{_ano(m.group(2)):04d}-{_mes_num(m.group(1)):02d}"
-        if mes not in validos:
-            p("mes_sem_fato", m.group(0), f"{mes} não é referência de nenhum fato", m.start())
-        tampar(m)
-    for m in RE_ISO.finditer("".join(mascara)):
-        if f"{m.group(1)}-{m.group(2)}" not in validos:
-            p("mes_sem_fato", m.group(0), f"{m.group(0)} não é referência de nenhum fato", m.start())
-        tampar(m)
-    for rx in (RE_FAIXA, RE_MES_SO):
-        for m in rx.finditer("".join(mascara)):
-            if _mes_num(m.group(1)) not in numeros_meses:
-                p("mes_sem_fato", m.group(1), f"{m.group(1)}: nenhum fato tem esse mês", m.start())
-            tampar(m)
-
-    limpo = "".join(mascara)
-    for m in RE_NUM.finditer(limpo):
-        fim = m.end()
-        if fim + 1 < len(limpo) and limpo[fim] in ".," and limpo[fim + 1] in "0123456789":
-            p("formato_invalido", limpo[m.start():fim + 2], "use vírgula para decimais e ponto para milhar", m.start())
+    meses, tokens = _varrer(texto, fatos)
+    problemas += meses
+    for t in tokens:
+        if t["invalido"]:
+            p("formato_invalido", t["invalido"], "use vírgula para decimais e ponto para milhar", t["pos"])
             continue
-        n = _ler(m)
-        if n["simples"] and not n["milhar"]:
-            v = int(n["mantissa"])
-            if v <= 10 or (len(m.group(3)) == 4 and 1900 <= v <= 2100):
-                continue  # numerais pequenos e anos isolados
-        if n["ordinal"] and n["mantissa"] <= 10:
-            continue
-        alvo_n = (_assinado(n), n["unidade"])
-        if not any(abs(_assinado(c) - alvo_n[0]) <= 1e-9 * max(1.0, abs(alvo_n[0])) and c["unidade"] == alvo_n[1]
+        n = t["n"]
+        if not any(abs(_assinado(c) - _assinado(n)) <= 1e-9 * max(1.0, abs(_assinado(n))) and c["unidade"] == n["unidade"]
                    for c in lidos):
-            p("numero_sem_citacao", n["trecho"], "número no texto que não está em numeros_citados", m.start())
+            p("numero_sem_citacao", n["trecho"], "número no texto que não está em numeros_citados", t["pos"])
     problemas.sort(key=lambda x: x["_pos"])
     for x in problemas:
         del x["_pos"]

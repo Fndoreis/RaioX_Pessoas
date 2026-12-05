@@ -156,12 +156,54 @@ describe('caminho feliz', () => {
   });
 });
 
+describe('I6: assinar, publicar, erro e rascunho', () => {
+  const SHA = 'a'.repeat(64);
+  const disparado = (wf) => JSON.parse(chamadas.find((c) => c.url.endsWith(`${wf}/dispatches`)).init.body).inputs;
+  test('/api/assinar leva texto e vídeo com o apelido', async () => {
+    const { status } = await pedir('assinar', { corpo: { mes: '2027-03', texto: 'Linha 1.\nLinha 2.', video: 'https://youtu.be/dQw4w9WgXcQ', autor: 'intruso' } });
+    assert.equal(status, 202);
+    assert.deepEqual(disparado('assinar.yml'), { mes: '2027-03', autor: 'socio1', texto: 'Linha 1.\nLinha 2.', video: 'https://youtu.be/dQw4w9WgXcQ' });
+  });
+  test('/api/assinar recusa texto vazio, longo ou acima de 32 KB', async () => {
+    for (const texto of ['', '   ', 'x'.repeat(6001), 5]) {
+      assert.equal((await pedir('assinar', { corpo: { mes: '2027-03', texto } })).status, 400, String(texto).slice(0, 10));
+    }
+    assert.equal((await pedir('assinar', { corpo: { mes: '2027-03', texto: 'a', video: 'v'.repeat(201) } })).status, 400);
+    assert.equal((await pedir('assinar', { corpo: { mes: '2027-03', texto: 'a'.repeat(33 * 1024) } })).status, 413);
+    assert.ok(!chamadas.some((c) => c.url.endsWith('/dispatches')));
+  });
+  test('/api/publicar exige sha256, confirmação booleana e justificativas em objeto', async () => {
+    const ok = { mes: '2027-03', sha256_leitura: SHA, video_confirmado: true, justificativas: { A3: 'fonte fora do ar' } };
+    assert.equal((await pedir('publicar', { corpo: ok })).status, 202);
+    assert.deepEqual(disparado('publicar.yml'), { mes: '2027-03', autor: 'socio1', sha256_leitura: SHA, video_confirmado: 'true', justificativas: '{"A3":"fonte fora do ar"}' });
+    for (const ruim of [{ sha256_leitura: 'x' }, { sha256_leitura: SHA.toUpperCase() }, { video_confirmado: 'true' }, { justificativas: [] }]) {
+      assert.equal((await pedir('publicar', { corpo: { ...ok, ...ruim } })).status, 400, JSON.stringify(ruim));
+    }
+  });
+  test('/api/erro e /api/rascunho', async () => {
+    const registro = { indicador: 'A2', valor_publicado: 28.1, valor_correto: 28.4, fonte: 'https://bcb.gov.br', achado_em: '2027-03-09' };
+    assert.equal((await pedir('erro', { corpo: { mes: '2027-02', registro } })).status, 202);
+    assert.deepEqual(disparado('registrar-erro.yml'), { mes: '2027-02', autor: 'socio1', registro: JSON.stringify(registro) });
+    assert.equal((await pedir('erro', { corpo: { mes: '2027-02', registro: [] } })).status, 400);
+    assert.equal((await pedir('rascunho', { corpo: { mes: '2027-03' } })).status, 202);
+    assert.deepEqual(disparado('rascunho.yml'), { mes: '2027-03' });
+    assert.equal((await pedir('rascunho', { corpo: {} })).status, 400);
+  });
+  test('rotas novas também exigem login e origem', async () => {
+    for (const nome of ['assinar', 'publicar', 'erro', 'rascunho']) {
+      assert.equal((await pedir(nome, { token: null })).status, 401, nome);
+      assert.equal((await pedir(nome, { origem: 'https://malicioso.exemplo.org' })).status, 403, nome);
+      assert.equal((await pedir(nome, { metodo: 'GET' })).status, 405, nome);
+    }
+  });
+});
+
 describe('rotas', () => {
   test('cada arquivo de functions/api/ só reexporta a rota de mesmo nome', async () => {
     const { readdir, readFile } = await import('node:fs/promises');
     const pasta = new URL('../../functions/api/', import.meta.url);
     const nomes = (await readdir(pasta)).sort();
-    assert.deepEqual(nomes, ['gerar.js', 'manual.js', 'situacao.js']);
+    assert.deepEqual(nomes, ['assinar.js', 'erro.js', 'gerar.js', 'manual.js', 'publicar.js', 'rascunho.js', 'situacao.js']);
     for (const n of nomes) {
       const texto = await readFile(new URL(n, pasta), 'utf8');
       assert.ok(texto.includes(`export const onRequest = rota('${n.replace('.js', '')}');`), n);

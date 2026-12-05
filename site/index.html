@@ -166,6 +166,7 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;f
 .chk li>div:first-child{display:flex;gap:8px}.chk li.bloq{background:#fdecea;color:#7d1b12}.chk li.alerta{background:#fff8eb;color:#6b3d00}.chk li.ok{background:#eaf5ee;color:#1d4d2e}
 .campo,.chk input[type=text]{font:inherit;font-size:14px;padding:8px;border:1px solid var(--borda);border-radius:8px;min-height:44px;flex:1 1 240px}
 textarea{width:100%;min-height:160px;font:inherit;font-size:14px;padding:12px;border:1px solid var(--borda);border-radius:10px}
+.aviso-ia{background:#fff8eb;color:#6b3d00;border-radius:8px;padding:8px 10px;font-size:14px;margin:6px 0}
 .selo-ia{background:#e9e4fb;color:#3a2a7a;border:1px solid #c9bdf2;font-size:12px;font-weight:700;padding:4px 10px;border-radius:6px}.selo-ia.ok{background:#eaf5ee;color:#1d4d2e;border-color:#a9d4b8}
 mark.semfato{background:#ffd5cf;color:#7d1b12;border-radius:3px;padding:0 2px}
 .barra-custo{height:10px;background:var(--linha);border-radius:6px;overflow:hidden}.barra-custo div{height:100%;background:var(--s1);transition:width .5s}
@@ -228,45 +229,49 @@ footer{font-size:13px;line-height:19px;color:var(--cinza);border-top:1px solid v
     <p class="muted" id="v-info" style="margin:10px 0 0"></p>
   </section>
   <section class="card"><h3>Outras edições</h3><div class="lista-v" id="lista-v" style="margin-top:10px"></div></section>
-  <details class="card"><summary>Testar com um link real (só no protótipo; sai na implementação)</summary>
-    <div class="acoes" style="margin-top:8px"><input class="campo" id="v-url" placeholder="https://www.youtube.com/watch?v=..." aria-label="Link do YouTube para testar"><button class="btn" id="v-testar" type="button">Carregar aqui</button></div>
-  </details>
 </main>
 
 <main class="cont" id="aba-previa" hidden>
-  <section class="card">
-    <div class="secao-cab"><h2>Prévia da edição de março de 2027</h2><span class="muted">Ciclo rodado em 10/03/2027 08:02</span></div>
-    <ul class="chk" id="checagem" aria-live="polite"></ul>
+  <section class="card" id="p-vazia" hidden>
+    <h2>Prévia</h2>
+    <p class="muted" style="margin:6px 0 0">Nenhuma edição aberta. A próxima aparece aqui quando o ciclo do mês rodar (ou pelo botão abaixo).</p>
+    <div class="acoes" style="margin-top:8px"><button class="btn sec" type="button" id="p-gerar">Gerar o mês</button></div>
+    <p class="muted" id="msg-gerar" aria-live="polite"></p>
   </section>
-  <section class="card">
-    <div class="secao-cab"><h2>Leitura do mês</h2><span class="selo-ia" id="selo-ia" aria-live="polite">RASCUNHO GERADO POR IA — não publicado</span></div>
-    <p class="muted">A primeira frase vira a manchete do painel. Números e meses são conferidos com os fatos do mês enquanto você edita; o que não bate <b>bloqueia</b> a assinatura.</p>
-    <textarea id="txt-leitura" aria-label="Texto da leitura" aria-describedby="valid-leitura"></textarea>
+  <section class="card pv">
+    <div class="secao-cab"><h2 id="p-tit">Prévia</h2><span class="muted" id="p-gerado"></span></div>
+    <ul class="chk" id="checagem"></ul>
+  </section>
+  <section class="card pv">
+    <div class="secao-cab"><h2>Leitura do mês</h2><span class="selo-ia" id="selo-ia"></span></div>
+    <p class="muted">A primeira frase vira a manchete do painel. Números e meses são conferidos com os fatos do mês enquanto você edita; o que não bate <b>bloqueia</b> a assinatura. O servidor confere tudo de novo.</p>
+    <p class="aviso-ia" id="p-aviso-ia" hidden></p>
+    <textarea id="txt-leitura" aria-label="Texto da leitura" aria-describedby="valid-leitura" maxlength="6000"></textarea>
     <div id="valid-leitura" aria-live="polite"></div>
-    <div class="acoes"><button class="btn sec" type="button" id="btn-regerar">Novo rascunho (≈ R$ 0,40)</button>
-      <select class="campo" id="sel-autor" aria-label="Assinar como" style="flex:0 1 220px"><option>Sócio 1 (fictício)</option><option>Sócio 2 (fictício)</option></select>
+    <div class="acoes"><button class="btn sec" type="button" id="btn-regerar">Novo rascunho da IA</button>
       <button class="btn" type="button" id="btn-assinar">Assinar a leitura</button></div>
     <p class="muted" id="msg-assinar" aria-live="polite"></p>
   </section>
-  <section class="card">
+  <section class="card pv">
     <h3>Vídeo da edição (opcional)</h3>
-    <p class="muted" style="margin:6px 0 0">Vídeo <b>não listado</b> no YouTube. É opinião assinada pelos sócios; os números citados precisam estar nos fatos do mês.</p>
-    <div class="acoes" style="margin-top:8px"><input class="campo" id="p-video" placeholder="Link do YouTube do vídeo dos sócios" aria-label="Link do vídeo da edição"><button class="btn sec" type="button" id="p-video-ok">Salvar e ver o vídeo</button></div>
-    <p class="muted" id="p-video-msg" aria-live="polite" style="margin:6px 0 0">Sem link, a aba "Vídeo" informa que esta edição não tem vídeo.</p>
+    <p class="muted" style="margin:6px 0 0">Vídeo <b>não listado</b> no YouTube. É opinião assinada pelos sócios; os números citados precisam estar nos fatos do mês. O link é gravado junto com a assinatura.</p>
+    <div class="acoes" style="margin-top:8px"><input class="campo" id="p-video" maxlength="200" placeholder="Link do YouTube do vídeo dos sócios" aria-label="Link do vídeo da edição"><button class="btn sec" type="button" id="p-video-ok">Ver o vídeo</button></div>
+    <p class="muted" id="p-video-msg" aria-live="polite" style="margin:6px 0 0"></p>
     <div class="video-box" id="p-video-box" hidden style="margin-top:10px"></div>
     <label class="check-linha" id="p-video-conf" hidden><input type="checkbox" id="chk-video"> Assisti: os números citados no vídeo estão nos fatos do mês.</label>
   </section>
-  <section class="card">
-    <h3>Gasto com IA em março (teto R$ 50,00)</h3>
-    <div class="barra-custo" aria-hidden="true" style="margin:8px 0"><div id="barra-custo" style="width:6.4%"></div></div>
-    <div class="muted">Gasto estimado: <b id="gasto">R$ 3,20</b> de R$ 50,00 · <label><input type="checkbox" id="chk-teto"> ver estado "teto atingido"</label></div>
+  <section class="card pv">
+    <h3 id="custo-tit">Gasto com IA</h3>
+    <div class="barra-custo" aria-hidden="true" style="margin:8px 0"><div id="barra-custo"></div></div>
+    <div class="muted" id="gasto"></div>
   </section>
-  <section class="card">
+  <section class="card pv">
     <h3>Publicar</h3><p class="muted" id="motivo-pub" aria-live="polite"></p>
-    <button class="btn" type="button" id="btn-publicar" aria-describedby="motivo-pub" disabled>Publicar edição de março de 2027</button>
+    <button class="btn" type="button" id="btn-publicar" aria-describedby="motivo-pub" disabled>Publicar</button>
+    <p class="muted" id="msg-publicar" aria-live="polite"></p>
   </section>
-  <div class="faixa-previa" role="note">PRÉVIA — a visão geral de março de 2027 como vai ficar. Ainda não publicada.</div>
-  <div id="previa-render" style="display:flex;flex-direction:column;gap:18px"></div>
+  <div class="faixa-previa pv" role="note" id="faixa-previa">PRÉVIA — ainda não publicada.</div>
+  <div id="previa-render" class="pv" style="display:flex;flex-direction:column;gap:18px"></div>
 </main>
 
 <main class="cont" id="aba-manuais" hidden>
@@ -299,16 +304,17 @@ footer{font-size:13px;line-height:19px;color:var(--cinza);border-top:1px solid v
 
 <main class="cont" id="aba-historico" hidden>
   <section class="card"><h2>Critério de abertura: 3 edições seguidas sem erro</h2><div class="acoes" id="estado-crit" style="margin-top:10px"></div>
-    <label class="muted"><input type="checkbox" id="chk-3de3"> ver estado "critério atingido"</label></section>
-  <section class="card"><h3>Edições</h3><div style="overflow-x:auto"><table><thead><tr><th>Edição</th><th>Publicada</th><th>Assinada por</th><th>Vídeo</th><th>Erros</th></tr></thead><tbody>
-    <tr><td>fevereiro de 2027</td><td>12/02/2027</td><td>Sócio 1 (fictício)</td><td>sim</td><td>0</td></tr>
-    <tr><td>janeiro de 2027</td><td>14/01/2027</td><td>Sócio 1 (fictício)</td><td>sim</td><td>0</td></tr>
-    <tr><td>dezembro de 2026</td><td>15/12/2026</td><td>Sócio 2 (fictício)</td><td>não</td><td>1 — A2: 27,6% publicado, correto 27,5%; errata em 20/12/2026</td></tr></tbody></table></div></section>
+    <p class="muted" style="margin:6px 0 0">Conta as edições publicadas depois do último erro registrado. Edições de teste não contam.</p></section>
+  <section class="card"><h3>Edições</h3><div style="overflow-x:auto"><table><thead><tr><th>Edição</th><th>Publicada</th><th>Assinada por</th><th>Vídeo</th><th>Erros</th></tr></thead><tbody id="tab-hist"></tbody></table></div></section>
   <section class="card"><h3>Registrar erro numa edição publicada</h3>
-    <form class="f" style="margin-top:10px"><label>Edição<select><option>fevereiro de 2027</option><option>janeiro de 2027</option></select></label><label>Indicador<select><option>A2 · Comprometimento de renda</option><option>A7 · Investidores no TD</option></select></label>
-      <label>Valor publicado<input inputmode="decimal"></label><label>Valor correto<input inputmode="decimal"></label><label>Data em que foi achado<input type="date"></label>
-      <label style="grid-column:1/-1">Fonte que comprova<input placeholder="https://..."></label><label style="grid-column:1/-1">Descrição<textarea style="min-height:70px"></textarea></label>
-      <div class="acoes" style="grid-column:1/-1"><button class="btn perigo" type="button" id="btn-err">Registrar erro…</button></div></form>
+    <p class="muted" id="err-vazio" hidden>Nenhuma edição publicada ainda: o registro de erro abre depois da primeira publicação.</p>
+    <form class="f" id="form-err" novalidate style="margin-top:10px"><label>Edição<select id="e-ed"></select></label><label>Indicador<select id="e-ind"></select></label>
+      <label>Valor publicado<input id="e-pub" inputmode="decimal" autocomplete="off" aria-describedby="erro-e-pub"><span class="erro" id="erro-e-pub" hidden>Informe um número.</span></label>
+      <label>Valor correto<input id="e-cor" inputmode="decimal" autocomplete="off" aria-describedby="erro-e-cor"><span class="erro" id="erro-e-cor" hidden>Informe um número diferente do publicado.</span></label>
+      <label>Data em que foi achado<input id="e-data" type="date" aria-describedby="erro-e-data"><span class="erro" id="erro-e-data" hidden>Informe a data, no máximo hoje.</span></label>
+      <label style="grid-column:1/-1">Fonte que comprova<input id="e-fonte" maxlength="300" placeholder="https://..." autocomplete="off" aria-describedby="erro-e-fonte"><span class="erro" id="erro-e-fonte" hidden>Informe o link https da fonte.</span></label>
+      <label style="grid-column:1/-1">Descrição<textarea id="e-desc" maxlength="300" style="min-height:70px"></textarea></label>
+      <div class="acoes" style="grid-column:1/-1"><button class="btn perigo" type="submit" id="btn-err">Registrar erro…</button></div></form>
     <div class="confirma" id="confirma-err" hidden><p style="margin:0 0 8px"><b>Confirmar?</b> O registro é permanente, a edição ganha errata e o contador volta a zero.</p><div class="acoes"><button class="btn perigo" type="button" id="btn-err-ok">Confirmar</button><button class="btn sec" type="button" id="btn-err-cancel">Cancelar</button></div></div>
     <p class="muted" id="msg-err" aria-live="polite"></p></section>
 </main>
@@ -319,6 +325,7 @@ footer{font-size:13px;line-height:19px;color:var(--cinza);border-top:1px solid v
 
 <script src="mapa_br.js"></script>
 <script src="dados/edicoes.js"></script>
+<script src="numeros.js"></script>
 <script>
 // ================= utilidades =================
 const F=(n,d=1)=>n.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
@@ -340,7 +347,9 @@ const PER={mes:' no mês',trimestre:' no trimestre','12m':' em 12 meses'};
 function setaTile(f,c){const v=f.var;if(!v)return c.freq;if(v.valor===0)return '▬ estável';const a=Math.abs(v.valor),d=c.dec_var??1;
  return (v.valor>0?'▲ ':'▼ ')+(v.unidade==='p.p.'?F(a,d)+(a>=2?' pontos':' ponto'):F(a,d)+'%')+PER[v.periodo]}
 function refTexto(f){if(!f.ref_inicio)return null;const[a,m]=f.ref_inicio.split('-');return a===f.ref.slice(0,4)?MES[+m-1]+'–'+rot(f.ref):rot(f.ref_inicio)+'–'+rot(f.ref)}
-const ficticio=ed=>!!RAIOX.edicoes[ed].fatos.ficticio;
+// a edição publicada ou, na aba Prévia, a edição aberta (RAIOX.previa tem fatos e leitura no mesmo formato)
+const ED=ed=>RAIOX.edicoes[ed]||(RAIOX.previa&&RAIOX.previa.mes===ed?RAIOX.previa:null);
+const ficticio=ed=>!!ED(ed).fatos.ficticio;
 const tt=document.getElementById('tt');
 function dica(pt,html){tt.innerHTML=html;tt.style.opacity=1;const x=Math.min(pt.clientX+14,innerWidth-250),y=Math.max(pt.clientY-12-tt.offsetHeight,8);tt.style.left=Math.max(8,x)+'px';tt.style.top=y+'px'}
 function dicaEm(el,html){const r=el.getBoundingClientRect();dica({clientX:r.left+r.width/2,clientY:r.top},html)}
@@ -353,7 +362,7 @@ function origem(cod,id){const r=id&&RAIOX.manual&&RAIOX.manual[id];if(r)return{n
  const k=Object.keys(RAIOX.fontes||{}).filter(x=>cod&&(cod===x||cod.startsWith(x+'_'))).sort((a,b)=>b.length-a.length)[0];return k?RAIOX.fontes[k]:{nome:null,link:null,licenca:'ver termos da fonte'}}
 const linkSeguro=l=>{try{const u=new URL(l);return u.protocol==='https:'&&!u.username&&!u.password?u.href:null}catch{return null}};
 const dataBR=iso=>iso?iso.slice(0,10).split('-').reverse().join('/'):'—';
-function abrirFonte(btn,f){const c=document.getElementById('pop-c'),o=origem(f.cod,f.id),E=RAIOX.edicoes[edAtual].fatos;c.textContent='';
+function abrirFonte(btn,f){const c=document.getElementById('pop-c'),o=origem(f.cod,f.id),E=ED(edAtual).fatos;c.textContent='';
  const h=document.createElement('h3');h.id='pop-t';h.style.marginRight='44px';h.textContent=f.nome;const dl=document.createElement('dl');c.append(h,dl);
  const lin=(dt,dd)=>{const a=document.createElement('dt'),b=document.createElement('dd');a.textContent=dt;if(dd instanceof Node)b.append(dd);else b.textContent=dd;dl.append(a,b)};
  const link=linkSeguro(o.link);let fonte=o.nome||f.fonte;if(link){const a=document.createElement('a');a.href=link;a.rel='noopener noreferrer';a.target='_blank';a.textContent=fonte;fonte=a}
@@ -398,7 +407,7 @@ const rank=(m,u)=>UFS.map(x=>[x,DUF[x][m]]).sort((a,b)=>b[1]-a[1]).findIndex(x=>
 function perfilUF(u){const d=u?DUF[u]:PERFIL_BR,tot=u?Math.round(ADULTOS[u]*DUF[u].td*1000/10)*10:PERFIL_BR.total;
  const n=d.idades.map(p=>Math.round(p*tot));const t2=n.reduce((a,b)=>a+b,0);
  const cel=n.map(x=>{const m=Math.round(x*d.mulh);return[m,x-m]});return{mul:d.mulh,n,tot:t2,cel}}
-function carregarEd(ed){const E=RAIOX.edicoes[ed].fatos,U=E.por_uf,FR=RAIOX.catalogo.faixas_renda;
+function carregarEd(ed){const E=ED(ed).fatos,U=E.por_uf,FR=RAIOX.catalogo.faixas_renda;
  UFS.forEach(u=>{const p=U.A7_PERFIL.valores[u];DUF[u]={inad:U.A4.valores[u],td:U.A7_POR_MIL.valores[u],neg:U.M2.valores[u],mulh:p.mulheres,idades:p.idades};ADULTOS[u]=U.ADULTOS.valores[u]});
  const b=U.A7_PERFIL.brasil;Object.assign(PERFIL_BR,{mulh:b.mulheres,idades:b.idades,total:b.total});PERFIL_REF.v=rot(U.A7_PERFIL.ref);
  [['inad','A4'],['td','A7_POR_MIL'],['neg','M2']].forEach(([m,k])=>{METR[m].br=U[k].brasil;METR[m].ref=rot(U[k].ref)});
@@ -458,8 +467,8 @@ function janela(Ix,Tx){const r=[...Object.values(Ix),...Tx.filter(t=>t.nat==='r'
 const tileHTML=(t,ed)=>`<div class="tile"><div>${selos(t,ed)}</div><div class="v">${t.v}</div><div class="n">${t.nome}</div>${t.def?`<div class="def">${t.def}</div>`:''}${t.campo?`<div class="ref">campo ${t.campo}</div>`:''}<div class="acoes" style="justify-content:space-between"><span class="ref">${t.seta} · ref. ${t.refTxt||rot(t.ref)}</span>${bF({nome:t.nome,fonte:t.fonte,cod:t.cod,id:t.manual?t.id:null,ref:t.refTxt||rot(t.ref),nat:t.nat,manual:t.manual,campo:t.campo,nota:t.nota})}</div></div>`;
 const fonteKPI=i=>({nome:i.b+': '+i.nome,fonte:i.fonte,cod:i.cod,ref:rot(i.ref),nat:i.nat});
 
-// dados de uma edição, lidos de RAIOX.edicoes[ed]
-function dadosEd(ed){const E=RAIOX.edicoes[ed].fatos,por={},Ix={},Tx=[];E.fatos.forEach(f=>por[f.id]=f);
+// dados de uma edição, lidos de ED(ed)
+function dadosEd(ed){const E=ED(ed).fatos,por={},Ix={},Tx=[];E.fatos.forEach(f=>por[f.id]=f);
  Object.entries(IND).forEach(([k,i])=>{const f=por[k],c=CAT[k],serie=f.serie.map(p=>p.valor),v=f.valor,p=serie[serie.length-2];
   Ix[k]={...i,nome:c.nome,dec:c.dec,un:f.unidade,nat:NATC[f.natureza],fonte:c.fonte,cod:f.fonte,id:k,serie,refs:f.serie.map(x=>x.ref),quebras:c.quebras,val:v,ref:f.ref,setaTxt:i.seta(v,p)}});
  E.fatos.forEach(f=>{if(IND[f.id]||Object.values(CAT).some(c=>c.par===f.id))return;const c=CAT[f.id],par=c.par?por[c.par]:null;
@@ -467,9 +476,9 @@ function dadosEd(ed){const E=RAIOX.edicoes[ed].fatos,por={},Ix={},Tx=[];E.fatos.
    un:par?`% endividadas (${F(par.valor,0)}% em atraso)`:f.unidade,seta:setaTile(f,c),nat:NATC[f.natureza],manual:!!c.manual,fonte:c.fonte,
    ref:f.ref,refTxt:refTexto(f),freq:c.freq,campo:c.campo,def:c.def,nota:c.nota})});
  return{Ix,Tx,a4ref:rot(E.por_renda.A4.ref)}}
-// errata: texto do sócio em leitura.json; entra por textContent depois do innerHTML (T4.6)
-const errataHTML=ed=>RAIOX.edicoes[ed].leitura.errata?'<div class="faixa-errata" role="note" data-errata></div>':'';
-function textos(raiz,ed){const L=RAIOX.edicoes[ed].leitura;raiz.querySelectorAll('[data-errata]').forEach(x=>x.textContent='Errata: '+L.errata)}
+// errata: montada no servidor a partir de erros.json (I6, RN09); entra por textContent depois do innerHTML (T4.6)
+const errataHTML=ed=>ED(ed).errata?'<div class="faixa-errata" role="note" data-errata></div>':'';
+function textos(raiz,ed){const x=ED(ed).errata;raiz.querySelectorAll('[data-errata]').forEach(el=>el.textContent='Errata: '+x)}
 function animarDentro(el){requestAnimationFrame(()=>requestAnimationFrame(()=>{el.querySelectorAll('[data-w]').forEach(b=>b.style.width=Math.min(100,b.dataset.w)+'%');el.querySelectorAll('[data-dash]').forEach(c=>c.setAttribute('stroke-dasharray',c.dataset.dash))}));
  el.querySelectorAll('[data-dica]').forEach(x=>{x.onpointermove=e=>dica(e,x.dataset.dica);x.onpointerleave=semDica})}
 
@@ -496,8 +505,8 @@ function renderVisao(alvo,ed,opc={}){
    ${opc.previa?'':`<a class="btn" href="#estado" style="display:inline-flex;align-items:center;text-decoration:none">Abrir o mapa completo</a>`}</div></div></section>
   <section class="card acoes" style="justify-content:space-between"><span class="muted">Todos os números desta edição, inclusive os por estado, com fonte, link, datas e licença.</span><button class="btn sec" type="button" data-csv>Baixar CSV</button></section>`;
  const raiz=document.getElementById(alvo);raiz.innerHTML=h;textos(raiz,ed);
- document.getElementById(P+'-man').textContent=opc.previa?'[A manchete aparece quando a leitura for assinada]':MANCH[ed];
- raiz.querySelector('[data-autor]').textContent=opc.previa?'Leitura não assinada':'Assinada por '+AUTOR[ed];
+ document.getElementById(P+'-man').textContent=opc.previa?(ED(ed).leitura.manchete||'[A manchete aparece quando a leitura for escrita]'):MANCH[ed];
+ raiz.querySelector('[data-autor]').textContent=opc.previa?(ED(ed).leitura.estado==='assinada'?'Assinada por '+(RAIOX.socios[ED(ed).leitura.autor]||ED(ed).leitura.autor)+' (não publicada)':'Leitura não assinada'):'Assinada por '+AUTOR[ed];
  raiz.querySelector('[data-csv]').onclick=()=>baixarCSV(ed);
  raiz.querySelectorAll('[data-cont]').forEach(el=>{const i=Ix[el.dataset.cont];contar(el,i.val,i.fmt,anima)});
  ligarSerie(raiz.querySelector(`[data-serie="${P}A2"]`),Ix.A2);animarDentro(raiz);
@@ -728,7 +737,7 @@ function renderEstado(alvo,ed){
 
 // CSV da edição (H15, U-CSV): uma linha por número, sempre com fonte, link, referência e unidade
 function linhasCSV(ed){
- const E=RAIOX.edicoes[ed].fatos,{Ix,Tx,a4ref}=dadosEd(ed),n=v=>String(v).replace('.',','),col=dataBR(E.gerado_em),obs=E.ficticio?'VALOR FICTICIO (edição de teste)':'';
+ const E=ED(ed).fatos,{Ix,Tx,a4ref}=dadosEd(ed),n=v=>String(v).replace('.',','),col=dataBR(E.gerado_em),obs=E.ficticio?'VALOR FICTICIO (edição de teste)':'';
  const lin=(id,nome,rec,val,un,fonte,o,ref,nat,manual,extra='')=>[ed,id,nome,rec,n(val),un,o.nome||fonte,linkSeguro(o.link)||'',ref,manual?'digitado à mão':col,NAT[nat],o.licenca||'ver termos da fonte',[obs,extra].filter(Boolean).join('; ')];
  const L=[['edicao','id','indicador','recorte','valor','unidade','fonte','link','referencia','coleta','natureza','licenca','observacao']];
  Object.entries(Ix).forEach(([k,i])=>L.push(lin(k,i.nome,'Brasil',i.val,i.un,i.fonte,origem(i.cod,null),rot(i.ref),i.nat,false)));
@@ -750,7 +759,7 @@ function pintarSeletor(){const anos=[...new Set(EDS.map(e=>e.slice(0,4)))],ano=e
  selMes.innerHTML=MES.map((m,k)=>{const v=String(k+1).padStart(2,'0'),tem=EDS.includes(ano+'-'+v);return `<option value="${v}" ${tem?'':'disabled'} ${ano+'-'+v===edAtual?'selected':''}>${m[0].toUpperCase()+m.slice(1)}${tem?'':' (sem edição)'}</option>`}).join('');
  const k=EDS.indexOf(edAtual);btAnt.disabled=k===0;btProx.disabled=k===EDS.length-1;
  btAnt.setAttribute('aria-label',k>0?'Edição anterior: '+nomeEd(EDS[k-1]):'Não há edição anterior');btProx.setAttribute('aria-label',k<EDS.length-1?'Próxima edição: '+nomeEd(EDS[k+1]):'Não há edição mais nova')}
-function setEd(ed){edAtual=ed;pintarSeletor();renderTudo();vidAtual=null;renderVideo()}
+function setEd(ed){edAtual=ed;pintarSeletor();renderTudo();renderVideo()}
 function avisoFicticio(){document.getElementById('rod-ficticio').textContent=ficticio(edAtual)?'Esta edição é de teste, com números fictícios.':''}
 selAno.onchange=()=>setEd(EDS.filter(e=>e.startsWith(selAno.value)).pop());
 selMes.onchange=()=>setEd(selAno.value+'-'+selMes.value);
@@ -758,58 +767,120 @@ btAnt.onclick=()=>{const k=EDS.indexOf(edAtual);if(k>0){setEd(EDS[k-1]);(btAnt.d
 btProx.onclick=()=>{const k=EDS.indexOf(edAtual);if(k<EDS.length-1){setEd(EDS[k+1]);(btProx.disabled?selMes:btProx).focus()}};
 function renderTudo(){carregarEd(edAtual);avisoFicticio();renderVisao('aba-visao',edAtual);Object.keys(BLOCOS).forEach(b=>renderBloco('aba-'+b,edAtual,b));renderEstado('aba-estado',edAtual)}
 
-// ================= vídeo =================
-const VIDEOS={'2027-02':{titulo:'Fevereiro: a dívida pesa mais no orçamento',dur:'4:12'},'2027-01':{titulo:'Janeiro: o Tesouro Direto cresce no Nordeste',dur:'3:48'},'2026-12':null};
-let vidAtual=null;
-function idYT(url){const m=String(url).match(/(?:youtu\.be\/|v=|embed\/|shorts\/|live\/)([\w-]{11})/);return m?m[1]:null}
-const iframeYT=(id,titulo)=>`<iframe src="https://www.youtube-nocookie.com/embed/${id}?rel=0&cc_load_policy=1&hl=pt-BR&cc_lang_pref=pt" title="${titulo} (YouTube; legendas pelo botão CC)" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
+// ================= vídeo (T6.4, RN21) =================
+// Só o id de 11 caracteres vem do repositório (leitura.video); o player é o youtube-nocookie, sem autoplay.
+const RE_VID=/^[\w-]{11}$/;
+const vidDe=ed=>{const v=(ED(ed).leitura||{}).video;return typeof v==='string'&&RE_VID.test(v)?v:null};
+function idYT(url){const m=String(url).trim().match(/^https:\/\/(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?v=|shorts\/|live\/|embed\/)|youtu\.be\/)([\w-]{11})(?:[?&#].*)?$/);return m?m[1]:(RE_VID.test(String(url).trim())?String(url).trim():null)}
+function iframeYT(box,id,titulo){box.textContent='';const f=document.createElement('iframe');
+ f.src='https://www.youtube-nocookie.com/embed/'+id+'?rel=0&cc_load_policy=1&hl=pt-BR&cc_lang_pref=pt';f.title=titulo+' (YouTube; legendas pelo botão CC)';
+ f.allow='encrypted-media; picture-in-picture';f.allowFullscreen=true;box.appendChild(f)}
 function renderVideo(){
- const ed=edAtual,v=VIDEOS[ed],tit='Vídeo da edição de '+nomeEd(ed);document.getElementById('v-tit').textContent=tit;
+ const ed=edAtual,v=vidDe(ed),tit='Vídeo da edição de '+nomeEd(ed);document.getElementById('v-tit').textContent=tit;
  const box=document.getElementById('video-box');
- if(vidAtual)box.innerHTML=iframeYT(vidAtual,tit);
- else if(v)box.innerHTML=`<div style="text-align:center;padding:20px"><div class="play" aria-hidden="true">▶</div><b style="color:#fff;font-size:18px">${v.titulo}</b><div>${v.dur} · vídeo fictício: no painel real, aqui fica o player do YouTube, que toca com um clique</div></div>`;
- else box.innerHTML=`<div style="text-align:center;padding:20px">Esta edição não tem vídeo.</div>`;
+ if(v)iframeYT(box,v,tit);
+ else box.innerHTML='<div style="text-align:center;padding:20px">Esta edição não tem vídeo.</div>';
  document.getElementById('v-info').textContent=v?'Vídeo não listado, cadastrado pelo sócio na prévia. Toca só quando você clicar; legendas pelo botão CC.':'';
- document.getElementById('lista-v').innerHTML=Object.entries(VIDEOS).map(([e,x])=>`<button type="button" aria-pressed="${e===ed}" data-ed="${e}"><b>${nomeEd(e)}</b><br><span class="muted">${x?x.titulo+' · '+x.dur:'sem vídeo'}</span></button>`).join('');
- document.querySelectorAll('#lista-v button').forEach(b=>b.onclick=()=>setEd(b.dataset.ed));
+ const lista=document.getElementById('lista-v');lista.textContent='';
+ [...EDS].reverse().forEach(e=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-pressed',e===ed);
+  const t=document.createElement('b');t.textContent=nomeEd(e);const sub=document.createElement('span');sub.className='muted';sub.textContent=vidDe(e)?'com vídeo':'sem vídeo';
+  b.append(t,document.createElement('br'),sub);b.onclick=()=>setEd(e);lista.appendChild(b)});
 }
-document.getElementById('v-testar').onclick=()=>{const id=idYT(document.getElementById('v-url').value);if(!id){document.getElementById('v-info').textContent='Link do YouTube não reconhecido.';return}vidAtual=id;renderVideo();document.getElementById('v-info').textContent='Link de teste carregado: clique no player para tocar.'};
 
-// ================= prévia =================
-let st={coletaA5:false,justA5:'',assinado:null,teto:false,video:null,videoOk:false};
-const FATOS=['28,3','28,1','3,1','5,4','3,46','50','49,6','0,2','0,3','20,9','81','29','4,1','5,9','9,4','3.410','3,1','4,6','31','9,47','1,02'],MESES_F=['nov/2026','dez/2026','jan/2027','fev/2027','jun/2026','set/2026'];
-const RASC='A dívida pesa cada vez mais no orçamento das famílias. A parte da renda que vai para dívidas chegou a 28,3% (ref. dez/2026), a quinta alta seguida, e a inadimplência ficou em 6,1% (ref. dez/2026). As pessoas físicas tinham R$ 9,47 trilhões investidos (ref. set/2026). O Tesouro Direto chegou a 3,46 milhões de investidores, 50 mil a mais (ref. mar/2027).';
-const txt=document.getElementById('txt-leitura');txt.value=RASC;
-function validar(){const t=txt.value,ruins=[];
- (t.match(/\d+(?:[.,]\d+)*/g)||[]).forEach(n=>{const v=parseFloat(n.replace(/\./g,'').replace(',','.'));if(Number.isInteger(v)&&v<=12&&!n.includes(','))return;if(v>=2020&&v<=2030)return;if(!FATOS.includes(n))ruins.push(n)});
- (t.match(/(?:jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)\/\d{4}/g)||[]).forEach(m=>{if(!MESES_F.includes(m))ruins.push(m)});
- const u=[...new Set(ruins)];document.getElementById('valid-leitura').innerHTML=u.length?`<p class="erro" style="font-size:13px">Bloqueio: não existe nos fatos do mês: ${u.map(x=>`<mark class="semfato">${x}</mark>`).join(', ')}. (Nos fatos: inadimplência 5,4%, ref. dez/2026; Tesouro Direto ref. fev/2027.)</p>`:'<p class="muted" style="color:#1d4d2e;font-weight:600">✓ Todos os números e meses existem nos fatos do mês.</p>';return u}
-txt.addEventListener('input',()=>{if(st.assinado){st.assinado=null;document.getElementById('msg-assinar').textContent='O texto mudou depois da assinatura: assinatura removida.'}renderPrevia()});
-function renderPrevia(){const ruins=validar(),it=[];
- if(!st.coletaA5&&!st.justA5)it.push(`<li class="bloq"><div><span>✕</span><span><b>Bloqueio:</b> A5 (saldo de crédito PF) não foi coletado.</span></div><div class="acoes"><button class="btn sec" type="button" id="a5-rodar">Rodar a coleta de novo</button><input type="text" id="just-a5" aria-label="Justificativa para publicar sem A5" placeholder="ou justifique publicar sem A5"><button class="btn sec" type="button" id="a5-just">Registrar justificativa</button></div></li>`);
- else it.push(`<li class="ok"><div><span>✓</span><span>${st.coletaA5?'A5 coletado na nova tentativa.':'A5 sai como "indisponível nesta edição": '+st.justA5}</span></div></li>`);
- if(ruins.length)it.push(`<li class="bloq"><div><span>✕</span><span><b>Bloqueio:</b> a leitura cita ${ruins.join(', ')}, que não existe nos fatos.</span></div></li>`);
- if(st.video&&!st.videoOk)it.push(`<li class="bloq"><div><span>✕</span><span><b>Bloqueio:</b> vídeo cadastrado, mas ainda não confirmado que os números citados estão nos fatos.</span></div></li>`);
- ['A6 (saldo da poupança) variou acima do limite configurado. Confira.','A1 repete a referência da edição anterior (nov/2026).','M3 (B3): checagem pedida a Sócio 2 (fictício) em 08/03/2027, pendente.','M5 e M6 passaram do limite de defasagem.'].forEach(a=>it.push(`<li class="alerta"><div><span>!</span><span>Alerta: ${a}</span></div></li>`));
- document.getElementById('checagem').innerHTML=it.join('');
- const r1=document.getElementById('a5-rodar');if(r1){r1.onclick=()=>{st.coletaA5=true;renderPrevia()};document.getElementById('a5-just').onclick=()=>{const v=document.getElementById('just-a5').value.trim();if(v){st.justA5=v;renderPrevia()}}}
- document.getElementById('btn-assinar').disabled=ruins.length>0;
- const s=document.getElementById('selo-ia');if(st.assinado){s.textContent='ASSINADA POR '+st.assinado.toUpperCase();s.className='selo-ia ok'}else{s.textContent='RASCUNHO GERADO POR IA — não publicado';s.className='selo-ia'}
- const g=st.teto?50:3.2;document.getElementById('gasto').textContent='R$ '+F(g,2);document.getElementById('barra-custo').style.width=g/50*100+'%';
- document.getElementById('btn-regerar').disabled=st.teto;
- const mot=[];if(!st.coletaA5&&!st.justA5)mot.push('A5 sem coleta nem justificativa');if(ruins.length)mot.push('a leitura cita itens fora dos fatos');if(!st.assinado)mot.push('leitura não assinada');if(st.video&&!st.videoOk)mot.push('números do vídeo não confirmados');
- document.getElementById('btn-publicar').disabled=mot.length>0;document.getElementById('motivo-pub').textContent=mot.length?'Indisponível: '+mot.join('; ')+'.':'Tudo pronto. Alertas não bloqueiam.';}
-document.getElementById('btn-assinar').onclick=()=>{if(validar().length)return;st.assinado=document.getElementById('sel-autor').value;document.getElementById('msg-assinar').textContent='Assinada. Se o texto mudar, a assinatura cai.';renderPrevia()};
-document.getElementById('chk-teto').onchange=e=>{st.teto=e.target.checked;document.getElementById('msg-assinar').textContent=st.teto?'Teto de IA atingido: nenhum rascunho novo neste mês; edite o texto atual.':'';renderPrevia()};
-document.getElementById('btn-publicar').onclick=()=>{document.getElementById('motivo-pub').textContent='Protótipo: a edição de março seria publicada agora.'};
-document.getElementById('btn-regerar').onclick=()=>{document.getElementById('msg-assinar').textContent='Protótipo: um novo rascunho seria gerado e o custo somado.'};
-document.getElementById('p-video-ok').onclick=()=>{const v=document.getElementById('p-video').value.trim(),id=idYT(v),msg=document.getElementById('p-video-msg'),box=document.getElementById('p-video-box');
- if(!v){st.video=null;box.hidden=true;document.getElementById('p-video-conf').hidden=true;msg.textContent='Sem link: a edição sai sem vídeo.'}
- else if(!id){msg.textContent='Link do YouTube não reconhecido.';return}
- else{st.video=id;st.videoOk=false;document.getElementById('chk-video').checked=false;box.hidden=false;box.innerHTML=iframeYT(id,'Vídeo da edição de março de 2027, prévia');document.getElementById('p-video-conf').hidden=false;msg.textContent='Link salvo. Assista aqui e confirme os números antes de publicar.'}
+// ================= chamadas à API do painel (Functions; I3, I6) =================
+async function chamarApi(rota,corpo){
+ try{const r=await fetch('/api/'+rota,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(corpo),credentials:'same-origin'});
+  const j=await r.json().catch(()=>({}));return{ok:r.ok,status:r.status,j}}
+ catch{return{ok:false,status:0,j:{erro:'sem conexão com a API do painel'}}}}
+const recusa=res=>`Não foi: ${res.j.erro||'HTTP '+res.status}${res.status===401?' (entre de novo pelo login do Access)':''}.`;
+const quem=res=>RAIOX.socios[res.j.por]||res.j.por;
+
+// ================= prévia (T6.1–T6.3; H10–H12, RN07, RN08, RN21) =================
+// O navegador só ajuda: a trava de números (numeros.js) é a mesma do servidor, e os workflows assinar e
+// publicar refazem todas as checagens. Texto da leitura e da IA entra sempre por textContent ou value.
+const PV=RAIOX.previa,NUMS=window.RaioxNumeros,$p=id=>document.getElementById(id);
+const pv={videoOk:false,just:{},enviando:false};
+const norm=t=>String(t).replace(/\r\n?/g,'\n').trim();
+const txt=$p('txt-leitura');
+function liChk(cls,icone,texto,negrito){const li=document.createElement('li');li.className=cls;const d=document.createElement('div');
+ const i=document.createElement('span');i.textContent=icone;i.setAttribute('aria-hidden','true');const t=document.createElement('span');
+ if(negrito){const b=document.createElement('b');b.textContent=negrito+' ';t.appendChild(b)}t.appendChild(document.createTextNode(texto));d.append(i,t);li.appendChild(d);return li}
+function checarTexto(){const t=txt.value;if(!t.trim())return{probs:[],vazio:true};
+ const cit=NUMS.citar(t,PV.fatos,RAIOX.catalogo);return{probs:NUMS.validar(t,cit,PV.fatos,RAIOX.catalogo),cit,vazio:false}}
+function mostrarValidacao(r){const box=$p('valid-leitura');box.textContent='';const p=document.createElement('p');
+ if(r.vazio){p.className='muted';p.textContent='Escreva a leitura do mês.'}
+ else if(r.probs.length){p.className='erro';p.style.fontSize='13px';p.appendChild(document.createTextNode('Bloqueio: não existe nos fatos do mês: '));
+  [...new Set(r.probs.map(x=>x.trecho))].forEach((x,k)=>{if(k)p.appendChild(document.createTextNode(', '));const m=document.createElement('mark');m.className='semfato';m.textContent=x;p.appendChild(m)});
+  p.appendChild(document.createTextNode('.'))}
+ else{p.className='muted';p.style.color='#1d4d2e';p.style.fontWeight='600';p.textContent=`✓ Todos os números e meses existem nos fatos do mês (${r.cit.length} citado${r.cit.length===1?'':'s'}).`}
+ box.appendChild(p)}
+function iniciarPrevia(){
+ document.querySelectorAll('#aba-previa .pv').forEach(x=>x.hidden=!PV);$p('p-vazia').hidden=!!PV;
+ if(!PV)return;
+ const L=PV.leitura;
+ $p('p-tit').textContent='Prévia da edição de '+nomeEd(PV.mes);
+ $p('p-gerado').textContent=PV.fatos.gerado_em?'Ciclo gerado em '+PV.fatos.gerado_em.slice(0,10).split('-').reverse().join('/'):'';
+ $p('faixa-previa').textContent='PRÉVIA — a visão geral de '+nomeEd(PV.mes)+' como vai ficar. Ainda não publicada.';
+ $p('btn-publicar').textContent='Publicar edição de '+nomeEd(PV.mes);
+ txt.value=L.texto||'';
+ const aviso=PV.aviso_ia||L.aviso;$p('p-aviso-ia').hidden=!aviso;$p('p-aviso-ia').textContent=aviso?'IA: '+aviso:'';
+ $p('p-video').value=vidDe(PV.mes)?'https://youtu.be/'+vidDe(PV.mes):'';
+ if(vidDe(PV.mes)){$p('p-video-box').hidden=false;iframeYT($p('p-video-box'),vidDe(PV.mes),'Vídeo da edição de '+nomeEd(PV.mes)+', prévia');$p('p-video-conf').hidden=false}
+ const C=RAIOX.custos,g=C.total_brl||0;
+ $p('custo-tit').textContent=`Gasto com IA${C.mes?' em '+nomeEd(C.mes):''} (teto R$ ${F(C.teto_brl,2)})`;
+ $p('barra-custo').style.width=Math.min(100,g/C.teto_brl*100)+'%';
+ $p('gasto').textContent=`Gasto estimado: R$ ${F(g,2)} de R$ ${F(C.teto_brl,2)} (tokens × preço da tabela em config).`;
+ renderPrevia()}
+function renderPrevia(){if(!PV)return;
+ const L=PV.leitura,r=checarTexto(),assinada=L.estado==='assinada',mudou=assinada&&norm(txt.value)!==norm(L.texto||'');
+ const linkNovo=$p('p-video').value.trim(),linkSalvo=vidDe(PV.mes);
+ mostrarValidacao(r);
+ const s=$p('selo-ia');
+ if(assinada&&!mudou){s.textContent='ASSINADA POR '+(RAIOX.socios[L.autor]||L.autor).toUpperCase();s.className='selo-ia ok'}
+ else{s.textContent=(L.origem==='ia'&&!mudou?'RASCUNHO GERADO POR IA':'RASCUNHO')+' — não publicado';s.className='selo-ia'}
+ // bloqueios (servidor + o que muda na tela) e alertas
+ const ul=$p('checagem');ul.textContent='';const mot=[];
+ PV.bloqueios.forEach(b=>{if(b.tipo==='nao_assinada'&&assinada)return;ul.appendChild(liChk('bloq','✕',b.detalhe+'.','Bloqueio:'));mot.push(b.detalhe)});
+ if(!assinada)ul.appendChild(liChk('bloq','✕','a leitura ainda não foi assinada.','Bloqueio:')),mot.push('leitura não assinada');
+ if(mudou){ul.appendChild(liChk('bloq','✕','o texto mudou depois da assinatura: assine de novo.','Bloqueio:'));mot.push('texto alterado depois da assinatura')}
+ if(r.probs.length){ul.appendChild(liChk('bloq','✕',`a leitura cita ${[...new Set(r.probs.map(x=>x.trecho))].join(', ')}, que não existe nos fatos.`,'Bloqueio:'));mot.push('a leitura cita itens fora dos fatos')}
+ PV.indisponiveis.forEach(id=>{const ok=!!(pv.just[id]||'').trim();
+  const li=liChk(ok?'ok':'bloq',ok?'✓':'✕',ok?`${id} sai como "indisponível nesta edição": ${pv.just[id]}`:`${id} (${CAT[id].nome}) não foi coletado. Rode a coleta de novo ou justifique.`,ok?'':'Bloqueio:');
+  const a=document.createElement('div');a.className='acoes';const bt=document.createElement('button');bt.type='button';bt.className='btn sec';bt.textContent='Rodar a coleta de novo';
+  bt.onclick=async()=>{bt.disabled=true;const res=await chamarApi('gerar',{mes:PV.mes});$p('msg-publicar').textContent=res.ok?`Coleta pedida por ${quem(res)}. A prévia atualiza quando o ciclo terminar.`:recusa(res);bt.disabled=false};
+  const inp=document.createElement('input');inp.type='text';inp.maxLength=300;inp.value=pv.just[id]||'';inp.setAttribute('aria-label','Justificativa para publicar sem '+id);inp.placeholder='ou justifique publicar sem '+id;
+  inp.onchange=()=>{pv.just[id]=inp.value.trim();renderPrevia()};a.append(bt,inp);li.appendChild(a);ul.appendChild(li);if(!ok)mot.push(id+' sem coleta nem justificativa')});
+ if(linkSalvo&&!pv.videoOk){ul.appendChild(liChk('bloq','✕','vídeo cadastrado, mas ainda não confirmado que os números citados estão nos fatos.','Bloqueio:'));mot.push('números do vídeo não confirmados')}
+ if(linkNovo&&idYT(linkNovo)!==linkSalvo){ul.appendChild(liChk('alerta','!','o link do vídeo mudou: ele só é gravado quando você assinar.','Alerta:'));if(assinada)mot.push('link do vídeo novo ainda não assinado')}
+ PV.alertas.forEach(a=>ul.appendChild(liChk('alerta','!',(a.id?a.id+': ':'')+a.detalhe,a.origem==='ia'?'Alerta da IA:':'Alerta:')));
+ (L.problemas||[]).forEach(x=>ul.appendChild(liChk('alerta','!',`o rascunho da IA citava ${x.trecho}: ${x.detalhe}`,'Trava de números:')));
+ if(!ul.children.length)ul.appendChild(liChk('ok','✓','Nenhum bloqueio nem alerta.'));
+ const C=RAIOX.custos,teto=(C.total_brl||0)>=C.teto_brl;
+ $p('btn-assinar').disabled=pv.enviando||r.vazio||r.probs.length>0||(linkNovo!==''&&!idYT(linkNovo));
+ $p('btn-regerar').disabled=pv.enviando||teto||assinada;
+ $p('btn-regerar').title=teto?'Teto de IA do mês atingido':assinada?'A leitura já foi assinada':'';
+ const pub=$p('btn-publicar');pub.disabled=pv.enviando||mot.length>0;
+ $p('motivo-pub').textContent=mot.length?'Indisponível: '+[...new Set(mot)].join('; ')+'.':'Tudo pronto. Alertas não bloqueiam.'}
+txt.addEventListener('input',renderPrevia);
+$p('p-video').addEventListener('input',renderPrevia);
+$p('p-video-ok').onclick=()=>{const v=$p('p-video').value.trim(),id=idYT(v),msg=$p('p-video-msg'),box=$p('p-video-box');
+ if(!v){box.hidden=true;box.textContent='';msg.textContent='Sem link: a edição sai sem vídeo (vale depois de assinar).'}
+ else if(!id){msg.textContent='Link do YouTube não reconhecido. Use https://www.youtube.com/watch?v=... ou https://youtu.be/...';return}
+ else{box.hidden=false;iframeYT(box,id,'Vídeo da edição de '+nomeEd(PV.mes)+', prévia');msg.textContent=id===vidDe(PV.mes)?'Este é o vídeo assinado. Assista e confirme os números antes de publicar.':'Assista aqui. O link só é gravado quando você assinar.'}
  renderPrevia()};
-document.getElementById('chk-video').onchange=e=>{st.videoOk=e.target.checked;renderPrevia()};
-renderPrevia();
+$p('chk-video').onchange=e=>{pv.videoOk=e.target.checked;renderPrevia()};
+async function enviarPrevia(rota,corpo,msgId,okTxt){pv.enviando=true;renderPrevia();$p(msgId).textContent='Enviando…';
+ const res=await chamarApi(rota,corpo);$p(msgId).textContent=res.ok?okTxt(res):recusa(res);pv.enviando=false;renderPrevia()}
+$p('btn-assinar').onclick=()=>{if(checarTexto().probs.length)return;
+ enviarPrevia('assinar',{mes:PV.mes,texto:txt.value,video:$p('p-video').value.trim()},'msg-assinar',
+  res=>`Assinatura enviada por ${quem(res)}. O workflow assinar confere os números de novo e grava; a prévia atualiza em 1 a 2 minutos.`)};
+$p('btn-regerar').onclick=()=>enviarPrevia('rascunho',{mes:PV.mes},'msg-assinar',
+  res=>`Novo rascunho pedido por ${quem(res)}. O custo entra no gasto do mês; a prévia atualiza quando a IA terminar.`);
+$p('btn-publicar').onclick=()=>enviarPrevia('publicar',{mes:PV.mes,sha256_leitura:PV.leitura.sha256,video_confirmado:pv.videoOk,
+  justificativas:Object.fromEntries(PV.indisponiveis.map(id=>[id,pv.just[id]||'']))},'msg-publicar',
+  res=>`Publicação enviada por ${quem(res)}. O workflow publicar refaz as checagens; se tudo passar, a edição entra no painel em 1 a 2 minutos.`);
+$p('p-gerar').onclick=async()=>{$p('p-gerar').disabled=true;const res=await chamarApi('gerar',{mes:''});$p('msg-gerar').textContent=res.ok?`Ciclo pedido por ${quem(res)}.`:recusa(res);$p('p-gerar').disabled=false};
+iniciarPrevia();
 
 // ================= manuais =================
 // Situação de cada indicador manual (RAIOX.manual: último registro digitado) e o formulário, que envia a /api/manual.
@@ -858,19 +929,41 @@ $m('form-manual').onsubmit=async e=>{e.preventDefault();const corpo=montarRegist
  catch{msg.textContent='Não foi salvo: sem conexão com a API do painel.'}
  finally{bt.disabled=false}};
 
-// ================= histórico =================
-function crit(n){document.getElementById('estado-crit').innerHTML=`<div class="contador" role="img" aria-label="${n} de 3 edições seguidas sem erro">${[1,2,3].map(k=>`<span class="${k<=n?'cheio':''}" aria-hidden="true">${k}</span>`).join('')}</div>`+(n>=3?'<b>Critério atingido.</b> Os sócios podem decidir se abrem ao público.':`<span>${n} de 3 · falta${3-n>1?'m':''} ${3-n}</span>`)}
-crit(2);document.getElementById('chk-3de3').onchange=e=>crit(e.target.checked?3:2);
-document.getElementById('btn-err').onclick=()=>{document.getElementById('confirma-err').hidden=false;document.getElementById('btn-err-ok').focus()};
-document.getElementById('btn-err-cancel').onclick=()=>{document.getElementById('confirma-err').hidden=true;document.getElementById('btn-err').focus()};
-document.getElementById('btn-err-ok').onclick=()=>{document.getElementById('confirma-err').hidden=true;document.getElementById('msg-err').textContent='Protótipo: erro registrado, errata criada, contador zerado.';crit(0)};
+// ================= histórico (T6.5; H12, H16, RN09) =================
+function crit(n){document.getElementById('estado-crit').innerHTML=`<div class="contador" role="img" aria-label="${n} de 3 edições seguidas sem erro">${[1,2,3].map(k=>`<span class="${k<=Math.min(n,3)?'cheio':''}" aria-hidden="true">${k}</span>`).join('')}</div>`+(n>=3?'<b>Critério de abertura atingido.</b> Os sócios podem decidir se abrem ao público.':`<span>${n} de 3 · falta${3-n>1?'m':''} ${3-n}</span>`)}
+crit(RAIOX.contador||0);
+function pintarHistorico(){const tb=$p('tab-hist');tb.textContent='';
+ [...EDS].reverse().forEach(e=>{const d=ED(e),L=d.leitura,P=d.publicado,n=((d.erros||{}).erros||[]).length;
+  const cel=[nomeEd(e),P?dataBR(P.quando):(d.fatos.ficticio?'edição de teste':'—'),(RAIOX.socios[L.autor]||L.autor||'—')+(L.ficticio?' (fictício)':''),vidDe(e)?'sim':'não',n?n+' — '+d.errata:'0'];
+  const tr=document.createElement('tr');cel.forEach(c=>{const td=document.createElement('td');td.textContent=c;tr.appendChild(td)});tb.appendChild(tr)})}
+pintarHistorico();
+const PUBS=EDS.filter(e=>ED(e).publicado);
+$p('err-vazio').hidden=PUBS.length>0;$p('form-err').hidden=!PUBS.length;
+$p('e-ed').innerHTML=[...PUBS].reverse().map(e=>`<option value="${e}">${nomeEd(e)}</option>`).join('');
+function indicadoresErro(){const e=$p('e-ed').value;if(!e)return;
+ $p('e-ind').innerHTML=ED(e).fatos.fatos.filter(f=>f.estado!=='indisponivel').map(f=>`<option value="${esc(f.id)}">${esc(f.id)} · ${esc(CAT[f.id].nome)}</option>`).join('');
+ const f=ED(e).fatos.fatos.find(x=>x.id===$p('e-ind').value);$p('e-pub').value=f?String(f.valor).replace('.',','):''}
+$p('e-ed').onchange=indicadoresErro;$p('e-ind').onchange=()=>{const f=ED($p('e-ed').value).fatos.fatos.find(x=>x.id===$p('e-ind').value);$p('e-pub').value=f?String(f.valor).replace('.',','):''};
+indicadoresErro();
+$p('e-data').max=new Date().toISOString().slice(0,10);
+function marcaE(id,ok){$p(id).setAttribute('aria-invalid',!ok);$p('erro-'+id).hidden=ok;return ok}
+let registroErro=null;
+$p('form-err').onsubmit=e=>{e.preventDefault();const pub=numBR($p('e-pub').value),cor=numBR($p('e-cor').value),dt=$p('e-data').value,fonte=$p('e-fonte').value.trim();
+ const checa=[['e-pub',Number.isFinite(pub)],['e-cor',Number.isFinite(cor)&&cor!==pub],['e-data',/^\d{4}-\d{2}-\d{2}$/.test(dt)&&dt<=$p('e-data').max],['e-fonte',/^https:\/\/[^\s/]+\.[^\s]+$/.test(fonte)]];
+ const ruins=checa.filter(([k,ok])=>!marcaE(k,ok));if(ruins.length){$p(ruins[0][0]).focus();return}
+ registroErro={mes:$p('e-ed').value,registro:{indicador:$p('e-ind').value,valor_publicado:pub,valor_correto:cor,fonte,achado_em:dt,descricao:$p('e-desc').value.trim()}};
+ $p('confirma-err').hidden=false;$p('btn-err-ok').focus()};
+$p('btn-err-cancel').onclick=()=>{$p('confirma-err').hidden=true;registroErro=null;$p('btn-err').focus()};
+$p('btn-err-ok').onclick=async()=>{if(!registroErro)return;$p('confirma-err').hidden=true;$p('msg-err').textContent='Enviando…';
+ const res=await chamarApi('erro',registroErro);registroErro=null;
+ $p('msg-err').textContent=res.ok?`Erro enviado por ${quem(res)}. O workflow registrar-erro confere e grava; a errata aparece e o contador zera em 1 a 2 minutos.`:recusa(res)};
 
 // ================= abas =================
 const ABAS=['visao','dividas','investimentos','estado','video','previa','manuais','historico'];let previaFeita=false;
 function aba(){let a=(location.hash||'#visao').slice(1);if(a==='painel')a='visao';const nome=ABAS.includes(a)?a:'visao';
  ABAS.forEach(n=>document.getElementById('aba-'+n).hidden=n!==nome);
  document.querySelectorAll('nav.abas a').forEach(x=>{if(x.dataset.aba===nome){x.setAttribute('aria-current','page');x.scrollIntoView({block:'nearest',inline:'nearest'})}else x.removeAttribute('aria-current')});
- if(nome==='previa'&&!previaFeita){renderVisao('previa-render',EDS[EDS.length-1],{previa:true});previaFeita=true}
+ if(nome==='previa'&&!previaFeita&&PV){previaFeita=true;try{carregarEd(PV.mes);renderVisao('previa-render',PV.mes,{previa:true})}catch{$p('previa-render').textContent='A visão geral da prévia aparece quando os números-símbolo do mês estiverem coletados.'}finally{carregarEd(edAtual)}}
  window.scrollTo(0,0);if(!pop.hidden)pop.hidden=true;semDica()}
 addEventListener('hashchange',aba);
 pintarSeletor();renderTudo();renderVideo();aba();

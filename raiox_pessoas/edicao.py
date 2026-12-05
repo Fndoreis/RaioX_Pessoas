@@ -159,17 +159,80 @@ def _perfil(p: dict, onde: str) -> None:
         raise ErroEdicao(f"{onde}: proporções precisam somar 1")
 
 
+CHAVES_LEITURA = {"edicao", "estado", "manchete", "texto", "numeros_citados", "autor", "data", "sha256", "sha256_fatos",
+                  "video", "origem", "problemas", "aviso", "ficticio", "errata"}
+RE_VIDEO = re.compile(r"^[A-Za-z0-9_-]{11}$")
+RE_SHA = re.compile(r"^[0-9a-f]{64}$")
+
+
+def sha_texto(texto: str) -> str:
+    import hashlib
+
+    return hashlib.sha256(texto.encode("utf-8")).hexdigest()
+
+
+def sha_fatos(fatos: dict) -> str:
+    """sha256 do JSON canônico (não dos bytes do arquivo, que mudam com o fim de linha do sistema)."""
+    import hashlib
+
+    canon = json.dumps(fatos, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(canon.encode("utf-8")).hexdigest()
+
+
 def validar_leitura(dados: dict, edicao: str, apelidos: set[str]) -> None:
+    """leitura.json (ARQUITETURA 4): rascunho (da IA ou vazio) ou assinada (texto, sha256, apelido)."""
     if dados.get("edicao") != edicao:
         raise ErroEdicao(f"{edicao}/leitura: campo 'edicao'")
     if dados.get("estado") not in ("rascunho", "assinada"):
         raise ErroEdicao(f"{edicao}/leitura: estado inválido")
-    if dados.get("estado") == "assinada" and dados.get("autor") not in apelidos:
-        raise ErroEdicao(f"{edicao}/leitura: autor precisa ser um apelido de config/socios.yaml")
-    if not isinstance(dados.get("manchete"), str) or not dados["manchete"].strip():
-        raise ErroEdicao(f"{edicao}/leitura: manchete vazia")
+    extras = set(dados) - CHAVES_LEITURA
+    if extras:
+        raise ErroEdicao(f"{edicao}/leitura: campos não previstos {sorted(extras)}")
     if "@" in json.dumps(dados, ensure_ascii=False):
         raise ErroEdicao(f"{edicao}/leitura: nenhum e-mail no repositório (DEC-032)")
+    for chave in ("manchete", "texto"):
+        if chave in dados and not isinstance(dados[chave], str):
+            raise ErroEdicao(f"{edicao}/leitura: '{chave}' precisa ser texto")
+    if dados.get("video") is not None and not (isinstance(dados["video"], str) and RE_VIDEO.match(dados["video"])):
+        raise ErroEdicao(f"{edicao}/leitura: vídeo precisa ser o id de 11 caracteres do YouTube")
+    if dados["estado"] == "rascunho":
+        return
+    if dados.get("autor") not in apelidos:
+        raise ErroEdicao(f"{edicao}/leitura: autor precisa ser um apelido de config/socios.yaml")
+    if not dados.get("manchete", "").strip():
+        raise ErroEdicao(f"{edicao}/leitura: manchete vazia")
+    if dados.get("ficticio"):
+        return
+    if not dados.get("texto", "").strip() or dados.get("sha256") != sha_texto(dados["texto"]):
+        raise ErroEdicao(f"{edicao}/leitura: texto assinado sem o sha256 certo")
+    if not RE_SHA.match(str(dados.get("sha256_fatos", ""))):
+        raise ErroEdicao(f"{edicao}/leitura: falta o sha256 dos fatos assinados")
+
+
+def validar_publicado(dados: dict, edicao: str, apelidos: set[str]) -> None:
+    if dados.get("edicao") != edicao or dados.get("por") not in apelidos:
+        raise ErroEdicao(f"{edicao}/publicado: edição ou apelido inválido")
+    if not RE_SHA.match(str(dados.get("sha256_leitura", ""))) or not RE_SHA.match(str(dados.get("sha256_fatos", ""))):
+        raise ErroEdicao(f"{edicao}/publicado: sha256 inválido")
+    if not re.match(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$", str(dados.get("quando", ""))):
+        raise ErroEdicao(f"{edicao}/publicado: 'quando' inválido")
+    if "@" in json.dumps(dados, ensure_ascii=False):
+        raise ErroEdicao(f"{edicao}/publicado: nenhum e-mail no repositório (DEC-032)")
+
+
+def validar_erros(dados: dict, edicao: str, cfg: dict) -> None:
+    ids = set(cfg["indicadores"]["indicadores"])
+    if dados.get("edicao") != edicao or not isinstance(dados.get("erros"), list):
+        raise ErroEdicao(f"{edicao}/erros: formato inválido")
+    for e in dados["erros"]:
+        if e.get("indicador") not in ids:
+            raise ErroEdicao(f"{edicao}/erros: indicador fora da lista")
+        _num(e.get("valor_publicado"), f"{edicao}/erros")
+        _num(e.get("valor_correto"), f"{edicao}/erros")
+        if not str(e.get("fonte", "")).startswith("https://"):
+            raise ErroEdicao(f"{edicao}/erros: fonte precisa de link https (RN09)")
+    if "@" in json.dumps(dados, ensure_ascii=False):
+        raise ErroEdicao(f"{edicao}/erros: nenhum e-mail no repositório (DEC-032)")
 
 
 def validar_anbima(dados: dict, mes: str) -> None:
@@ -203,6 +266,13 @@ def carregar_tudo(cfg: dict, pasta: Path = PASTA_EDICOES, pasta_anbima: Path = P
         leitura = ler_json(pasta / ed / "leitura.json")
         validar_leitura(leitura, ed, apelidos)
         edicoes[ed] = {"fatos": fatos, "leitura": leitura}
+        for nome, validar in (("publicado", lambda d, ed=ed: validar_publicado(d, ed, apelidos)),
+                              ("erros", lambda d, ed=ed: validar_erros(d, ed, cfg)),
+                              ("checagem", lambda d: None)):
+            arq = pasta / ed / f"{nome}.json"
+            if arq.exists():
+                edicoes[ed][nome] = ler_json(arq)
+                validar(edicoes[ed][nome])
     if not edicoes:
         raise ErroEdicao("nenhuma edição em edicoes/")
     meses = sorted(p.stem for p in pasta_anbima.glob("*.json") if RE_MES.match(p.stem))

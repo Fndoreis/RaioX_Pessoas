@@ -15,3 +15,12 @@ for (const caso of dados.casos) {
     assert.deepEqual(tipos, caso.esperado);
   });
 }
+
+const { citar } = require('../../site/numeros.js');
+for (const caso of dados.citar) {
+  test(`U-NUM citação: ${caso.nome}`, () => {
+    const c = citar(caso.texto, dados.fatos);
+    assert.deepEqual(c, caso.esperado);
+    assert.deepEqual(validar(caso.texto, c, dados.fatos).map((p) => p.tipo), caso.problemas);
+  });
+}

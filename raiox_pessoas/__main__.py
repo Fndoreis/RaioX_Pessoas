@@ -8,6 +8,10 @@ Comandos:
   disponibilidade  rodada leve: diz se cada fonte já tem o mês esperado
   manual    valida e grava manual/AAAA-MM.json (chamado pelo workflow dados-manuais)
   ia        IA do mês (I5): checagem e rascunho sobre o ciclo gravado, ou --conferir a camada manual
+  preparar  copia o ciclo gravado em --saida para edicoes/AAAA-MM/ (a prévia; I6)
+  assinar   grava a leitura assinada (workflow assinar; RN07 refeita aqui)
+  publicar  grava publicado.json se nada bloqueia (workflow publicar; RN08, RN21)
+  erro      registra um erro numa edição publicada (workflow registrar-erro; RN09)
   anbima    lê as planilhas da ANBIMA em dados_manuais/anbima/ e grava manual/anbima/AAAA-MM.json (I3)
 """
 
@@ -15,10 +19,12 @@ from __future__ import annotations
 
 import argparse
 import json
+import shutil
 import sys
+import tempfile
 from pathlib import Path
 
-from . import anbima, ciclo, config, edicao, ia, manual, seguranca, site
+from . import anbima, ciclo, config, edicao, ia, manual, publicacao, seguranca, site
 from .datas import mes_atual, validar_mes
 from .fontes import Cliente
 
@@ -48,6 +54,25 @@ def main(argv: list[str] | None = None) -> int:
     pi.add_argument("--mes", default="", help="AAAA-MM; vazio = a pasta mais recente em --saida")
     pi.add_argument("--saida", default="saida", help="pasta de saída do ciclo")
     pi.add_argument("--conferir", action="store_true", help="confere manual/AAAA-MM.json (H07)")
+    pi.add_argument("--gravar", action="store_true", help="grava checagem e rascunho na prévia em edicoes/ (I6)")
+    pi.add_argument("--edicao", action="store_true", help="roda sobre edicoes/MES (novo rascunho) em vez de --saida")
+    pp = sub.add_parser("preparar", help="ciclo gravado em --saida -> edicoes/AAAA-MM/ (prévia)")
+    pp.add_argument("--saida", default="saida", help="pasta de saída do ciclo")
+    pas = sub.add_parser("assinar", help="grava a leitura assinada (workflow assinar)")
+    pas.add_argument("--mes", required=True)
+    pas.add_argument("--autor", required=True, help="apelido do sócio (nunca o e-mail)")
+    pas.add_argument("--texto", required=True, help="a leitura, até 6000 caracteres")
+    pas.add_argument("--video", default="", help="link do YouTube (opcional)")
+    ppu = sub.add_parser("publicar", help="publica a edição assinada (workflow publicar)")
+    ppu.add_argument("--mes", required=True)
+    ppu.add_argument("--autor", required=True)
+    ppu.add_argument("--sha256", required=True, help="sha256 da leitura que o sócio viu")
+    ppu.add_argument("--video-confirmado", choices=("true", "false"), default="false")
+    ppu.add_argument("--justificativas", default="{}", help="JSON {id: texto} dos indicadores indisponíveis")
+    per = sub.add_parser("erro", help="registra erro numa edição publicada (workflow registrar-erro)")
+    per.add_argument("--mes", required=True)
+    per.add_argument("--autor", required=True)
+    per.add_argument("--registro", required=True, help="JSON com indicador, valores, fonte, achado_em e descrição")
     args = p.parse_args(argv)
     for fluxo in (sys.stdout, sys.stderr):
         fluxo.reconfigure(encoding="utf-8")
@@ -104,6 +129,17 @@ def main(argv: list[str] | None = None) -> int:
                     print(f"{args.mes}: sem dados manuais; nada a conferir")
                     return 0
                 doc, destino = feito
+            elif args.edicao:
+                mes = validar_mes(args.mes.strip()) if args.mes.strip() else publicacao.mes_da_previa()
+                if not mes or publicacao.publicada(edicao.PASTA_EDICOES / mes):
+                    print("nenhuma prévia aberta; nada a fazer")
+                    return 0
+                with tempfile.TemporaryDirectory() as tmp:
+                    for nome in ("fatos.json", "checagem.json"):
+                        shutil.copy(edicao.PASTA_EDICOES / mes / nome, Path(tmp) / nome)
+                    doc = ia.comando_ciclo(Path(tmp), cfg)
+                publicacao.gravar_ia(mes, doc)
+                destino = edicao.PASTA_EDICOES / mes / "leitura.json"
             else:
                 saida = Path(args.saida)
                 meses = sorted(q.name for q in saida.glob("*") if (q / "fatos.json").exists()) if saida.exists() else []
@@ -118,9 +154,45 @@ def main(argv: list[str] | None = None) -> int:
                         print(f"aviso ({parte}): {doc[parte]['aviso']}")
                 for prob in doc["rascunho"].get("problemas", []):
                     print(f"trava de números: {prob['tipo']}: {prob['trecho']}")
+                if args.gravar:
+                    if publicacao.publicada(edicao.PASTA_EDICOES / mes):
+                        print(f"{mes}: edição já publicada; a prévia não muda")
+                    else:
+                        publicacao.gravar_ia(mes, doc)
+                        print(f"prévia: edicoes/{mes}/leitura.json e checagem.json")
             if doc.get("aviso"):
                 print(f"aviso: {doc['aviso']}")
             print(f"gravado: {destino.as_posix()}")
+            return 0
+        if args.comando == "preparar":
+            saida = Path(args.saida)
+            meses = sorted(q.name for q in saida.glob("*") if (q / "fatos.json").exists()) if saida.exists() else []
+            if not meses:
+                print("nenhum ciclo gravado em --saida; nada a fazer")
+                return 0
+            if publicacao.publicada(edicao.PASTA_EDICOES / meses[-1]):
+                print(f"{meses[-1]}: edição já publicada; a prévia não muda")
+                return 0
+            destino = publicacao.preparar(saida / meses[-1], config.carregar())
+            print(f"prévia: {destino.relative_to(config.RAIZ).as_posix()}")
+            return 0
+        if args.comando == "assinar":
+            cfg = config.carregar()
+            lei = publicacao.assinar(validar_mes(args.mes.strip()), args.autor.strip(), args.texto, args.video, cfg)
+            print(f"assinada por {lei['autor']}: {len(lei['numeros_citados'])} número(s) citados, sha256 {lei['sha256']}")
+            return 0
+        if args.comando == "publicar":
+            cfg = config.carregar()
+            mes = validar_mes(args.mes.strip())
+            pub = publicacao.publicar(mes, args.autor.strip(), args.sha256.strip(), args.video_confirmado == "true",
+                                      json.loads(args.justificativas or "{}"), cfg)
+            print(f"publicada: {mes} por {pub['por']} em {pub['quando']}")
+            return 0
+        if args.comando == "erro":
+            cfg = config.carregar()
+            e = publicacao.registrar_erro(validar_mes(args.mes.strip()), args.autor.strip(), json.loads(args.registro),
+                                          cfg)
+            print(f"erro registrado: {e['indicador']} ({e['valor_publicado']} -> {e['valor_correto']}); contador zerado")
             return 0
         if args.comando in ("ciclo", "disponibilidade"):
             mes = validar_mes(args.mes.strip() or mes_atual())
