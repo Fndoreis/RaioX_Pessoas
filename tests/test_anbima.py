@@ -199,3 +199,22 @@ def test_comando_grava_sem_commit(pasta, tmp_path, monkeypatch, capsys):
 def test_comando_erro_nao_grava(tmp_path, monkeypatch):
     monkeypatch.setattr(anbima, "gravar", lambda d: pytest.fail("não deveria gravar"))
     assert cli.main(["anbima", "--pasta", str(tmp_path)]) == 2
+
+
+def test_xxe_nao_e_expandido(pasta):
+    """S-XLSX: XML com entidade externa é recusado pelo defusedxml, sem ler o arquivo apontado."""
+    p = pasta / "varejo" / VAR
+    with zipfile.ZipFile(p) as z:
+        partes = {i.filename: z.read(i.filename) for i in z.infolist()}
+    assert partes["xl/workbook.xml"].startswith(b"<workbook")
+    partes["xl/workbook.xml"] = b'<!DOCTYPE x [<!ENTITY e SYSTEM "file:///C:/Windows/win.ini">]>' + partes["xl/workbook.xml"]
+    with zipfile.ZipFile(p, "w") as z:
+        for nome, dados in partes.items():
+            z.writestr(nome, dados)
+    with pytest.raises(anbima.ErroAnbima, match="ilegível") as e:
+        anbima.ler(p)
+    cadeia, x = [], e.value
+    while x is not None:
+        cadeia.append(type(x))
+        x = x.__cause__ or x.__context__
+    assert any(c.__module__.startswith("defusedxml") for c in cadeia), cadeia

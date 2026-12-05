@@ -136,7 +136,10 @@ def ler(p: Path) -> dict[str, list[list]]:
     if not DEFUSEDXML:
         raise ErroAnbima("o openpyxl não está usando o defusedxml")
     pre_checar(p)
-    wb = openpyxl.load_workbook(p, read_only=True, data_only=True, keep_links=False)
+    try:
+        wb = openpyxl.load_workbook(p, read_only=True, data_only=True, keep_links=False)
+    except Exception as e:  # XML proibido (defusedxml), corrompido ou fora do formato
+        raise ErroAnbima(f"{p.name}: planilha ilegível ({type(e).__name__})") from e
     try:
         return {ws.title: [list(r) for r in ws.iter_rows(values_only=True)] for ws in wb.worksheets}
     finally:
