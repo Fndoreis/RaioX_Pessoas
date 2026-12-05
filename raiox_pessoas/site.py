@@ -10,15 +10,17 @@ import json
 from pathlib import Path
 
 from . import config as cfgmod
+from . import manual
 from .edicao import carregar_tudo
 
 SAIDA = cfgmod.RAIZ / "site" / "dados" / "edicoes.js"
 CABECALHO = "// Gerado por `python -m raiox_pessoas site`. Não edite à mão.\n"
 
 
-def montar(cfg: dict | None = None, **pastas) -> dict:
+def montar(cfg: dict | None = None, pasta_manual: Path = manual.PASTA_MANUAL, **pastas) -> dict:
     cfg = cfg or cfgmod.carregar()
     tudo = carregar_tudo(cfg, **pastas)
+    meses_manual = manual.carregar(cfg, pasta_manual)
     cat = cfg["indicadores"]
     return {
         "catalogo": {
@@ -30,6 +32,10 @@ def montar(cfg: dict | None = None, **pastas) -> dict:
         "socios": {s["apelido"]: s["exibicao"] for s in cfg["socios"]["socios"]},
         "edicoes": tudo["edicoes"],
         "anbima": tudo["anbima"],
+        # último registro de cada indicador manual, com nome da fonte e link (RN01), e o esquema do formulário
+        "manual": manual.mais_recentes(meses_manual, max(meses_manual)) if meses_manual else {},
+        "manuais": {iid: {k: m[k] for k in ("unidade", "faixa", "defasagem_max")} | {"tabela": bool(m.get("tabela"))}
+                    for iid, m in cfg["fontes"]["manuais"].items()},
     }
 
 

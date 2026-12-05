@@ -122,3 +122,52 @@ def test_sem_rolagem_horizontal_a_375px(navegador, url, aba, fonte_larga):
     assert pag.evaluate("document.documentElement.scrollWidth") <= 375
     assert _sem_erros(erros) == []
     pag.close()
+
+
+def test_e2e_man_formulario_recusa_sem_link_e_envia_o_caminho_feliz(navegador, url):
+    """E2E-MAN (H06): sem link não envia; com tudo certo, POST /api/manual com os registros (API falsa)."""
+    import json
+
+    pag, erros = _abrir(navegador, url, hash_="#manuais")
+    pedidos = []
+
+    def api(rota):
+        pedidos.append(json.loads(rota.request.post_data))
+        rota.fulfill(status=202, content_type="application/json", body='{"ok":true,"por":"socio1"}')
+
+    pag.route("**/api/manual", api)
+    assert pag.locator("#tab-manuais tr").count() == 6  # M1, M2, M3, M4 (ANBIMA), M5, M6
+    pag.select_option("#f-ind", "M3")
+    pag.fill("#f-valor", "5,9")
+    pag.fill("#f-ref", "2026-09")
+    pag.fill("#f-link", "")
+    pag.click("#m-enviar")
+    assert pag.locator("#erro-link").is_visible()
+    assert pag.evaluate("document.activeElement.id") == "f-link"
+    assert pedidos == []
+
+    pag.fill("#f-link", "https://exemplo.org/perfil")
+    pag.click("#m-enviar")
+    pag.wait_for_function("document.getElementById('msg-manual').textContent.startsWith('Enviado')")
+    assert not pag.locator("#erro-link").is_visible()
+    (corpo,) = pedidos
+    assert corpo["registros"] == [{"id": "M3", "valor": 5.9, "ref": "2026-09", "fonte_nome": "B3, digitado à mão",
+                                   "link": "https://exemplo.org/perfil"}]
+
+    # pesquisa (M1): período de campo e amostra obrigatórios; M1_ATRASO vai junto
+    pag.select_option("#f-ind", "M1")
+    assert pag.locator("#l-campo").is_visible() and pag.locator("#l-par").is_visible()
+    pag.fill("#f-valor", "77")
+    pag.fill("#f-par", "29,5")
+    pag.fill("#f-ref", "2026-11")
+    pag.fill("#f-link", "https://portaldocomercio.org.br/peic")
+    pag.click("#m-enviar")
+    assert pag.locator("#erro-campo").is_visible() and pag.locator("#erro-amostra").is_visible()
+    pag.fill("#f-campo", "01 a 20/11/2026")
+    pag.fill("#f-amostra", "18.000")
+    pag.click("#m-enviar")
+    pag.wait_for_function("document.getElementById('msg-manual').textContent.startsWith('Enviado')")
+    regs = pedidos[-1]["registros"]
+    assert [r["id"] for r in regs] == ["M1", "M1_ATRASO"] and regs[1]["valor"] == 29.5 and regs[0]["amostra"] == 18000
+    assert _sem_erros(erros) == []
+    pag.close()

@@ -40,6 +40,9 @@ jobs:
       - name: Dados do painel em dia com edicoes/
         run: python -m raiox_pessoas site --verificar
 
+      - name: Testes das Functions (S-FN, node do runner)
+        run: node --version && node --test tests/functions/*.test.mjs
+
       - name: Navegador para os testes do painel
         run: python -m playwright install --with-deps chromium
 
