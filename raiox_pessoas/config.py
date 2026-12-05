@@ -107,5 +107,24 @@ def _validar_fontes(fon: dict, ind: dict) -> None:
         for iid in refs:
             if iid not in ids:
                 raise ErroConfig(f"fontes.yaml {fid}: indicador '{iid}' fora da lista fechada")
+    for iid, c in fon.get("coleta", {}).items():
+        if iid not in ids:
+            raise ErroConfig(f"fontes.yaml coleta: '{iid}' fora da lista fechada")
+        faltam = {"fonte", "unidade", "var", "defasagem", "faixa", "variacao_maxima"} - set(c)
+        if faltam:
+            raise ErroConfig(f"fontes.yaml coleta {iid}: faltam {sorted(faltam)}")
+        if c["fonte"] == "BCB_SGS" and not isinstance(c.get("codigo"), int):
+            raise ErroConfig(f"fontes.yaml coleta {iid}: 'codigo' do SGS")
+        if c["fonte"] == "IBGE_SIDRA" and not (isinstance(c.get("tabela"), int) and isinstance(c.get("variavel"), int)):
+            raise ErroConfig(f"fontes.yaml coleta {iid}: 'tabela' e 'variavel' do SIDRA")
+        if c["fonte"] not in ("BCB_SGS", "IBGE_SIDRA"):
+            raise ErroConfig(f"fontes.yaml coleta {iid}: fonte '{c['fonte']}' sem coletor")
+        if c["var"] not in ("%", "p.p.") or c["unidade"] not in ind["unidades"]:
+            raise ErroConfig(f"fontes.yaml coleta {iid}: unidade ou var inválida")
+        lo, hi = c["faixa"]
+        if not lo < hi or c["variacao_maxima"] <= 0 or not 0 <= c["defasagem"] <= 12:
+            raise ErroConfig(f"fontes.yaml coleta {iid}: faixa, variacao_maxima ou defasagem inválida")
+    if fon.get("coleta") and not fon.get("ipca_indice"):
+        raise ErroConfig("fontes.yaml: falta 'ipca_indice' para a deflação")
     if not fon.get("dominios_proibidos"):
         raise ErroConfig("fontes.yaml: 'dominios_proibidos' vazio (RN05)")

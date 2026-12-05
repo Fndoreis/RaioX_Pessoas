@@ -1,19 +1,24 @@
 """Linha de comando: python -m raiox_pessoas <comando>.
 
-Comandos do I0:
+Comandos:
   validar   lê e valida config/, edicoes/ e manual/anbima/
   site      gera site/dados/edicoes.js (use --verificar para só conferir se está em dia)
   varrer    procura e-mail, segredo, domínio proibido e workflow inseguro nos arquivos versionados
+  ciclo     coleta SGS e IPCA do mês e grava fatos, checagem e respostas brutas (I1)
+  disponibilidade  rodada leve: diz se cada fonte já tem o mês esperado (I1)
 
-Os comandos 'ciclo' (I1) e 'anbima' (I3) entram nos incrementos seguintes.
+O comando 'anbima' (I3) entra num incremento seguinte.
 """
 
 from __future__ import annotations
 
 import argparse
 import sys
+from pathlib import Path
 
-from . import config, edicao, seguranca, site
+from . import ciclo, config, edicao, seguranca, site
+from .datas import mes_atual, validar_mes
+from .fontes import Cliente
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -23,6 +28,12 @@ def main(argv: list[str] | None = None) -> int:
     ps = sub.add_parser("site", help="gera site/dados/edicoes.js")
     ps.add_argument("--verificar", action="store_true", help="só confere se o arquivo está em dia")
     sub.add_parser("varrer", help="varredura de segurança dos arquivos versionados")
+    pc = sub.add_parser("ciclo", help="coleta e calcula o mês (I1: SGS e IPCA)")
+    pc.add_argument("--mes", default="", help="AAAA-MM; vazio = mês atual")
+    pc.add_argument("--saida", default="saida", help="pasta de saída (fora do git)")
+    pc.add_argument("--se-disponivel", action="store_true", help="só roda se todas as fontes já têm o mês esperado")
+    pd = sub.add_parser("disponibilidade", help="rodada leve das fontes")
+    pd.add_argument("--mes", default="", help="AAAA-MM; vazio = mês atual")
     args = p.parse_args(argv)
     for fluxo in (sys.stdout, sys.stderr):
         fluxo.reconfigure(encoding="utf-8")
@@ -48,7 +59,30 @@ def main(argv: list[str] | None = None) -> int:
                 print(a, file=sys.stderr)
             print("ok: nada encontrado" if not achados else f"{len(achados)} achado(s)")
             return 1 if achados else 0
-    except (config.ErroConfig, edicao.ErroEdicao) as e:
+        if args.comando in ("ciclo", "disponibilidade"):
+            mes = validar_mes(args.mes.strip() or mes_atual())
+            cfg = config.carregar()
+            cli = Cliente()
+            if args.comando == "disponibilidade" or args.se_disponivel:
+                disp = ciclo.disponibilidade(cli, mes, cfg)
+                for iid, d in disp.items():
+                    situacao = "disponível" if d["disponivel"] else "ainda não"
+                    print(f"{iid}: último {d['ultima'] or '—'}, esperado {d['esperada']}: {situacao}")
+                completo = all(d["disponivel"] for d in disp.values())
+                if args.comando == "disponibilidade":
+                    return 0 if completo else 3
+                if not completo:
+                    print(f"{mes}: nem todas as fontes chegaram; o ciclo não roda agora")
+                    return 0
+            fatos, checagem, brutos = ciclo.rodar(cli, mes, cfg)
+            pasta = ciclo.gravar(Path(args.saida), fatos, checagem, brutos)
+            for f in fatos["fatos"]:
+                print(f"{f['id']}: {f.get('valor', '—')} {f['unidade']} · ref. {f['ref']} · {f['estado']}")
+            for a in checagem["alertas"]:
+                print(f"alerta {a['tipo']}: {a['id'] or ''} {a['detalhe']}")
+            print(f"gravado em {pasta.as_posix()}")
+            return 0
+    except ValueError as e:  # inclui ErroConfig, ErroEdicao e mês inválido
         print(f"erro: {e}", file=sys.stderr)
         return 2
     return 2

@@ -11,3 +11,8 @@ __pycache__/
 # Pacotes gerados para transferência (o conteúdo já está no git)
 pacote/
 .venv/
+
+# Saída local do ciclo (no Actions, vai como artefato)
+saida/
+.pytest_cache/
+.ruff_cache/

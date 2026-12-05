@@ -224,7 +224,7 @@ O desenvolvimento usa as assinaturas atuais (DEC-013). Se o 1º ciclo completo p
  "por_uf":{"A4":{"SP":{"valor":5.1,"unidade":"%","ref":"2026-09"}}}}
 ```
 
-`estado` pode ser `ok`, `defasado` ou `indisponivel`. Não há texto livre. O contrato detalhado no I0 (`serie`, `var`, `ref_inicio`, `por_renda`, `por_uf`) está em `raiox_pessoas/edicao.py` e é testado em `tests/test_edicao.py` (DEC-038).
+`estado` pode ser `ok`, `defasado` ou `indisponivel`. Não há texto livre. O contrato detalhado no I0 e no I1 (`serie`, `var`, `ref_inicio`, `base_ipca`, `por_renda`, `por_uf`) está em `raiox_pessoas/edicao.py` e é testado em `tests/test_edicao.py` (DEC-038).
 
 ### 9.2 `manual/AAAA-MM.json`
 

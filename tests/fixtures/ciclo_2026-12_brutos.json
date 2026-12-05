@@ -1,0 +1,950 @@
+{
+ "edicao": "2026-12",
+ "respostas": [
+  {
+   "url": "https://api.bcb.gov.br/dados/serie/bcdata.sgs.7836/dados",
+   "params": {
+    "formato": "json",
+    "dataInicial": "01/07/2025",
+    "dataFinal": "28/12/2026"
+   },
+   "resposta": [
+    {
+     "data": "01/07/2025",
+     "valor": "1019648"
+    },
+    {
+     "data": "01/08/2025",
+     "valor": "1018591"
+    },
+    {
+     "data": "01/09/2025",
+     "valor": "1010013"
+    },
+    {
+     "data": "01/10/2025",
+     "valor": "1006803"
+    },
+    {
+     "data": "01/11/2025",
+     "valor": "1010373"
+    },
+    {
+     "data": "01/12/2025",
+     "valor": "1022143"
+    },
+    {
+     "data": "01/01/2026",
+     "valor": "1005068"
+    },
+    {
+     "data": "01/02/2026",
+     "valor": "1004642"
+    },
+    {
+     "data": "01/03/2026",
+     "valor": "999787"
+    },
+    {
+     "data": "01/04/2026",
+     "valor": "1005635"
+    },
+    {
+     "data": "01/05/2026",
+     "valor": "1014420"
+    },
+    {
+     "data": "01/06/2026",
+     "valor": "1020540"
+    },
+    {
+     "data": "01/07/2026",
+     "valor": "1019852"
+    },
+    {
+     "data": "01/08/2026",
+     "valor": "1015786"
+    },
+    {
+     "data": "01/09/2026",
+     "valor": "1012597"
+    },
+    {
+     "data": "01/10/2026",
+     "valor": "1010036"
+    },
+    {
+     "data": "01/11/2026",
+     "valor": "1004828"
+    }
+   ]
+  },
+  {
+   "url": "https://api.bcb.gov.br/dados/serie/bcdata.sgs.20541/dados",
+   "params": {
+    "formato": "json",
+    "dataInicial": "01/07/2025",
+    "dataFinal": "28/12/2026"
+   },
+   "resposta": [
+    {
+     "data": "01/07/2025",
+     "valor": "4188808"
+    },
+    {
+     "data": "01/08/2025",
+     "valor": "4228171"
+    },
+    {
+     "data": "01/09/2025",
+     "valor": "4262888"
+    },
+    {
+     "data": "01/10/2025",
+     "valor": "4326256"
+    },
+    {
+     "data": "01/11/2025",
+     "valor": "4387321"
+    },
+    {
+     "data": "01/12/2025",
+     "valor": "4435517"
+    },
+    {
+     "data": "01/01/2026",
+     "valor": "4476542"
+    },
+    {
+     "data": "01/02/2026",
+     "valor": "4501299"
+    },
+    {
+     "data": "01/03/2026",
+     "valor": "4553022"
+    },
+    {
+     "data": "01/04/2026",
+     "valor": "4574368"
+    },
+    {
+     "data": "01/05/2026",
+     "valor": "4597168"
+    },
+    {
+     "data": "01/06/2026",
+     "valor": "4602967"
+    },
+    {
+     "data": "01/07/2026",
+     "valor": "4633191"
+    },
+    {
+     "data": "01/08/2026",
+     "valor": "4680478"
+    },
+    {
+     "data": "01/09/2026",
+     "valor": "4687849"
+    },
+    {
+     "data": "01/10/2026",
+     "valor": "4718773"
+    }
+   ]
+  },
+  {
+   "url": "https://api.bcb.gov.br/dados/serie/bcdata.sgs.21084/dados",
+   "params": {
+    "formato": "json",
+    "dataInicial": "01/07/2025",
+    "dataFinal": "28/12/2026"
+   },
+   "resposta": [
+    {
+     "data": "01/07/2025",
+     "valor": "4.66"
+    },
+    {
+     "data": "01/08/2025",
+     "valor": "4.92"
+    },
+    {
+     "data": "01/09/2025",
+     "valor": "4.89"
+    },
+    {
+     "data": "01/10/2025",
+     "valor": "4.99"
+    },
+    {
+     "data": "01/11/2025",
+     "valor": "5.12"
+    },
+    {
+     "data": "01/12/2025",
+     "valor": "5.12"
+    },
+    {
+     "data": "01/01/2026",
+     "valor": "5.38"
+    },
+    {
+     "data": "01/02/2026",
+     "valor": "5.56"
+    },
+    {
+     "data": "01/03/2026",
+     "valor": "5.39"
+    },
+    {
+     "data": "01/04/2026",
+     "valor": "5.51"
+    },
+    {
+     "data": "01/05/2026",
+     "valor": "5.63"
+    },
+    {
+     "data": "01/06/2026",
+     "valor": "5.43"
+    },
+    {
+     "data": "01/07/2026",
+     "valor": "5.80"
+    },
+    {
+     "data": "01/08/2026",
+     "valor": "6.04"
+    },
+    {
+     "data": "01/09/2026",
+     "valor": "5.99"
+    },
+    {
+     "data": "01/10/2026",
+     "valor": "6.13"
+    }
+   ]
+  },
+  {
+   "url": "https://api.bcb.gov.br/dados/serie/bcdata.sgs.21112/dados",
+   "params": {
+    "formato": "json",
+    "dataInicial": "01/07/2025",
+    "dataFinal": "28/12/2026"
+   },
+   "resposta": [
+    {
+     "data": "01/07/2025",
+     "valor": "6.73"
+    },
+    {
+     "data": "01/08/2025",
+     "valor": "6.97"
+    },
+    {
+     "data": "01/09/2025",
+     "valor": "6.89"
+    },
+    {
+     "data": "01/10/2025",
+     "valor": "6.86"
+    },
+    {
+     "data": "01/11/2025",
+     "valor": "6.94"
+    },
+    {
+     "data": "01/12/2025",
+     "valor": "7.06"
+    },
+    {
+     "data": "01/01/2026",
+     "valor": "7.17"
+    },
+    {
+     "data": "01/02/2026",
+     "valor": "7.42"
+    },
+    {
+     "data": "01/03/2026",
+     "valor": "7.25"
+    },
+    {
+     "data": "01/04/2026",
+     "valor": "7.37"
+    },
+    {
+     "data": "01/05/2026",
+     "valor": "7.56"
+    },
+    {
+     "data": "01/06/2026",
+     "valor": "7.38"
+    },
+    {
+     "data": "01/07/2026",
+     "valor": "7.79"
+    },
+    {
+     "data": "01/08/2026",
+     "valor": "8.03"
+    },
+    {
+     "data": "01/09/2026",
+     "valor": "8.10"
+    },
+    {
+     "data": "01/10/2026",
+     "valor": "8.20"
+    }
+   ]
+  },
+  {
+   "url": "https://api.bcb.gov.br/dados/serie/bcdata.sgs.29035/dados",
+   "params": {
+    "formato": "json",
+    "dataInicial": "01/07/2025",
+    "dataFinal": "28/12/2026"
+   },
+   "resposta": [
+    {
+     "data": "01/07/2025",
+     "valor": "25.19"
+    },
+    {
+     "data": "01/08/2025",
+     "valor": "25.41"
+    },
+    {
+     "data": "01/09/2025",
+     "valor": "25.55"
+    },
+    {
+     "data": "01/10/2025",
+     "valor": "25.68"
+    },
+    {
+     "data": "01/11/2025",
+     "valor": "25.66"
+    },
+    {
+     "data": "01/12/2025",
+     "valor": "25.73"
+    },
+    {
+     "data": "01/01/2026",
+     "valor": "25.90"
+    },
+    {
+     "data": "01/02/2026",
+     "valor": "25.97"
+    },
+    {
+     "data": "01/03/2026",
+     "valor": "25.95"
+    },
+    {
+     "data": "01/04/2026",
+     "valor": "26.09"
+    },
+    {
+     "data": "01/05/2026",
+     "valor": "26.16"
+    },
+    {
+     "data": "01/06/2026",
+     "valor": "26.44"
+    },
+    {
+     "data": "01/07/2026",
+     "valor": "26.53"
+    },
+    {
+     "data": "01/08/2026",
+     "valor": "26.62"
+    },
+    {
+     "data": "01/09/2026",
+     "valor": "26.64"
+    }
+   ]
+  },
+  {
+   "url": "https://api.bcb.gov.br/dados/serie/bcdata.sgs.29037/dados",
+   "params": {
+    "formato": "json",
+    "dataInicial": "01/07/2025",
+    "dataFinal": "28/12/2026"
+   },
+   "resposta": [
+    {
+     "data": "01/07/2025",
+     "valor": "48.78"
+    },
+    {
+     "data": "01/08/2025",
+     "valor": "48.93"
+    },
+    {
+     "data": "01/09/2025",
+     "valor": "49.11"
+    },
+    {
+     "data": "01/10/2025",
+     "valor": "49.46"
+    },
+    {
+     "data": "01/11/2025",
+     "valor": "49.63"
+    },
+    {
+     "data": "01/12/2025",
+     "valor": "49.70"
+    },
+    {
+     "data": "01/01/2026",
+     "valor": "49.92"
+    },
+    {
+     "data": "01/02/2026",
+     "valor": "49.81"
+    },
+    {
+     "data": "01/03/2026",
+     "valor": "49.85"
+    },
+    {
+     "data": "01/04/2026",
+     "valor": "49.88"
+    },
+    {
+     "data": "01/05/2026",
+     "valor": "49.82"
+    },
+    {
+     "data": "01/06/2026",
+     "valor": "49.66"
+    },
+    {
+     "data": "01/07/2026",
+     "valor": "49.93"
+    },
+    {
+     "data": "01/08/2026",
+     "valor": "50.07"
+    },
+    {
+     "data": "01/09/2026",
+     "valor": "50.02"
+    }
+   ]
+  },
+  {
+   "url": "https://api.bcb.gov.br/dados/serie/bcdata.sgs.29038/dados",
+   "params": {
+    "formato": "json",
+    "dataInicial": "01/07/2025",
+    "dataFinal": "28/12/2026"
+   },
+   "resposta": [
+    {
+     "data": "01/07/2025",
+     "valor": "30.52"
+    },
+    {
+     "data": "01/08/2025",
+     "valor": "30.61"
+    },
+    {
+     "data": "01/09/2025",
+     "valor": "30.69"
+    },
+    {
+     "data": "01/10/2025",
+     "valor": "30.99"
+    },
+    {
+     "data": "01/11/2025",
+     "valor": "31.13"
+    },
+    {
+     "data": "01/12/2025",
+     "valor": "31.16"
+    },
+    {
+     "data": "01/01/2026",
+     "valor": "31.35"
+    },
+    {
+     "data": "01/02/2026",
+     "valor": "31.24"
+    },
+    {
+     "data": "01/03/2026",
+     "valor": "31.24"
+    },
+    {
+     "data": "01/04/2026",
+     "valor": "31.19"
+    },
+    {
+     "data": "01/05/2026",
+     "valor": "31.05"
+    },
+    {
+     "data": "01/06/2026",
+     "valor": "30.78"
+    },
+    {
+     "data": "01/07/2026",
+     "valor": "30.86"
+    },
+    {
+     "data": "01/08/2026",
+     "valor": "30.93"
+    },
+    {
+     "data": "01/09/2026",
+     "valor": "30.84"
+    }
+   ]
+  },
+  {
+   "url": "https://apisidra.ibge.gov.br/values/t/1737/n1/all/v/2265,2266/p/202507-202612",
+   "params": {},
+   "resposta": [
+    {
+     "NC": "Nível Territorial (Código)",
+     "NN": "Nível Territorial",
+     "MC": "Unidade de Medida (Código)",
+     "MN": "Unidade de Medida",
+     "V": "Valor",
+     "D1C": "Brasil (Código)",
+     "D1N": "Brasil",
+     "D2C": "Variável (Código)",
+     "D2N": "Variável",
+     "D3C": "Mês (Código)",
+     "D3N": "Mês"
+    },
+    {
+     "NC": "1",
+     "NN": "Brasil",
+     "MC": "2",
+     "MN": "%",
+     "V": "5.23",
+     "D1C": "1",
+     "D1N": "Brasil",
+     "D2C": "2265",
+     "D2N": "IPCA - Variação acumulada em 12 meses",
+     "D3C": "202507",
+     "D3N": "julho 2025"
+    },
+    {
+     "NC": "1",
+     "NN": "Brasil",
+     "MC": "2",
+     "MN": "%",
+     "V": "5.13",
+     "D1C": "1",
+     "D1N": "Brasil",
+     "D2C": "2265",
+     "D2N": "IPCA - Variação acumulada em 12 meses",
+     "D3C": "202508",
+     "D3N": "agosto 2025"
+    },
+    {
+     "NC": "1",
+     "NN": "Brasil",
+     "MC": "2",
+     "MN": "%",
+     "V": "5.17",
+     "D1C": "1",
+     "D1N": "Brasil",
+     "D2C": "2265",
+     "D2N": "IPCA - Variação acumulada em 12 meses",
+     "D3C": "202509",
+     "D3N": "setembro 2025"
+    },
+    {
+     "NC": "1",
+     "NN": "Brasil",
+     "MC": "2",
+     "MN": "%",
+     "V": "4.68",
+     "D1C": "1",
+     "D1N": "Brasil",
+     "D2C": "2265",
+     "D2N": "IPCA - Variação acumulada em 12 meses",
+     "D3C": "202510",
+     "D3N": "outubro 2025"
+    },
+    {
+     "NC": "1",
+     "NN": "Brasil",
+     "MC": "2",
+     "MN": "%",
+     "V": "4.46",
+     "D1C": "1",
+     "D1N": "Brasil",
+     "D2C": "2265",
+     "D2N": "IPCA - Variação acumulada em 12 meses",
+     "D3C": "202511",
+     "D3N": "novembro 2025"
+    },
+    {
+     "NC": "1",
+     "NN": "Brasil",
+     "MC": "2",
+     "MN": "%",
+     "V": "4.26",
+     "D1C": "1",
+     "D1N": "Brasil",
+     "D2C": "2265",
+     "D2N": "IPCA - Variação acumulada em 12 meses",
+     "D3C": "202512",
+     "D3N": "dezembro 2025"
+    },
+    {
+     "NC": "1",
+     "NN": "Brasil",
+     "MC": "2",
+     "MN": "%",
+     "V": "4.44",
+     "D1C": "1",
+     "D1N": "Brasil",
+     "D2C": "2265",
+     "D2N": "IPCA - Variação acumulada em 12 meses",
+     "D3C": "202601",
+     "D3N": "janeiro 2026"
+    },
+    {
+     "NC": "1",
+     "NN": "Brasil",
+     "MC": "2",
+     "MN": "%",
+     "V": "3.81",
+     "D1C": "1",
+     "D1N": "Brasil",
+     "D2C": "2265",
+     "D2N": "IPCA - Variação acumulada em 12 meses",
+     "D3C": "202602",
+     "D3N": "fevereiro 2026"
+    },
+    {
+     "NC": "1",
+     "NN": "Brasil",
+     "MC": "2",
+     "MN": "%",
+     "V": "4.14",
+     "D1C": "1",
+     "D1N": "Brasil",
+     "D2C": "2265",
+     "D2N": "IPCA - Variação acumulada em 12 meses",
+     "D3C": "202603",
+     "D3N": "março 2026"
+    },
+    {
+     "NC": "1",
+     "NN": "Brasil",
+     "MC": "2",
+     "MN": "%",
+     "V": "4.39",
+     "D1C": "1",
+     "D1N": "Brasil",
+     "D2C": "2265",
+     "D2N": "IPCA - Variação acumulada em 12 meses",
+     "D3C": "202604",
+     "D3N": "abril 2026"
+    },
+    {
+     "NC": "1",
+     "NN": "Brasil",
+     "MC": "2",
+     "MN": "%",
+     "V": "4.72",
+     "D1C": "1",
+     "D1N": "Brasil",
+     "D2C": "2265",
+     "D2N": "IPCA - Variação acumulada em 12 meses",
+     "D3C": "202605",
+     "D3N": "maio 2026"
+    },
+    {
+     "NC": "1",
+     "NN": "Brasil",
+     "MC": "2",
+     "MN": "%",
+     "V": "4.64",
+     "D1C": "1",
+     "D1N": "Brasil",
+     "D2C": "2265",
+     "D2N": "IPCA - Variação acumulada em 12 meses",
+     "D3C": "202606",
+     "D3N": "junho 2026"
+    },
+    {
+     "NC": "1",
+     "NN": "Brasil",
+     "MC": "2",
+     "MN": "%",
+     "V": "4.44",
+     "D1C": "1",
+     "D1N": "Brasil",
+     "D2C": "2265",
+     "D2N": "IPCA - Variação acumulada em 12 meses",
+     "D3C": "202607",
+     "D3N": "julho 2026"
+    },
+    {
+     "NC": "1",
+     "NN": "Brasil",
+     "MC": "2",
+     "MN": "%",
+     "V": "4.22",
+     "D1C": "1",
+     "D1N": "Brasil",
+     "D2C": "2265",
+     "D2N": "IPCA - Variação acumulada em 12 meses",
+     "D3C": "202608",
+     "D3N": "agosto 2026"
+    },
+    {
+     "NC": "1",
+     "NN": "Brasil",
+     "MC": "2",
+     "MN": "%",
+     "V": "4.58",
+     "D1C": "1",
+     "D1N": "Brasil",
+     "D2C": "2265",
+     "D2N": "IPCA - Variação acumulada em 12 meses",
+     "D3C": "202609",
+     "D3N": "setembro 2026"
+    },
+    {
+     "NC": "1",
+     "NN": "Brasil",
+     "MC": "2",
+     "MN": "%",
+     "V": "4.63",
+     "D1C": "1",
+     "D1N": "Brasil",
+     "D2C": "2265",
+     "D2N": "IPCA - Variação acumulada em 12 meses",
+     "D3C": "202610",
+     "D3N": "outubro 2026"
+    },
+    {
+     "NC": "1",
+     "NN": "Brasil",
+     "MC": "30",
+     "MN": "Número-índice",
+     "V": "7331.9800000000000",
+     "D1C": "1",
+     "D1N": "Brasil",
+     "D2C": "2266",
+     "D2N": "IPCA - Número-índice (base: dezembro de 1993 = 100)",
+     "D3C": "202507",
+     "D3N": "julho 2025"
+    },
+    {
+     "NC": "1",
+     "NN": "Brasil",
+     "MC": "30",
+     "MN": "Número-índice",
+     "V": "7323.9100000000000",
+     "D1C": "1",
+     "D1N": "Brasil",
+     "D2C": "2266",
+     "D2N": "IPCA - Número-índice (base: dezembro de 1993 = 100)",
+     "D3C": "202508",
+     "D3N": "agosto 2025"
+    },
+    {
+     "NC": "1",
+     "NN": "Brasil",
+     "MC": "30",
+     "MN": "Número-índice",
+     "V": "7359.0600000000000",
+     "D1C": "1",
+     "D1N": "Brasil",
+     "D2C": "2266",
+     "D2N": "IPCA - Número-índice (base: dezembro de 1993 = 100)",
+     "D3C": "202509",
+     "D3N": "setembro 2025"
+    },
+    {
+     "NC": "1",
+     "NN": "Brasil",
+     "MC": "30",
+     "MN": "Número-índice",
+     "V": "7365.6800000000000",
+     "D1C": "1",
+     "D1N": "Brasil",
+     "D2C": "2266",
+     "D2N": "IPCA - Número-índice (base: dezembro de 1993 = 100)",
+     "D3C": "202510",
+     "D3N": "outubro 2025"
+    },
+    {
+     "NC": "1",
+     "NN": "Brasil",
+     "MC": "30",
+     "MN": "Número-índice",
+     "V": "7378.9400000000000",
+     "D1C": "1",
+     "D1N": "Brasil",
+     "D2C": "2266",
+     "D2N": "IPCA - Número-índice (base: dezembro de 1993 = 100)",
+     "D3C": "202511",
+     "D3N": "novembro 2025"
+    },
+    {
+     "NC": "1",
+     "NN": "Brasil",
+     "MC": "30",
+     "MN": "Número-índice",
+     "V": "7403.2900000000000",
+     "D1C": "1",
+     "D1N": "Brasil",
+     "D2C": "2266",
+     "D2N": "IPCA - Número-índice (base: dezembro de 1993 = 100)",
+     "D3C": "202512",
+     "D3N": "dezembro 2025"
+    },
+    {
+     "NC": "1",
+     "NN": "Brasil",
+     "MC": "30",
+     "MN": "Número-índice",
+     "V": "7427.7200000000000",
+     "D1C": "1",
+     "D1N": "Brasil",
+     "D2C": "2266",
+     "D2N": "IPCA - Número-índice (base: dezembro de 1993 = 100)",
+     "D3C": "202601",
+     "D3N": "janeiro 2026"
+    },
+    {
+     "NC": "1",
+     "NN": "Brasil",
+     "MC": "30",
+     "MN": "Número-índice",
+     "V": "7479.7100000000000",
+     "D1C": "1",
+     "D1N": "Brasil",
+     "D2C": "2266",
+     "D2N": "IPCA - Número-índice (base: dezembro de 1993 = 100)",
+     "D3C": "202602",
+     "D3N": "fevereiro 2026"
+    },
+    {
+     "NC": "1",
+     "NN": "Brasil",
+     "MC": "30",
+     "MN": "Número-índice",
+     "V": "7545.5300000000000",
+     "D1C": "1",
+     "D1N": "Brasil",
+     "D2C": "2266",
+     "D2N": "IPCA - Número-índice (base: dezembro de 1993 = 100)",
+     "D3C": "202603",
+     "D3N": "março 2026"
+    },
+    {
+     "NC": "1",
+     "NN": "Brasil",
+     "MC": "30",
+     "MN": "Número-índice",
+     "V": "7596.0900000000000",
+     "D1C": "1",
+     "D1N": "Brasil",
+     "D2C": "2266",
+     "D2N": "IPCA - Número-índice (base: dezembro de 1993 = 100)",
+     "D3C": "202604",
+     "D3N": "abril 2026"
+    },
+    {
+     "NC": "1",
+     "NN": "Brasil",
+     "MC": "30",
+     "MN": "Número-índice",
+     "V": "7640.1500000000000",
+     "D1C": "1",
+     "D1N": "Brasil",
+     "D2C": "2266",
+     "D2N": "IPCA - Número-índice (base: dezembro de 1993 = 100)",
+     "D3C": "202605",
+     "D3N": "maio 2026"
+    },
+    {
+     "NC": "1",
+     "NN": "Brasil",
+     "MC": "30",
+     "MN": "Número-índice",
+     "V": "7652.3700000000000",
+     "D1C": "1",
+     "D1N": "Brasil",
+     "D2C": "2266",
+     "D2N": "IPCA - Número-índice (base: dezembro de 1993 = 100)",
+     "D3C": "202606",
+     "D3N": "junho 2026"
+    },
+    {
+     "NC": "1",
+     "NN": "Brasil",
+     "MC": "30",
+     "MN": "Número-índice",
+     "V": "7657.7300000000000",
+     "D1C": "1",
+     "D1N": "Brasil",
+     "D2C": "2266",
+     "D2N": "IPCA - Número-índice (base: dezembro de 1993 = 100)",
+     "D3C": "202607",
+     "D3N": "julho 2026"
+    },
+    {
+     "NC": "1",
+     "NN": "Brasil",
+     "MC": "30",
+     "MN": "Número-índice",
+     "V": "7633.2300000000000",
+     "D1C": "1",
+     "D1N": "Brasil",
+     "D2C": "2266",
+     "D2N": "IPCA - Número-índice (base: dezembro de 1993 = 100)",
+     "D3C": "202608",
+     "D3N": "agosto 2026"
+    },
+    {
+     "NC": "1",
+     "NN": "Brasil",
+     "MC": "30",
+     "MN": "Número-índice",
+     "V": "7695.8200000000000",
+     "D1C": "1",
+     "D1N": "Brasil",
+     "D2C": "2266",
+     "D2N": "IPCA - Número-índice (base: dezembro de 1993 = 100)",
+     "D3C": "202609",
+     "D3N": "setembro 2026"
+    },
+    {
+     "NC": "1",
+     "NN": "Brasil",
+     "MC": "30",
+     "MN": "Número-índice",
+     "V": "7706.5900000000000",
+     "D1C": "1",
+     "D1N": "Brasil",
+     "D2C": "2266",
+     "D2N": "IPCA - Número-índice (base: dezembro de 1993 = 100)",
+     "D3C": "202610",
+     "D3N": "outubro 2026"
+    }
+   ]
+  }
+ ]
+}
