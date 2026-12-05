@@ -46,5 +46,10 @@ jobs:
       - name: Navegador para os testes do painel
         run: python -m playwright install --with-deps chromium
 
+      - name: axe-core do teste de acessibilidade (versão e hash travados no package-lock.json)
+        run: npm ci --ignore-scripts --no-audit --no-fund
+
       - name: Testes
+        env:
+          RAIOX_EXIGIR_AXE: "1"
         run: python -m pytest

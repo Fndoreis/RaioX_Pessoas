@@ -1,0 +1,8 @@
+{
+  "name": "raiox-pessoas-testes",
+  "private": true,
+  "description": "Só para os testes: o axe-core do A11Y (TESTS). O painel não usa pacotes do npm.",
+  "devDependencies": {
+    "axe-core": "4.14.1"
+  }
+}
