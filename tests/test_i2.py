@@ -352,3 +352,12 @@ def test_disponibilidade_das_fontes_de_arquivo(cfg):
     assert d["A7"]["ultima"] == "2026-09" and not d["A7"]["disponivel"]
     assert d["A8"]["ultima"] == "2026-10" and d["A8"]["disponivel"]
     assert d["A9"]["disponivel"]
+
+
+def test_tesouro_avisa_arquivo_anual_desatualizado():
+    rec = {2021: {"url": "u", "modificado": "2026-05-03"}, 2025: {"url": "u", "modificado": "2026-12-05"},
+           2026: {"url": "u", "modificado": "2026-11-20"}}
+    assert tesouro.desatualizados(rec) == [{"ano": 2021, "modificado": "2026-05-03"}]
+    t = {**_agregar_td(), "arquivos_desatualizados": tesouro.desatualizados(rec)}
+    _, _, alertas = ciclo.recortes({"tesouro": t}, "2026-12", {"fontes": {}})
+    assert [(a["id"], a["tipo"]) for a in alertas][0] == ("A7", "fonte_desatualizada")

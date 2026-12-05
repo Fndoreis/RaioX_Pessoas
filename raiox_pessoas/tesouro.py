@@ -234,6 +234,22 @@ def ref_publicada(rec: dict[int, dict]) -> str:
     return ant(max(r["modificado"] for r in rec.values())[:7], 1)
 
 
+DIAS_DESATUALIZADO = 20
+
+
+def desatualizados(rec: dict[int, dict]) -> list[dict]:
+    """Arquivos anuais atualizados mais de DIAS_DESATUALIZADO dias antes do mais novo.
+
+    Visto em 05/12/2026: o arquivo de 2021 estava com data de 03/05/2026 e os demais, de 05/12/2026.
+    Os investidores desse ano entram com a situação daquela data.
+    """
+    from datetime import date
+
+    mais_novo = max(date.fromisoformat(r["modificado"]) for r in rec.values())
+    return [{"ano": a, "modificado": r["modificado"]} for a, r in sorted(rec.items())
+            if (mais_novo - date.fromisoformat(r["modificado"])).days > DIAS_DESATUALIZADO]
+
+
 def coletar(cliente: Cliente, pasta: Path) -> dict:
     rec = recursos(cliente)
     ref = ref_publicada(rec)
@@ -244,4 +260,5 @@ def coletar(cliente: Cliente, pasta: Path) -> dict:
     out = agregar_em_fluxo(sorted(rec), obter, ref)
     if out["max_adesao"] < ref:  # o catálogo foi atualizado, mas os dados não avançaram
         out["ref"], out["novos_no_mes"] = out["max_adesao"], None
+    out["arquivos_desatualizados"] = desatualizados(rec)
     return out

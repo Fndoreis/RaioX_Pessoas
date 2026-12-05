@@ -37,7 +37,7 @@
 |---|---|---|
 | I0 — Fundação | **Em andamento**: T0.1–T0.3 no `main` (PR #1, CI verde). Pendentes do sócio: T0.4 (Cloudflare Pages + Access) e T0.5 (proteção do `main`) | DEC-038; workflow `testes` |
 | I1 — Coleta do BCB e do IPCA | **Concluído**: T1.1–T1.4 mesclados no `main` (PR #2). Ciclo de 2026-12 rodado no GitHub Actions pelo botão em 05/12/2026, com sucesso (TESTS 6) | DEC-039; `raiox_pessoas/ciclo.py`; workflows `ciclo-mensal` e `contratos` |
-| I2 — Demais fontes automáticas | **Em andamento**: T2.1–T2.4 no ramo `i2-demais-fontes` (PR). Falta T2.5 (tempo do ciclo completo no Actions, depois do merge). Critério de "ativo" do Tesouro confirmado pelo sócio (DEC-040 a) | DEC-040; `raiox_pessoas/scr.py`, `cvm.py`, `tesouro.py`, `ibge.py` |
+| I2 — Demais fontes automáticas | **Concluído**: T2.1–T2.4 mesclados no `main` (PRs #4 e #5). T2.5: ciclo completo no Actions em 29 min 28 s (TESTS 6). Critério de "ativo" do Tesouro confirmado pelo sócio (DEC-040 a) | DEC-040; `raiox_pessoas/scr.py`, `cvm.py`, `tesouro.py`, `ibge.py` |
 | I3 a I7 | Pendentes | PLAN.md |
 
 ## Artefatos

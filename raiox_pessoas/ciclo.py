@@ -257,6 +257,11 @@ def recortes(arquivos: dict, mes: str, cfg: dict) -> tuple[dict, dict, list]:
     a, t = arquivos.get("adultos"), arquivos.get("tesouro")
     if a:
         por_uf["ADULTOS"] = {"ano": a["ano"], "unidade": a["unidade"], "valores": a["valores"]}
+    if t and t.get("arquivos_desatualizados"):
+        anos = ", ".join(f"{x['ano']} ({x['modificado']})" for x in t["arquivos_desatualizados"])
+        alertas.append({"id": "A7", "tipo": "fonte_desatualizada",
+                        "detalhe": f"arquivos do Tesouro sem atualização recente: {anos}; "
+                                   "esses investidores entram com a situação daquela data"})
     if t:
         perfis = {u: tesouro.perfil(t["por_uf"][u]) for u in UFS}
         br = tesouro.perfil(t["ativos"])
