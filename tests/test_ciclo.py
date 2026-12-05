@@ -87,7 +87,11 @@ def _gravadas():
 
 
 def test_ciclo_com_respostas_gravadas_e_reprodutivel(cfg):
-    """I-CIC: mesmo insumo, mesmo fatos.json, e o fatos.json segue o contrato (RNF02)."""
+    """I-CIC: mesmo insumo, mesmo fatos.json, e o fatos.json segue o contrato (RNF02).
+
+    As respostas gravadas são as das APIs (SGS e SIDRA). Os arquivos grandes do I2 (SCR.data, CVM,
+    Tesouro) não estão gravados: aqui saem indisponíveis; o ciclo com eles está em tests/test_i2.py.
+    """
     a = ciclo.rodar(ciclo.Reprodutor(_gravadas()), "2026-12", cfg, AGORA)
     b = ciclo.rodar(ciclo.Reprodutor(_gravadas()), "2026-12", cfg, AGORA)
     assert json.dumps(a, sort_keys=True) == json.dumps(b, sort_keys=True)
@@ -99,7 +103,10 @@ def test_ciclo_com_respostas_gravadas_e_reprodutivel(cfg):
     assert fatos["A5"]["base_ipca"] == "2026-10" and round(fatos["A5"]["valor"], 2) == 4.72
     assert round(fatos["A6"]["valor"], 2) == 1.01
     assert (fatos["A10"]["valor"], fatos["A10"]["estado"]) == (4.63, "defasado")
-    assert [x["tipo"] for x in a[1]["alertas"]] == ["defasado"]
+    assert (fatos["A9"]["valor"], fatos["A9"]["ref"], fatos["A9"]["ref_inicio"]) == (3812.0, "2026-10", "2026-08")
+    assert a[0]["por_uf"]["ADULTOS"]["ano"] == 2025
+    assert [(x["tipo"], x["id"]) for x in a[1]["alertas"] if x["tipo"] != "erro_de_fonte"] == [
+        ("defasado", "A10"), ("fonte_indisponivel", "A7"), ("fonte_indisponivel", "A8")]
 
 
 def test_uma_fonte_fora_do_ar_nao_derruba_o_ciclo(cfg):
@@ -107,7 +114,8 @@ def test_uma_fonte_fora_do_ar_nao_derruba_o_ciclo(cfg):
     gravadas = [r for r in _gravadas() if "apisidra" not in r["url"]]
     fatos, checagem, _ = ciclo.rodar(ciclo.Reprodutor(gravadas), "2026-12", cfg, AGORA)
     estados = {f["id"]: f["estado"] for f in fatos["fatos"]}
-    assert estados == {"A1": "ok", "A2": "ok", "A3": "ok", "A5": "indisponivel", "A6": "indisponivel", "A10": "indisponivel"}
+    assert estados == {"A1": "ok", "A2": "ok", "A3": "ok", "A5": "indisponivel", "A6": "indisponivel", "A10": "indisponivel",
+                       "A7": "indisponivel", "A8": "indisponivel", "A9": "indisponivel"}
     assert any(a["tipo"] == "erro_de_fonte" for a in checagem["alertas"])
 
 
@@ -126,15 +134,24 @@ class Ultimos:
             if self.sidra is None:
                 raise F.ErroFonte("fora do ar")
             return [{"V": "Valor"}, {"V": "1", "D2C": "2266", "D3C": self.sidra.replace("-", "")}]
+        if "bcdata.sgs." not in url:
+            raise F.ErroFonte("fora do ar")
         cod = int(url.split("bcdata.sgs.")[1].split("/")[0])
         a, m = self.sgs[cod].split("-")
         return [{"data": f"01/{m}/{a}", "valor": "1"}]
+
+    def baixar(self, url, destino, limite_bytes=0):
+        raise F.ErroFonte("fora do ar")
+
+    def cauda(self, url, n=0):
+        raise F.ErroFonte("fora do ar")
 
 
 def test_disponibilidade(cfg):
     sgs = {29037: "2026-09", 29035: "2026-09", 21084: "2026-10", 20541: "2026-10", 7836: "2026-11"}
     d = ciclo.disponibilidade(Ultimos(sgs, "2026-10"), "2026-12", cfg)
-    assert {k: v["disponivel"] for k, v in d.items()} == {"A1": True, "A2": True, "A3": True, "A5": True, "A6": True, "A10": False}
+    assert {k: v["disponivel"] for k, v in d.items()} == {"A1": True, "A2": True, "A3": True, "A5": True, "A6": True, "A10": False,
+                                                       "A7": False, "A8": False, "A9": True, "A4": False}
     assert d["A6"]["ultima"] == "2026-10"  # limitado pelo IPCA
     d = ciclo.disponibilidade(Ultimos(sgs, None), "2026-12", cfg)
     assert not d["A5"]["disponivel"] and d["A5"]["ultima"] is None

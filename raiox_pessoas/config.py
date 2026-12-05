@@ -117,13 +117,19 @@ def _validar_fontes(fon: dict, ind: dict) -> None:
             raise ErroConfig(f"fontes.yaml coleta {iid}: 'codigo' do SGS")
         if c["fonte"] == "IBGE_SIDRA" and not (isinstance(c.get("tabela"), int) and isinstance(c.get("variavel"), int)):
             raise ErroConfig(f"fontes.yaml coleta {iid}: 'tabela' e 'variavel' do SIDRA")
-        if c["fonte"] not in ("BCB_SGS", "IBGE_SIDRA"):
+        if c["fonte"] not in ("BCB_SGS", "IBGE_SIDRA", "TESOURO_TD", "CVM_PERFIL"):
             raise ErroConfig(f"fontes.yaml coleta {iid}: fonte '{c['fonte']}' sem coletor")
+        if c.get("serie_minima", 2) not in (1, 2):
+            raise ErroConfig(f"fontes.yaml coleta {iid}: serie_minima é 1 ou 2")
         if c["var"] not in ("%", "p.p.") or c["unidade"] not in ind["unidades"]:
             raise ErroConfig(f"fontes.yaml coleta {iid}: unidade ou var inválida")
         lo, hi = c["faixa"]
         if not lo < hi or c["variacao_maxima"] <= 0 or not 0 <= c["defasagem"] <= 12:
             raise ErroConfig(f"fontes.yaml coleta {iid}: faixa, variacao_maxima ou defasagem inválida")
+    rec = fon.get("recortes", {})
+    for chave in ("A4", "ADULTOS"):
+        if chave in rec and not 0 <= rec[chave].get("defasagem", -1) <= 24:
+            raise ErroConfig(f"fontes.yaml recortes {chave}: defasagem inválida")
     if fon.get("coleta") and not fon.get("ipca_indice"):
         raise ErroConfig("fontes.yaml: falta 'ipca_indice' para a deflação")
     if not fon.get("dominios_proibidos"):

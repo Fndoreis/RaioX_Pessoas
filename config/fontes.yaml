@@ -32,7 +32,7 @@ fontes:
       A10: [1737]
     licenca: dados abertos IBGE
 
-# Coleta do I1, por indicador (T1.1–T1.4).
+# Coleta por indicador (I1: T1.1–T1.4; I2: T2.2–T2.4).
 # defasagem: meses entre o mês da edição e a referência esperada (ARQUITETURA 9.4). [I] Medida em
 #   05/12/2026: 29037 e 29035 saem um mês depois das outras séries do SGS; o IPCA, um mês depois.
 # faixa: valores plausíveis (RN04). Fora dela, o fato sai "indisponivel" e a checagem avisa.
@@ -47,6 +47,20 @@ coleta:
   A5: {fonte: BCB_SGS, codigo: 20541, unidade: "R$ trilhões", escala: 1.0e-6, deflacionar: true, var: "%", defasagem: 2, faixa: [0.5, 20], variacao_maxima: 3}
   A6: {fonte: BCB_SGS, codigo: 7836, unidade: "R$ trilhões", escala: 1.0e-6, deflacionar: true, var: "%", defasagem: 2, faixa: [0.2, 5], variacao_maxima: 3}
   A10: {fonte: IBGE_SIDRA, tabela: 1737, variavel: 2265, unidade: "%", var: "p.p.", defasagem: 1, faixa: [-10, 50], variacao_maxima: 1.0}
+  # I2 (T2.2–T2.4). Medido em 05/12/2026: Tesouro com dados até set/2026 (catálogo de 07/10); CVM com
+  #   set/2026 completo e out/2026 ainda chegando; PNAD 6390 até ago–out/2026.
+  # A7: a base do Tesouro é um retrato do cadastro, sem histórico: a série cresce edição a edição (DEC-040).
+  A7: {fonte: TESOURO_TD, unidade: "milhões", escala: 1.0e-6, var: "%", defasagem: 2, faixa: [0.3, 30], variacao_maxima: 5, serie_minima: 1}
+  # A8: soma de cotistas PF varejo e private de todas as classes (posições, não pessoas).
+  A8: {fonte: CVM_PERFIL, unidade: "milhões", escala: 1.0e-6, var: "%", defasagem: 2, faixa: [1, 100], variacao_maxima: 5}
+  # A9: trimestre móvel; a variação é a do IBGE sobre o mesmo trimestre do ano anterior (variável 8837).
+  A9: {fonte: IBGE_SIDRA, tabela: 6390, variavel: 5933, var_12m: 8837, janela: 3, unidade: "R$", var: "%", defasagem: 2, faixa: [500, 20000], variacao_maxima: 10}
+
+# Recortes sem número do mês (vão para por_uf e por_renda de fatos.json).
+# A4: SCR.data, inadimplência PF por UF e faixa de renda. ADULTOS: SIDRA 6407, 18 anos ou mais (anual).
+recortes:
+  A4: {fonte: BCB_SCR, defasagem: 2}
+  ADULTOS: {fonte: IBGE_SIDRA, tabela: 6407, defasagem: 24}
 
 # Número-índice do IPCA, usado na deflação (SIDRA 1737, variável 2266).
 ipca_indice: {tabela: 1737, variavel: 2266}

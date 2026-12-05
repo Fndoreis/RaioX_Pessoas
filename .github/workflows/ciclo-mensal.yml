@@ -1,7 +1,7 @@
 # Ciclo do mês (PLAN T1.3, T1.4; ARQUITETURA 5 e 9.4).
 # - Do dia 10 ao 28, em dia útil: rodada leve; o ciclo só roda quando todas as fontes chegaram.
 # - Botão (workflow_dispatch): roda o ciclo do mês pedido, mesmo com fonte atrasada.
-# I1: o resultado sai como artefato. Gravar em edicoes/ entra com a prévia e a publicação (I4–I6).
+# I1/I2: o resultado sai como artefato (sem microdados: só agregados, RN10). Gravar em edicoes/ entra com a prévia e a publicação (I4–I6).
 name: ciclo-mensal
 
 on:
@@ -24,7 +24,7 @@ concurrency:
 jobs:
   ciclo:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 90  # o Tesouro baixa e lê ~900 MB (T2.5: medir; acima de 60 min, rever)
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -45,7 +45,11 @@ jobs:
         if: github.event_name == 'workflow_dispatch'
         env:
           MES: ${{ inputs.mes }}
-        run: python -m raiox_pessoas ciclo --mes "$MES" --saida saida
+        run: /usr/bin/time -v -o tempo.txt python -m raiox_pessoas ciclo --mes "$MES" --saida saida
+
+      - name: Tempo e memória do ciclo (T2.5)
+        if: always() && github.event_name == 'workflow_dispatch'
+        run: grep -E "Elapsed|Maximum resident" tempo.txt || true
 
       - name: Resultado como artefato
         if: always()
