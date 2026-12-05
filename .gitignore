@@ -10,3 +10,4 @@ __pycache__/
 
 # Pacotes gerados para transferência (o conteúdo já está no git)
 pacote/
+.venv/

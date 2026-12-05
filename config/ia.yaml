@@ -1,0 +1,19 @@
+# IA em produção (ARQUITETURA, seção 6; DEC-013, DEC-033). Usada a partir do I5.
+modelo: claude-opus-5-5
+esforco: medium
+ferramentas: false
+web: false
+
+# Teto mensal em reais (RN11). A chamada não acontece se o acumulado + o pior caso passar dele.
+teto_brl: 50
+
+# Preço por milhão de tokens, em US$ (ARQUITETURA 8.2).
+preco_usd_por_milhao:
+  entrada: 4
+  saida: 20
+
+# Câmbio usado para converter o custo em reais. PROVISÓRIO: valor da estimativa do planejamento.
+# O sócio atualiza o valor e a data antes do I5.
+cambio_brl_por_usd: 5.7
+cambio_data: "2026-12-02"
+cambio_provisorio: true

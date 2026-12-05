@@ -29,7 +29,14 @@
 | 7 — Plano de execução e testes | Concluída: PLAN.md (8 incrementos, rastreabilidade) e TESTS.md (estratégia, DoD, QA, UX, auditoria OpenAI) |
 | 8 — Autoverificação | Concluída: CONFORMIDADE.md (textos desatualizados corrigidos no SPEC v0.8 e na ARQUITETURA v0.4) |
 | 9 — Revisão independente | Não aplicável (Padrão) |
-| 10 — Aprovação e transferência | Plano aprovado em 02/12/2026 (DEC-035). Pacote `AF3_RaioX_PF_planejamento_v1.0_2026-12-02` gerado e disponibilizado; **transferência aguardando confirmação** do sócio ou do DEV. **Mudança depois da aprovação (DEC-036):** blocos Dívidas e Investimentos, protótipo v0.9, **aprovada** (DEC-037). Pacote `AF3_RaioX_PF_planejamento_v1.1_2026-12-02` gerado e disponibilizado (substitui o v1.0); **transferência aguardando confirmação** |
+| 10 — Aprovação e transferência | Plano aprovado em 02/12/2026 (DEC-035). Pacote `AF3_RaioX_PF_planejamento_v1.0_2026-12-02` gerado e disponibilizado; **transferência aguardando confirmação** do sócio ou do DEV. **Mudança depois da aprovação (DEC-036):** blocos Dívidas e Investimentos, protótipo v0.9, **aprovada** (DEC-037). Pacote `AF3_RaioX_PF_planejamento_v1.1_2026-12-02` gerado e disponibilizado (substitui o v1.0); **transferência confirmada** pelo AF3-DEV em 02/12/2026 |
+
+## Execução (AF3-DEV)
+
+| Incremento | Estado | Evidência |
+|---|---|---|
+| I0 — Fundação | **Em andamento**: T0.1, T0.2 e T0.3 feitas no ramo `i0-fundacao` (PR), com 57 testes verdes localmente. Pendentes do sócio: T0.4 (Cloudflare Pages + Access) e T0.5 (proteção do `main`) | DEC-038; `tests/`; workflow `testes` |
+| I1 a I7 | Pendentes | PLAN.md |
 
 ## Artefatos
 

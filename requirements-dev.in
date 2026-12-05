@@ -1,0 +1,5 @@
+# Dependências de desenvolvimento e CI
+-r requirements.in
+pytest
+ruff
+playwright

@@ -1,0 +1,47 @@
+# CI de todo push e PR (PLAN T0.2; TESTS, seção 1; ARQUITETURA 7.2).
+name: testes
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: testes-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  testes:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Dependências (com hash travado)
+        run: python -m pip install --require-hashes -r requirements-dev.txt
+
+      - name: Lint
+        run: python -m ruff check .
+
+      - name: Varredura de e-mail, segredo, domínio proibido e workflows
+        run: python -m raiox_pessoas varrer
+
+      - name: Validação de config/, edicoes/ e manual/anbima/
+        run: python -m raiox_pessoas validar
+
+      - name: Dados do painel em dia com edicoes/
+        run: python -m raiox_pessoas site --verificar
+
+      - name: Navegador para os testes do painel
+        run: python -m playwright install --with-deps chromium
+
+      - name: Testes
+        run: python -m pytest

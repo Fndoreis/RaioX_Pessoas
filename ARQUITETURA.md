@@ -1,7 +1,7 @@
 # ARQUITETURA — Raio-X PF (nome provisório), v1 interna
 
 > Etapa 6 (planejamento técnico e viabilidade) do AF3-Planejador. **Versão 0.5, 02/12/2026**: blocos Dívidas e Investimentos (DEC-036). A captação manual da poupança sai (seção 3.1) e o total investido da ANBIMA vira número do mês, sem mudança de arquitetura, custo ou risco. Antes, versão 0.4, 02/12/2026: ajustes da autoverificação (Etapa 8): ANBIMA pelo comando local do PLAN.md, workflow `anbima` retirado, textos de "repositório privado" corrigidos. Antes, versão 0.3, 02/12/2026: repositório **público** (DEC-032), sem e-mails nos arquivos, aviso de versão de teste no painel, planilhas da ANBIMA fora do git por ora. Antes, versão 0.2, 30/11/2026: achados do parecer de Arquitetura e Segurança tratados (seção 11). Antes, versão 0.1: primeira proposta.
-> Base: [SPEC.md](SPEC.md) v0.7, protótipo v0.7 aprovado (DEC-030), [DECISOES.md](DECISOES.md) e [planejamento.md](planejamento.md).
+> Base: [SPEC.md](SPEC.md) v0.9, protótipo v0.9 aprovado (DEC-037), [DECISOES.md](DECISOES.md) e [planejamento.md](planejamento.md).
 > Legenda: **[F]** fato verificado (com a fonte e a data), **[I]** interpretação a conferir no desenvolvimento, **[P]** padrão do Planejador, contestável.
 
 ## 1. Resumo
@@ -224,7 +224,7 @@ O desenvolvimento usa as assinaturas atuais (DEC-013). Se o 1º ciclo completo p
  "por_uf":{"A4":{"SP":{"valor":5.1,"unidade":"%","ref":"2026-09"}}}}
 ```
 
-`estado` pode ser `ok`, `defasado` ou `indisponivel`. Não há texto livre.
+`estado` pode ser `ok`, `defasado` ou `indisponivel`. Não há texto livre. O contrato detalhado no I0 (`serie`, `var`, `ref_inicio`, `por_renda`, `por_uf`) está em `raiox_pessoas/edicao.py` e é testado em `tests/test_edicao.py` (DEC-038).
 
 ### 9.2 `manual/AAAA-MM.json`
 

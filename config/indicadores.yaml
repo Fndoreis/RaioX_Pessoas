@@ -1,0 +1,61 @@
+# Lista fechada de indicadores e como o painel os mostra (SPEC, seção 3; protótipo v0.9).
+# fatos.json só pode usar estes ids. Nada aqui é dado do mês: só nomes, fontes e formato.
+# natureza: R (registro administrativo), RP (registro privado), P (pesquisa por amostra).
+# formato: pct, brl_tri, milhoes, brl, pct_par (dois percentuais: este e o do id em "par").
+
+indicadores:
+  A1: {nome: "Dívida das famílias ÷ renda de 12 meses", bloco: dividas, natureza: R, fonte: "BCB, SGS 29037", freq: mensal, formato: pct, dec: 1}
+  A2: {nome: "da renda vai para pagar dívidas", bloco: dividas, natureza: R, fonte: "BCB, SGS 29035", freq: mensal, formato: pct, dec: 1, kpi: true}
+  A3: {nome: "Inadimplência das pessoas físicas", bloco: dividas, natureza: R, fonte: "BCB, SGS 21084", freq: mensal, formato: pct, dec: 1}
+  A4: {nome: "Inadimplência por faixa de renda", bloco: dividas, natureza: R, fonte: "BCB, SCR.data", freq: mensal, formato: pct, dec: 1}
+  A5: {nome: "Saldo de crédito às pessoas físicas", bloco: dividas, natureza: R, fonte: "BCB, SGS 20541", freq: mensal, formato: brl_tri, dec: 1}
+  A6:
+    nome: "Saldo da poupança, já descontada a inflação"
+    bloco: investimentos
+    natureza: R
+    fonte: "BCB, SGS 7836 e IPCA"
+    freq: mensal
+    formato: brl_tri
+    dec: 2
+    nota: "Sai antes da ANBIMA e inclui toda a poupança, não só a das pessoas físicas. A poupança das pessoas físicas também aparece no total investido."
+  A7: {nome: "investidores ativos no Tesouro Direto", bloco: investimentos, natureza: R, fonte: "Tesouro Transparente", freq: mensal, formato: milhoes, dec: 2, kpi: true}
+  A8: {nome: "Cotistas PF em fundos", bloco: investimentos, natureza: R, fonte: "CVM, Perfil Mensal", freq: mensal, formato: milhoes, dec: 1, nota: "Série afetada pela Resolução CVM 175."}
+  A9: {nome: "Renda média do trabalho (real)", bloco: contexto, natureza: P, fonte: "IBGE, PNAD Contínua", freq: mensal, formato: brl, dec: 0, campo: "n≈210 mil domicílios"}
+  A10: {nome: "Inflação em 12 meses (IPCA)", bloco: contexto, natureza: R, fonte: "IBGE, SIDRA", freq: mensal, formato: pct, dec: 1}
+  M1:
+    nome: "Famílias endividadas · em atraso (CNC)"
+    bloco: dividas
+    natureza: P
+    fonte: "CNC, PEIC"
+    freq: mensal
+    manual: true
+    formato: pct_par
+    par: M1_ATRASO
+    dec: 0
+    dec_var: 0
+    campo: "n≈18 mil, capitais"
+    def: '"Endividada" = qualquer dívida, inclusive cartão pago em dia.'
+  M1_ATRASO: {nome: "Famílias com contas em atraso (CNC)", bloco: dividas, natureza: P, fonte: "CNC, PEIC", freq: mensal, manual: true, formato: pct, dec: 0}
+  M2: {nome: "Adultos com nome negativado", bloco: dividas, natureza: RP, fonte: "Serasa, Mapa da Inadimplência", freq: mensal, manual: true, formato: pct, dec: 1}
+  M3: {nome: "Investidores PF na B3", bloco: investimentos, natureza: R, fonte: "B3, digitado à mão", freq: trimestral, manual: true, formato: milhoes, dec: 1}
+  M4: {nome: "Investido pelas pessoas físicas (varejo e private)", bloco: investimentos, natureza: R, fonte: "ANBIMA, Estatísticas de Varejo e de Private", freq: mensal, manual: true, formato: brl_tri, dec: 2, kpi: true}
+  M5: {nome: "Sem reserva de emergência", bloco: investimentos, natureza: P, fonte: "ANBIMA, Raio X do Investidor", freq: anual, manual: true, formato: pct, dec: 0, campo: "n=5.832"}
+  M6: {nome: "Pessoas em endividamento de risco", bloco: dividas, natureza: R, fonte: "BCB, REF", freq: semestral, manual: true, formato: milhoes, dec: 1}
+
+# Recortes por UF (aba Por estado)
+por_uf:
+  A4: {nome: "Inadimplência", rotulo: "Inadimplência das pessoas físicas (%)", fonte: "BCB, SCR.data", natureza: R, unidade: "%"}
+  A7_POR_MIL: {nome: "Investidores no Tesouro", rotulo: "Investidores ativos no Tesouro Direto por mil adultos", fonte: "Tesouro Transparente (investidores) e IBGE (adultos)", natureza: R, unidade: "por mil adultos"}
+  M2: {nome: "Nome negativado", rotulo: "Adultos com nome negativado (%) — Serasa, digitado à mão", fonte: "Serasa, Mapa da Inadimplência", natureza: RP, unidade: "%", manual: true}
+
+faixas_renda:
+  - {id: ate_1, nome: "até 1 salário mínimo"}
+  - {id: de_1_a_2, nome: "1 a 2 salários"}
+  - {id: de_2_a_5, nome: "2 a 5 salários"}
+  - {id: de_5_a_10, nome: "5 a 10 salários"}
+  - {id: de_10_a_20, nome: "10 a 20 salários"}
+  - {id: acima_20, nome: "acima de 20"}
+
+faixas_idade: ["até 24", "25–34", "35–44", "45–59", "60+"]
+
+unidades: ["%", "p.p.", "R$", "R$ trilhões", "milhões", "milhões de pessoas", "por mil adultos", "milhões de adultos"]

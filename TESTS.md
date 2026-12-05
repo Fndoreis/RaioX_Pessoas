@@ -120,3 +120,10 @@ Um incremento está pronto quando suas tarefas estão prontas e o critério "Pro
 - **UX** (contexto separado) ao fim do I4, comparando o painel real com o protótipo v0.9 aprovado.
 - **Auditoria independente por OpenAI** (DEC-006) antes da 1ª edição interna (T7.3). O fornecedor é diferente do executor (Anthropic). Recebe SPEC, ARQUITETURA, PLAN, TESTS, o código e os resultados dos testes.
 - Achados altos bloqueiam a 1ª edição; os médios entram como tarefas com prazo.
+
+## 6. Resultados registrados
+
+| Data | Incremento | Ambiente | Resultado |
+|---|---|---|---|
+| 03/12/2026 | I0 (T0.1–T0.3) | Local, Windows, Python 3.12.1, Chromium do Playwright | `ruff` sem achados; `varrer` sem achados (S-SEG, S-B3, S-WF); `validar` ok; `site --verificar` ok; **pytest: 57 passaram, 0 falharam**. Inclui E2E do painel em desktop e a 375 px (parte do E2E-PAI). O A11Y com axe-core fica para o I4 (DEC-038). No GitHub Actions, a 1ª rodada falhou num caso real: a 375 px a Visão geral estourava a tela (407 px) com a fonte reserva do Linux |
+| 03/12/2026 | I0, correção (commit cca5446) | Local | Grade dos números do mês com `minmax(0,1fr)` e topo do cartão com quebra de linha. Novo caso com fonte larga, que reproduzia o erro também no Windows. **61 passaram, 0 falharam** |
