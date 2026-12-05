@@ -3,3 +3,4 @@ pyyaml
 requests
 openpyxl
 defusedxml
+anthropic  # I5: SDK oficial da Anthropic (DEC-046)

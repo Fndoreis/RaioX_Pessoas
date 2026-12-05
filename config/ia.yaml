@@ -3,6 +3,16 @@ modelo: claude-opus-5-5
 esforco: medium
 ferramentas: false
 web: false
+# Recusa por segurança: a própria API refaz o pedido no modelo reserva que ela escolher (fallbacks "default").
+fallbacks: default
+
+# Limite de saída de cada chamada (tokens, contando o pensamento). Entra no pior caso do teto.
+max_tokens:
+  conferencia: 4000
+  checagem: 8000
+  rascunho: 16000
+# Folga somada à contagem da entrada (instruções da saída estruturada que a contagem não vê).
+margem_entrada: 2000
 
 # Teto mensal em reais (RN11). A chamada não acontece se o acumulado + o pior caso passar dele.
 teto_brl: 50
@@ -11,6 +21,11 @@ teto_brl: 50
 preco_usd_por_milhao:
   entrada: 4
   saida: 20
+# Preço do modelo reserva, se a API usar um (o mais caro dos que ela pode escolher: Opus 4.8).
+# O pior caso conta as duas tentativas: a recusada e a do reserva.
+preco_fallback_usd_por_milhao:
+  entrada: 5
+  saida: 25
 
 # Câmbio usado para converter o custo em reais. PROVISÓRIO: valor da estimativa do planejamento.
 # O sócio atualiza o valor e a data antes do I5.
