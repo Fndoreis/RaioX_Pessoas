@@ -16,3 +16,6 @@ pacote/
 saida/
 .pytest_cache/
 .ruff_cache/
+
+# axe-core dos testes de acessibilidade (npm ci no CI)
+node_modules/

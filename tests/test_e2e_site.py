@@ -1,10 +1,11 @@
 """E2E-PAI, E2E-UF, U-CSV, S-XSS e parte do A11Y: o painel em site/ lendo os dados gerados de edicoes/.
 
-Desktop e 375 px. I0 (T0.3) e I4 (T4.1–T4.6). O A11Y com axe-core fica pendente (DEC-044).
+Desktop e 375 px. I0 (T0.3) e I4 (T4.1–T4.6). A11Y com axe-core desde a DEC-045.
 """
 
 import functools
 import http.server
+import os
 import threading
 from pathlib import Path
 
@@ -304,4 +305,30 @@ def test_a11y_alvos_de_44px_e_movimento_reduzido(navegador, url, aba):
     assert pequenos == []
     animadas = pag.evaluate("[...document.querySelectorAll('.linha-anim')].filter(e=>getComputedStyle(e).animationName!=='none').length")
     assert animadas == 0
+    pag.close()
+
+
+AXE = Path(__file__).resolve().parent.parent / "node_modules" / "axe-core" / "axe.min.js"
+
+
+@pytest.mark.parametrize("largura", [1280, 375], ids=["desktop", "375px"])
+@pytest.mark.parametrize("aba", ["#visao", "#dividas", "#investimentos", "#estado"])
+def test_a11y_axe_sem_violacoes_serias(navegador, url, aba, largura):
+    """A11Y (TESTS): axe-core com as regras WCAG 2.1 A e AA; violação séria ou crítica reprova.
+
+    O axe-core vem do npm (`npm ci`, DEC-045). Sem ele, o teste é pulado no computador local
+    e reprova no CI (RAIOX_EXIGIR_AXE=1).
+    """
+    if not AXE.exists():
+        if os.environ.get("RAIOX_EXIGIR_AXE") == "1":
+            pytest.fail("axe-core ausente: rode `npm ci`")
+        pytest.skip("axe-core ausente: rode `npm ci`")
+    pag, _ = _abrir(navegador, url, largura=largura, altura=900, hash_=aba)
+    pag.wait_for_timeout(1600)
+    pag.add_script_tag(path=str(AXE))
+    res = pag.evaluate("""a=>axe.run('#aba-'+a+', header, nav, footer',
+      {runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}})
+      .then(r=>r.violations.filter(v=>['serious','critical'].includes(v.impact))
+      .map(v=>v.id+': '+v.nodes.slice(0,3).map(n=>n.target.join(' ')).join(' | ')))""", aba[1:])
+    assert res == []
     pag.close()
