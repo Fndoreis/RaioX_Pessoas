@@ -272,27 +272,27 @@ footer{font-size:13px;line-height:19px;color:var(--cinza);border-top:1px solid v
   <section class="card">
     <div class="secao-cab"><h2>Dados manuais</h2><span class="muted">B3: só digitação; nenhum sistema ou IA acessa o site da B3.</span></div>
     <div style="overflow-x:auto"><table><thead><tr><th>ID</th><th>Indicador</th><th>Fonte</th><th>Frequência</th><th>Última ref.</th><th>Situação</th></tr></thead><tbody id="tab-manuais"></tbody></table></div>
+    <p class="muted" style="margin:8px 0 0">A ANBIMA (M4) não é digitada aqui: as planilhas são lidas no computador do sócio pelo comando <code>python -m raiox_pessoas anbima</code>.</p>
   </section>
   <section class="card">
     <h3>Novo valor</h3>
     <form class="f" id="form-manual" novalidate style="margin-top:10px">
       <label>Indicador<select id="f-ind"></select></label>
-      <label>Valor<input id="f-valor" value="5.912.000" inputmode="decimal"></label>
-      <label>Unidade<select><option>pessoas</option><option>%</option><option>R$ bilhões</option></select></label>
-      <label>Data de referência<input type="month" value="2026-12"></label>
-      <label>Nome da fonte<input value="B3, Perfil pessoa física"></label>
-      <label>Natureza<select id="f-nat"><option value="r">Registro administrativo</option><option value="rp">Registro privado</option><option value="p">Pesquisa por amostra</option></select></label>
-      <label id="l-campo" hidden>Período de campo<input placeholder="ex.: 05 a 20/01/2027"></label>
-      <label id="l-amostra" hidden>Tamanho da amostra<input inputmode="numeric"></label>
-      <label style="grid-column:1/-1">Link da fonte (obrigatório)<input id="f-link" placeholder="https://..." aria-describedby="erro-link"><span class="erro" id="erro-link" hidden>Informe o link da fonte (https://). Sem link, o valor não é conferido nem salvo.</span></label>
-      <div class="acoes" style="grid-column:1/-1"><button class="btn" type="submit">Conferir com a IA</button></div>
+      <label>Mês da edição<input id="f-mes" type="month" required></label>
+      <label><span id="l-valor-t">Valor</span><input id="f-valor" inputmode="decimal" aria-describedby="erro-valor" autocomplete="off"><span class="erro" id="erro-valor" hidden>Informe um número (use vírgula ou ponto).</span></label>
+      <label id="l-par" hidden>Famílias com contas em atraso (%)<input id="f-par" inputmode="decimal" autocomplete="off"></label>
+      <label>Unidade<input id="f-unid" readonly></label>
+      <label>Data de referência<input id="f-ref" type="month" aria-describedby="erro-ref"><span class="erro" id="erro-ref" hidden>Informe o mês de referência, no máximo o mês da edição.</span></label>
+      <label>Nome da fonte<input id="f-fonte" maxlength="200" aria-describedby="erro-fonte"><span class="erro" id="erro-fonte" hidden>Informe o nome da fonte.</span></label>
+      <label>Natureza<input id="f-nat" readonly></label>
+      <label id="l-campo" hidden>Período de campo<input id="f-campo" maxlength="200" placeholder="ex.: 05 a 20/01/2027" aria-describedby="erro-campo"><span class="erro" id="erro-campo" hidden>Pesquisa: informe o período de campo.</span></label>
+      <label id="l-amostra" hidden>Tamanho da amostra<input id="f-amostra" inputmode="numeric" aria-describedby="erro-amostra"><span class="erro" id="erro-amostra" hidden>Pesquisa: informe a amostra (número inteiro).</span></label>
+      <label style="grid-column:1/-1">Link da fonte (obrigatório)<input id="f-link" placeholder="https://..." aria-describedby="erro-link" autocomplete="off"><span class="erro" id="erro-link" hidden>Informe o link da fonte (https://). Sem link, o valor não é salvo.</span></label>
+      <label id="l-tabela" hidden style="grid-column:1/-1">Tabela por UF, idade e gênero (cole o CSV: recorte,categoria,valor)<textarea id="f-tabela" rows="6" placeholder="recorte,categoria,valor&#10;uf,SP,45.9&#10;idade,25–34,38.2&#10;genero,feminino,50.5"></textarea></label>
+      <div class="acoes" style="grid-column:1/-1"><button class="btn" type="submit" id="m-enviar">Salvar</button></div>
     </form>
-    <div id="conf-ia" hidden tabindex="-1" style="margin-top:12px">
-      <span class="selo-ia">CONFERÊNCIA DA IA — usa só o que você digitou e o histórico</span>
-      <ul class="chk" style="margin-top:8px"><li class="alerta"><div><span>!</span><span>Variação de +0,5% no trimestre, abaixo da média dos últimos 4 trimestres (+3,1%). Confira se é o mesmo recorte.</span></div></li><li class="ok"><div><span>✓</span><span>Unidade e ordem de grandeza coerentes.</span></div></li></ul>
-      <div class="acoes" style="margin-top:8px"><button class="btn" type="button" id="m-salvar">Salvar</button><button class="btn sec" type="button" id="m-corrigir">Corrigir</button><button class="btn sec" type="button" id="m-pedir">Salvar e pedir checagem a outro sócio</button></div>
-      <p class="muted" id="msg-manual" aria-live="polite"></p>
-    </div>
+    <p class="muted" id="msg-manual" aria-live="polite" style="margin:8px 0 0"></p>
+    <p class="muted" style="margin:4px 0 0">O valor é conferido de novo no servidor (link de domínio permitido, faixa plausível, categorias do M2) e gravado em <code>manual/</code> pelo workflow <code>dados-manuais</code>, com o seu apelido. A conferência pela IA entra num incremento seguinte.</p>
   </section>
 </main>
 
@@ -786,14 +786,51 @@ document.getElementById('chk-video').onchange=e=>{st.videoOk=e.target.checked;re
 renderPrevia();
 
 // ================= manuais =================
-const MAN=[['M1','Famílias endividadas e em atraso','CNC, PEIC','mensal','jan/2027',0],['M2','Negativados por UF, idade, gênero','Serasa','mensal','jan/2027',0],['M3','Investidores PF na B3','B3','trimestral','dez/2026',0],['M4','Investimentos das PF por produto, segmento e região (planilhas)','ANBIMA, Varejo e Private','mensal','set/2026',0],['M5','% sem reserva de emergência','ANBIMA Raio X','anual','nov–dez/2025',1],['M6','Endividamento de risco','BCB, REF','semestral','jun/2026',1]];
-document.getElementById('tab-manuais').innerHTML=MAN.map(r=>`<tr>${r.slice(0,5).map(c=>`<td>${c}</td>`).join('')}<td>${r[5]?'<b style="color:#a3241a">Acima do limite: conferir edição nova</b>':'Em dia'}</td></tr>`).join('');
-document.getElementById('f-ind').innerHTML=MAN.map(r=>`<option ${r[0]==='M3'?'selected':''}>${r[0]} · ${r[1]}</option>`).join('');
-const fNat=document.getElementById('f-nat');fNat.onchange=()=>{const p=fNat.value==='p';document.getElementById('l-campo').hidden=!p;document.getElementById('l-amostra').hidden=!p};
-document.getElementById('form-manual').onsubmit=e=>{e.preventDefault();const li=document.getElementById('f-link'),ok=/^https?:\/\/\S+/.test(li.value.trim());li.setAttribute('aria-invalid',!ok);document.getElementById('erro-link').hidden=ok;if(!ok){li.focus();return}const c=document.getElementById('conf-ia');c.hidden=false;c.focus()};
-document.getElementById('m-salvar').onclick=()=>document.getElementById('msg-manual').textContent='Salvo em 10/03/2027 por Sócio 1 (fictício).';
-document.getElementById('m-corrigir').onclick=()=>{document.getElementById('conf-ia').hidden=true;document.getElementById('f-valor').focus()};
-document.getElementById('m-pedir').onclick=()=>document.getElementById('msg-manual').textContent='Salvo. Checagem pedida a Sócio 2 (fictício); aparece como alerta na prévia até ser respondida.';
+// Situação de cada indicador manual (RAIOX.manual: último registro digitado) e o formulário, que envia a /api/manual.
+const MANS=['M1','M2','M3','M5','M6'],MREG=RAIOX.manual||{},MCFG=RAIOX.manuais||{};
+const hoje=new Date(),MES_ATUAL=hoje.getFullYear()+'-'+String(hoje.getMonth()+1).padStart(2,'0');
+const meses=(a,b)=>{const[y1,m1]=a.split('-').map(Number),[y2,m2]=b.split('-').map(Number);return(y1-y2)*12+m1-m2};
+function linhaManual(id){const c=CAT[id],r=MREG[id];
+ const fonte=r?`<a href="${encodeURI(r.link)}" rel="noopener noreferrer" target="_blank">${esc(r.fonte_nome)}</a>`:esc(c.fonte);
+ if(id==='M4'){const ref=ANBIMA?rot(ANBIMA.ref):'—';return [id,c.nome,esc(c.fonte),c.freq,ref,ANBIMA?'Lido das planilhas':'<b style="color:#a3241a">Sem planilha</b>']}
+ if(!r)return [id,c.nome,fonte,c.freq,'—','<b style="color:#a3241a">Nunca digitado</b>'];
+ const a=meses(MES_ATUAL,r.ref),lim=(MCFG[id]||{}).defasagem_max??LIM[c.freq];
+ return [id,c.nome,fonte,c.freq,rot(r.ref),a>lim?`<b style="color:#a3241a">Sem atualização há ${a} meses: conferir edição nova</b>`:`Em dia · por ${esc(RAIOX.socios[r.autor]||r.autor)} em ${r.data.split('-').reverse().join('/')}`]}
+function esc(t){return String(t??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}
+function pintarManuais(){document.getElementById('tab-manuais').innerHTML=[...MANS.slice(0,2),'M3','M4','M5','M6'].map(id=>`<tr>${linhaManual(id).map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}
+pintarManuais();
+const $m=id=>document.getElementById(id);
+$m('f-ind').innerHTML=MANS.map(id=>`<option value="${id}">${id} · ${esc(CAT[id].nome)}</option>`).join('');
+$m('f-mes').value=MES_ATUAL;
+function campoIndicador(){const id=$m('f-ind').value,c=CAT[id],p=c.natureza==='P',r=MREG[id];
+ $m('f-unid').value=(MCFG[id]||{}).unidade||'';$m('f-nat').value=NAT[NATC[c.natureza]];
+ $m('l-campo').hidden=!p;$m('l-amostra').hidden=!p;$m('l-par').hidden=!c.par;$m('l-tabela').hidden=!(MCFG[id]||{}).tabela;
+ $m('l-valor-t').textContent=c.par?'Famílias endividadas (%)':'Valor';
+ $m('f-fonte').value=r?r.fonte_nome:c.fonte;$m('f-link').value=r?r.link:'';$m('f-campo').value=r&&r.periodo_campo||'';$m('f-amostra').value=r&&r.amostra||'';
+ ['link','valor','ref','fonte','campo','amostra'].forEach(k=>marca(k,true));
+ $m('f-valor').value='';$m('f-par').value='';$m('f-ref').value='';$m('f-tabela').value='';$m('msg-manual').textContent=''}
+$m('f-ind').onchange=campoIndicador;campoIndicador();
+const numBR=t=>{t=String(t).trim().replace(/\s/g,'');if(t.includes(','))t=t.replace(/\./g,'').replace(',','.');return /^-?\d+(\.\d+)?$/.test(t)?Number(t):NaN};
+function marca(id,ok){const el=$m('f-'+id);el.setAttribute('aria-invalid',!ok);$m('erro-'+id).hidden=ok;return ok}
+function montarRegistros(){const id=$m('f-ind').value,c=CAT[id],p=c.natureza==='P',mes=$m('f-mes').value,ref=$m('f-ref').value;
+ const valor=numBR($m('f-valor').value),par=c.par?numBR($m('f-par').value):0,amostra=Number($m('f-amostra').value.replace(/\D/g,''));
+ const checa=[['link',/^https:\/\/[^\s/]+\.[^\s]+$/.test($m('f-link').value.trim())],['valor',Number.isFinite(valor)&&Number.isFinite(par)],
+  ['ref',/^\d{4}-\d{2}$/.test(ref)&&ref<=mes],['fonte',!!$m('f-fonte').value.trim()]];
+ if(p)checa.push(['campo',!!$m('f-campo').value.trim()],['amostra',amostra>0]);
+ const ruins=checa.filter(([k,ok])=>!marca(k,ok));
+ if(ruins.length){$m('f-'+ruins[0][0]).focus();return null}
+ const base={ref,fonte_nome:$m('f-fonte').value.trim(),link:$m('f-link').value.trim()};
+ if(p)Object.assign(base,{periodo_campo:$m('f-campo').value.trim(),amostra});
+ const regs=[{id,valor,...base}];if(!$m('l-tabela').hidden&&$m('f-tabela').value.trim())regs[0].tabela=$m('f-tabela').value.trim();
+ if(c.par)regs.push({id:c.par,valor:par,...base});
+ return {mes,registros:regs}}
+$m('form-manual').onsubmit=async e=>{e.preventDefault();const corpo=montarRegistros();if(!corpo)return;
+ const msg=$m('msg-manual'),bt=$m('m-enviar');bt.disabled=true;msg.textContent='Enviando…';
+ try{const r=await fetch('/api/manual',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(corpo),credentials:'same-origin'});
+  const j=await r.json().catch(()=>({}));
+  msg.textContent=r.ok?`Enviado por ${RAIOX.socios[j.por]||j.por}. O workflow dados-manuais confere e grava; o painel mostra o valor depois da publicação automática.`:`Não foi salvo: ${j.erro||'HTTP '+r.status}${r.status===401?' (entre de novo pelo login do Access)':''}.`}
+ catch{msg.textContent='Não foi salvo: sem conexão com a API do painel.'}
+ finally{bt.disabled=false}};
 
 // ================= histórico =================
 function crit(n){document.getElementById('estado-crit').innerHTML=`<div class="contador" role="img" aria-label="${n} de 3 edições seguidas sem erro">${[1,2,3].map(k=>`<span class="${k<=n?'cheio':''}" aria-hidden="true">${k}</span>`).join('')}</div>`+(n>=3?'<b>Critério atingido.</b> Os sócios podem decidir se abrem ao público.':`<span>${n} de 3 · falta${3-n>1?'m':''} ${3-n}</span>`)}
