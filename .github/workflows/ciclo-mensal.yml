@@ -59,3 +59,51 @@ jobs:
           path: saida/
           if-no-files-found: ignore
           retention-days: 30
+
+  # I5 (ARQUITETURA 6 e 7.2): a IA roda num job à parte. Só ele recebe a ANTHROPIC_API_KEY e só ele grava
+  # (custos/AAAA-MM.json, o acumulado do teto, RN11). Sem chave ou sem pacote, sai ia.json com aviso.
+  ia:
+    needs: ciclo
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write  # só para o commit de custos/
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Dependências (com hash travado)
+        run: python -m pip install --require-hashes -r requirements.txt
+
+      - name: Resultado do ciclo
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ciclo-${{ github.run_id }}
+          path: saida/
+        continue-on-error: true  # agendado sem fontes prontas: o ciclo não gerou nada
+
+      - name: Checagem e rascunho da IA
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: python -m raiox_pessoas ia --saida saida
+
+      - name: Rascunho como artefato
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ia-${{ github.run_id }}
+          path: saida/*/ia.json
+          if-no-files-found: ignore
+          retention-days: 30
+
+      - name: Commit dos custos pelo bot
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add custos/ 2>/dev/null || true
+          python -m raiox_pessoas varrer
+          if git diff --cached --quiet; then echo "nenhuma chamada de IA"; exit 0; fi
+          git commit -m "Custos de IA do ciclo"
+          git push

@@ -7,6 +7,7 @@ Comandos:
   ciclo     coleta as fontes abertas do mês e grava fatos, checagem e brutos (I1, I2)
   disponibilidade  rodada leve: diz se cada fonte já tem o mês esperado
   manual    valida e grava manual/AAAA-MM.json (chamado pelo workflow dados-manuais)
+  ia        IA do mês (I5): checagem e rascunho sobre o ciclo gravado, ou --conferir a camada manual
   anbima    lê as planilhas da ANBIMA em dados_manuais/anbima/ e grava manual/anbima/AAAA-MM.json (I3)
 """
 
@@ -17,7 +18,7 @@ import json
 import sys
 from pathlib import Path
 
-from . import anbima, ciclo, config, edicao, manual, seguranca, site
+from . import anbima, ciclo, config, edicao, ia, manual, seguranca, site
 from .datas import mes_atual, validar_mes
 from .fontes import Cliente
 
@@ -43,6 +44,10 @@ def main(argv: list[str] | None = None) -> int:
     pa.add_argument("--mes", default="", help="AAAA-MM; vazio = a planilha mais recente")
     pa.add_argument("--pasta", default=str(anbima.PASTA_PLANILHAS), help="pasta com varejo/ e private/")
     pa.add_argument("--sem-commit", action="store_true", help="só grava o JSON, sem commit local")
+    pi = sub.add_parser("ia", help="checagem e rascunho da IA (I5); com --conferir, a conferência da digitação")
+    pi.add_argument("--mes", default="", help="AAAA-MM; vazio = a pasta mais recente em --saida")
+    pi.add_argument("--saida", default="saida", help="pasta de saída do ciclo")
+    pi.add_argument("--conferir", action="store_true", help="confere manual/AAAA-MM.json (H07)")
     args = p.parse_args(argv)
     for fluxo in (sys.stdout, sys.stderr):
         fluxo.reconfigure(encoding="utf-8")
@@ -90,6 +95,32 @@ def main(argv: list[str] | None = None) -> int:
             if not args.sem_commit:
                 anbima.commitar(destino)
                 print("commit local feito; envie com git push quando quiser")
+            return 0
+        if args.comando == "ia":
+            cfg = config.carregar()
+            if args.conferir:
+                feito = ia.comando_conferir(validar_mes(args.mes.strip()), cfg)
+                if feito is None:
+                    print(f"{args.mes}: sem dados manuais; nada a conferir")
+                    return 0
+                doc, destino = feito
+            else:
+                saida = Path(args.saida)
+                meses = sorted(q.name for q in saida.glob("*") if (q / "fatos.json").exists()) if saida.exists() else []
+                mes = validar_mes(args.mes.strip()) if args.mes.strip() else (meses[-1] if meses else "")
+                if not mes or not (saida / mes / "fatos.json").exists():
+                    print("nenhum ciclo gravado em --saida; nada a fazer")
+                    return 0
+                doc = ia.comando_ciclo(saida / mes, cfg)
+                destino = saida / mes / "ia.json"
+                for parte in ("checagem", "rascunho"):
+                    if doc[parte].get("aviso"):
+                        print(f"aviso ({parte}): {doc[parte]['aviso']}")
+                for prob in doc["rascunho"].get("problemas", []):
+                    print(f"trava de números: {prob['tipo']}: {prob['trecho']}")
+            if doc.get("aviso"):
+                print(f"aviso: {doc['aviso']}")
+            print(f"gravado: {destino.as_posix()}")
             return 0
         if args.comando in ("ciclo", "disponibilidade"):
             mes = validar_mes(args.mes.strip() or mes_atual())

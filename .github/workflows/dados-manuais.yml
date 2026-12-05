@@ -50,6 +50,12 @@ jobs:
           python -m raiox_pessoas site
           python -m raiox_pessoas validar
 
+      - name: Conferência da digitação pela IA (H07; sem chave, grava só o aviso)
+        env:
+          MES: ${{ inputs.mes }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: python -m raiox_pessoas ia --conferir --mes "$MES"
+
       - name: Commit pelo bot (o apelido vai na mensagem, nunca o e-mail)
         env:
           MES: ${{ inputs.mes }}
@@ -57,7 +63,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add manual/ site/dados/edicoes.js
+          git add manual/ site/dados/edicoes.js custos/ 2>/dev/null || git add manual/ site/dados/edicoes.js
           python -m raiox_pessoas varrer  # depois do add: cobre o arquivo novo do mês
           if git diff --cached --quiet; then echo "nada mudou"; exit 0; fi
           git commit -m "Dados manuais $MES ($AUTOR)"

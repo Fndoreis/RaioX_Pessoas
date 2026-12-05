@@ -88,6 +88,16 @@ def _validar_ia(ia: dict) -> None:
         raise ErroConfig("ia.yaml: 'cambio_brl_por_usd' precisa ser positivo")
     if ia.get("ferramentas") or ia.get("web"):
         raise ErroConfig("ia.yaml: a IA roda sem ferramentas e sem web (ARQUITETURA E8)")
+    # I5 (RN11): o pior caso precisa de preço, do preço do reserva e do limite de saída de cada chamada
+    for chave in ("preco_usd_por_milhao", "preco_fallback_usd_por_milhao"):
+        preco = ia.get(chave) or {}
+        if not all(isinstance(preco.get(k), (int, float)) and preco[k] > 0 for k in ("entrada", "saida")):
+            raise ErroConfig(f"ia.yaml: '{chave}' precisa de 'entrada' e 'saida' positivos")
+    mt = ia.get("max_tokens") or {}
+    if not all(isinstance(mt.get(k), int) and 0 < mt[k] <= 64000 for k in ("conferencia", "checagem", "rascunho")):
+        raise ErroConfig("ia.yaml: 'max_tokens' de conferencia, checagem e rascunho, inteiros até 64000")
+    if not isinstance(ia.get("margem_entrada"), int) or ia["margem_entrada"] < 0:
+        raise ErroConfig("ia.yaml: 'margem_entrada' inteiro, zero ou mais")
 
 
 def _validar_socios(soc: dict) -> None:
