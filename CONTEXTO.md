@@ -36,7 +36,7 @@
 | Incremento | Estado | Evidência |
 |---|---|---|
 | I0 — Fundação | **Em andamento**: T0.1–T0.3 no `main` (PR #1, CI verde). Pendentes do sócio: T0.4 (Cloudflare Pages + Access) e T0.5 (proteção do `main`) | DEC-038; workflow `testes` |
-| I1 — Coleta do BCB e do IPCA | **Em andamento**: T1.1–T1.4 no ramo `i1-coleta-bcb-ipca` (PR). Ciclo real de 2026-12 rodado localmente; falta rodar no Actions depois do merge | DEC-039; `raiox_pessoas/ciclo.py`; workflows `ciclo-mensal` e `contratos` |
+| I1 — Coleta do BCB e do IPCA | **Concluído**: T1.1–T1.4 mesclados no `main` (PR #2). Ciclo de 2026-12 rodado no GitHub Actions pelo botão em 05/12/2026, com sucesso (TESTS 6) | DEC-039; `raiox_pessoas/ciclo.py`; workflows `ciclo-mensal` e `contratos` |
 | I2 a I7 | Pendentes | PLAN.md |
 
 ## Artefatos
