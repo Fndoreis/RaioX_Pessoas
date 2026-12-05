@@ -1,3 +1,5 @@
 # Dependências de execução (ARQUITETURA E1). Entram por incremento: só o que o código já usa.
 pyyaml
 requests
+openpyxl
+defusedxml

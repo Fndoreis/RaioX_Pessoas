@@ -6,8 +6,7 @@ Comandos:
   varrer    procura e-mail, segredo, domínio proibido e workflow inseguro nos arquivos versionados
   ciclo     coleta as fontes abertas do mês e grava fatos, checagem e brutos (I1, I2)
   disponibilidade  rodada leve: diz se cada fonte já tem o mês esperado
-
-O comando 'anbima' (I3) entra num incremento seguinte.
+  anbima    lê as planilhas da ANBIMA em dados_manuais/anbima/ e grava manual/anbima/AAAA-MM.json (I3)
 """
 
 from __future__ import annotations
@@ -16,7 +15,7 @@ import argparse
 import sys
 from pathlib import Path
 
-from . import ciclo, config, edicao, seguranca, site
+from . import anbima, ciclo, config, edicao, seguranca, site
 from .datas import mes_atual, validar_mes
 from .fontes import Cliente
 
@@ -34,6 +33,10 @@ def main(argv: list[str] | None = None) -> int:
     pc.add_argument("--se-disponivel", action="store_true", help="só roda se todas as fontes já têm o mês esperado")
     pd = sub.add_parser("disponibilidade", help="rodada leve das fontes")
     pd.add_argument("--mes", default="", help="AAAA-MM; vazio = mês atual")
+    pa = sub.add_parser("anbima", help="planilhas da ANBIMA -> manual/anbima/AAAA-MM.json")
+    pa.add_argument("--mes", default="", help="AAAA-MM; vazio = a planilha mais recente")
+    pa.add_argument("--pasta", default=str(anbima.PASTA_PLANILHAS), help="pasta com varejo/ e private/")
+    pa.add_argument("--sem-commit", action="store_true", help="só grava o JSON, sem commit local")
     args = p.parse_args(argv)
     for fluxo in (sys.stdout, sys.stderr):
         fluxo.reconfigure(encoding="utf-8")
@@ -59,6 +62,21 @@ def main(argv: list[str] | None = None) -> int:
                 print(a, file=sys.stderr)
             print("ok: nada encontrado" if not achados else f"{len(achados)} achado(s)")
             return 1 if achados else 0
+        if args.comando == "anbima":
+            mes = validar_mes(args.mes.strip()) if args.mes.strip() else None
+            dados = anbima.processar(Path(args.pasta), mes)
+            destino = anbima.destino(dados)
+            if destino.exists() and edicao.ler_json(destino) == dados:
+                print(f"ok: {destino.relative_to(config.RAIZ).as_posix()} já está igual; nada a fazer")
+                return 0
+            anbima.gravar(dados)
+            for seg, d in dados["volume"].items():
+                print(f"{seg}: R$ {d['total']['BR']:,.1f} milhões; {dados['contas'][seg]['total']['BR']:,.0f} contas")
+            print(f"gravado: {destino.relative_to(config.RAIZ).as_posix()}")
+            if not args.sem_commit:
+                anbima.commitar(destino)
+                print("commit local feito; envie com git push quando quiser")
+            return 0
         if args.comando in ("ciclo", "disponibilidade"):
             mes = validar_mes(args.mes.strip() or mes_atual())
             cfg = config.carregar()
