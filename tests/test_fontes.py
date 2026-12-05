@@ -119,3 +119,62 @@ def test_cliente_trata_json_invalido():
     c, _ = _cliente([Resp(200, ValueError("json")), Resp(200, ValueError("json")), Resp(200, ValueError("json"))])
     with pytest.raises(F.ErroFonte, match="ValueError"):
         c.get_json("https://x")
+
+
+class RespFluxo:
+    """Resposta em fluxo que pode cair no meio (como o ChunkedEncodingError visto no Actions)."""
+
+    def __init__(self, status, blocos, cai_depois=None):
+        self.status_code = status
+        self.blocos = blocos
+        self.cai_depois = cai_depois
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *a):
+        return False
+
+    def iter_content(self, n):
+        for k, b in enumerate(self.blocos):
+            if self.cai_depois is not None and k == self.cai_depois:
+                raise requests.exceptions.ChunkedEncodingError("conexão caiu")
+            yield b
+
+
+class SessaoArquivo:
+    def __init__(self, conteudo: bytes, quedas: int, aceita_range=True):
+        self.conteudo, self.quedas, self.aceita_range = conteudo, quedas, aceita_range
+        self.pedidos = []
+
+    def get(self, url, stream=False, timeout=None, headers=None):
+        inicio = int((headers or {}).get("Range", "bytes=0-")[6:-1] or 0)
+        self.pedidos.append(inicio)
+        status = 206 if inicio and self.aceita_range else 200
+        dados = self.conteudo[inicio:] if status == 206 else self.conteudo
+        blocos = [dados[i:i + 4] for i in range(0, len(dados), 4)]
+        cai = 1 if self.quedas > 0 else None
+        self.quedas -= 1
+        return RespFluxo(status, blocos, cai)
+
+
+def test_baixar_retoma_de_onde_parou(tmp_path):
+    c, _ = _cliente([])
+    c.sessao = SessaoArquivo(b"0123456789abcdef", quedas=2)
+    destino = c.baixar("https://x/arquivo.zip", tmp_path / "a.zip")
+    assert destino.read_bytes() == b"0123456789abcdef"
+    assert c.sessao.pedidos == [0, 4, 8]  # cada tentativa pede só o que falta
+
+
+def test_baixar_recomeca_se_o_servidor_ignora_o_range(tmp_path):
+    c, _ = _cliente([])
+    c.sessao = SessaoArquivo(b"0123456789abcdef", quedas=1, aceita_range=False)
+    assert c.baixar("https://x/a.zip", tmp_path / "a.zip").read_bytes() == b"0123456789abcdef"
+
+
+def test_baixar_desiste_e_apaga_o_parcial(tmp_path):
+    c, _ = _cliente([])
+    c.sessao = SessaoArquivo(b"0123456789abcdef", quedas=99)
+    with pytest.raises(F.ErroFonte, match="ChunkedEncodingError"):
+        c.baixar("https://x/a.zip", tmp_path / "a.zip", tentativas=3)
+    assert not (tmp_path / "a.zip").exists()
