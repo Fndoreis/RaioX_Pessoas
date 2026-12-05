@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 import yaml
@@ -55,6 +56,10 @@ def _validar_indicadores(ind: dict) -> None:
         for campo in ("nome", "bloco", "natureza", "fonte", "freq", "formato"):
             if campo not in m:
                 raise ErroConfig(f"{iid}: falta '{campo}'")
+        for q in m.get("quebras", []):
+            if not (isinstance(q, dict) and re.fullmatch(r"\d{4}-(0[1-9]|1[0-2])", str(q.get("ref", "")))
+                    and str(q.get("nota", "")).strip()):
+                raise ErroConfig(f"{iid}: cada quebra precisa de 'ref' AAAA-MM e 'nota' (RN12)")
         if m["natureza"] not in NATUREZAS:
             raise ErroConfig(f"{iid}: natureza '{m['natureza']}' fora de {sorted(NATUREZAS)}")
         if m["freq"] not in FREQUENCIAS:
@@ -103,6 +108,8 @@ def _validar_socios(soc: dict) -> None:
 def _validar_fontes(fon: dict, ind: dict) -> None:
     ids = set(ind["indicadores"])
     for fid, f in fon.get("fontes", {}).items():
+        if not str(f.get("link", "")).startswith("https://"):
+            raise ErroConfig(f"fontes.yaml {fid}: 'link' https da página da fonte (T4.6)")
         refs = list(f.get("series", {})) + list(f.get("tabelas", {})) + list(f.get("indicadores", []))
         for iid in refs:
             if iid not in ids:
