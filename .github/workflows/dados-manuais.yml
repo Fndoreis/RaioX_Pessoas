@@ -1,0 +1,64 @@
+# Camada manual (PLAN T3.3; ARQUITETURA E6, 7.2 e 9.2).
+# Disparado só pela Function /api/manual (workflow_dispatch), depois do login do Access. A Function já
+# trocou o e-mail pelo apelido: nenhum e-mail chega aqui. Os inputs passam por env e são validados em
+# Python (raiox_pessoas/manual.py); se algo falhar, nada é gravado nem commitado.
+name: dados-manuais
+
+on:
+  workflow_dispatch:
+    inputs:
+      mes:
+        description: "Mês da edição (AAAA-MM)"
+        required: true
+      autor:
+        description: "Apelido do sócio (preenchido pela Function)"
+        required: true
+      registros:
+        description: "JSON com a lista de registros (até 64 KB)"
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: raiox-ciclo
+  cancel-in-progress: false
+
+jobs:
+  gravar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write  # só este job commita
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Dependências (com hash travado)
+        run: python -m pip install --require-hashes -r requirements.txt
+
+      - name: Validar e gravar
+        env:
+          MES: ${{ inputs.mes }}
+          AUTOR: ${{ inputs.autor }}
+          REGISTROS: ${{ inputs.registros }}
+        run: |
+          python -m raiox_pessoas manual --mes "$MES" --autor "$AUTOR" --registros "$REGISTROS"
+          python -m raiox_pessoas site
+          python -m raiox_pessoas validar
+
+      - name: Commit pelo bot (o apelido vai na mensagem, nunca o e-mail)
+        env:
+          MES: ${{ inputs.mes }}
+          AUTOR: ${{ inputs.autor }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add manual/ site/dados/edicoes.js
+          python -m raiox_pessoas varrer  # depois do add: cobre o arquivo novo do mês
+          if git diff --cached --quiet; then echo "nada mudou"; exit 0; fi
+          git commit -m "Dados manuais $MES ($AUTOR)"
+          git push

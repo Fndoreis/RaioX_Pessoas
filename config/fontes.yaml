@@ -71,3 +71,29 @@ ipca_indice: {tabela: 1737, variavel: 2266}
 dominios_proibidos:
   - b3.com.br
 citacoes_permitidas: []
+
+# Camada manual (I3, T3.3; H06, RN01, RN02, RN14; ARQUITETURA 9.2). O sócio digita na aba "Dados manuais";
+# o workflow dados-manuais valida contra esta lista e grava manual/AAAA-MM.json.
+# fonte: código que vai para fatos.json. dominios: o link precisa ser https e de um destes domínios
+#   (ou subdomínio). Lista em bloco: o domínio da B3 só aparece aqui como citação da fonte (RN05).
+# faixa: valores plausíveis. defasagem_max: meses entre a edição e a referência acima dos quais o fato
+#   sai "defasado" (em destaque no painel). M2 aceita a tabela por UF, idade e gênero (recorte,categoria,valor).
+manuais:
+  M1:
+    {fonte: CNC_PEIC, unidade: "%", faixa: [0, 100], defasagem_max: 3, dominios: [portaldocomercio.org.br, cnc.org.br]}
+  M1_ATRASO:
+    {fonte: CNC_PEIC, unidade: "%", faixa: [0, 100], defasagem_max: 3, dominios: [portaldocomercio.org.br, cnc.org.br]}
+  M2:
+    {fonte: SERASA_MAPA, unidade: "%", faixa: [0, 100], defasagem_max: 3, tabela: true, dominios: [serasa.com.br]}
+  M3:
+    fonte: B3_MANUAL
+    unidade: "milhões"
+    faixa: [0.1, 100]
+    defasagem_max: 6
+    dominios:
+      - b3.com.br
+  M5:
+    {fonte: ANBIMA_RAIOX, unidade: "%", faixa: [0, 100], defasagem_max: 15, dominios: [anbima.com.br]}
+  M6:
+    {fonte: BCB_REF, unidade: "milhões de pessoas", faixa: [0.1, 200], defasagem_max: 9, dominios: [bcb.gov.br]}
+generos_m2: [feminino, masculino]

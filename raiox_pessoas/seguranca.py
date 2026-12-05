@@ -75,6 +75,12 @@ def varrer_segredos(arquivos: list[str], raiz: Path = RAIZ) -> list[Achado]:
     return achados
 
 
+# Citação da fonte (RN05, DEC-042): nos dados manuais e no arquivo gerado para o painel, o domínio pode
+# aparecer só como valor de um campo "link" (o link que o sócio digitou para a fonte). Nada o acessa.
+RE_ARQ_CITACAO = re.compile(r"^(manual/\d{4}-\d{2}\.json|site/dados/edicoes\.js)$")
+RE_CAMPO_LINK = re.compile(r'"link":\s*"https://[^"\s]*"')
+
+
 def varrer_dominios(arquivos: list[str], dominios: list[str], permitidos: list[str], raiz: Path = RAIZ) -> list[Achado]:
     achados = []
     for rel in arquivos:
@@ -83,6 +89,8 @@ def varrer_dominios(arquivos: list[str], dominios: list[str], permitidos: list[s
         texto = _texto(raiz, rel)
         if texto is None:
             continue
+        if RE_ARQ_CITACAO.match(rel):
+            texto = RE_CAMPO_LINK.sub('"link":""', texto)
         for n, linha in enumerate(texto.splitlines(), 1):
             for dom in dominios:
                 # a própria lista de domínios proibidos, em config/fontes.yaml, não é uso do domínio

@@ -16,9 +16,10 @@ import zipfile
 from datetime import UTC, datetime
 from pathlib import Path
 
-from . import cvm, ibge, scr, tesouro
+from . import cvm, ibge, manual, scr, tesouro
 from . import fontes as F
 from .datas import ant, validar_mes
+from .manual import fatos_manuais
 from .ufs import UFS
 
 MESES_BUSCA = 17  # 12 pontos da série + 1 para a variação + até 3 de defasagem + folga
@@ -196,7 +197,8 @@ def coletar_arquivos(cliente, mes: str, cfg: dict, pasta: Path) -> dict:
     return out
 
 
-def rodar(cliente, mes: str, cfg: dict, agora: datetime | None = None) -> tuple[dict, dict, dict]:
+def rodar(cliente, mes: str, cfg: dict, agora: datetime | None = None,
+          pasta_manual: Path = manual.PASTA_MANUAL) -> tuple[dict, dict, dict]:
     """Devolve (fatos, checagem, brutos). Os fatos são validados contra o contrato antes de sair."""
     from .edicao import validar_fatos
 
@@ -227,6 +229,12 @@ def rodar(cliente, mes: str, cfg: dict, agora: datetime | None = None) -> tuple[
         alertas += al
     por_uf, por_renda, al = recortes(arquivos, mes, cfg)
     alertas += al
+    # Camada manual (T3.3): o último valor digitado de cada indicador; antigo demais sai "defasado" (H06)
+    fm, uf_manual = fatos_manuais(manual.carregar(cfg, pasta_manual), mes, cfg)
+    fatos += fm
+    por_uf.update(uf_manual)
+    alertas += [{"id": f["id"], "tipo": "defasado", "detalhe": f"último valor digitado é de {f['ref']}"}
+                for f in fm if f["estado"] == "defasado"]
     quando = (agora or datetime.now(UTC)).strftime("%Y-%m-%dT%H:%M:%SZ")
     doc = {"edicao": mes, "gerado_em": quando, "fatos": fatos}
     if por_renda:

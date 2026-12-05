@@ -6,16 +6,18 @@ Comandos:
   varrer    procura e-mail, segredo, domínio proibido e workflow inseguro nos arquivos versionados
   ciclo     coleta as fontes abertas do mês e grava fatos, checagem e brutos (I1, I2)
   disponibilidade  rodada leve: diz se cada fonte já tem o mês esperado
+  manual    valida e grava manual/AAAA-MM.json (chamado pelo workflow dados-manuais)
   anbima    lê as planilhas da ANBIMA em dados_manuais/anbima/ e grava manual/anbima/AAAA-MM.json (I3)
 """
 
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 from pathlib import Path
 
-from . import anbima, ciclo, config, edicao, seguranca, site
+from . import anbima, ciclo, config, edicao, manual, seguranca, site
 from .datas import mes_atual, validar_mes
 from .fontes import Cliente
 
@@ -33,6 +35,10 @@ def main(argv: list[str] | None = None) -> int:
     pc.add_argument("--se-disponivel", action="store_true", help="só roda se todas as fontes já têm o mês esperado")
     pd = sub.add_parser("disponibilidade", help="rodada leve das fontes")
     pd.add_argument("--mes", default="", help="AAAA-MM; vazio = mês atual")
+    pm = sub.add_parser("manual", help="valida e grava manual/AAAA-MM.json (workflow dados-manuais)")
+    pm.add_argument("--mes", required=True, help="AAAA-MM")
+    pm.add_argument("--autor", required=True, help="apelido do sócio (nunca o e-mail)")
+    pm.add_argument("--registros", required=True, help="JSON: lista de registros, até 64 KB")
     pa = sub.add_parser("anbima", help="planilhas da ANBIMA -> manual/anbima/AAAA-MM.json")
     pa.add_argument("--mes", default="", help="AAAA-MM; vazio = a planilha mais recente")
     pa.add_argument("--pasta", default=str(anbima.PASTA_PLANILHAS), help="pasta com varejo/ e private/")
@@ -45,7 +51,9 @@ def main(argv: list[str] | None = None) -> int:
         if args.comando == "validar":
             cfg = config.carregar()
             tudo = edicao.carregar_tudo(cfg)
-            print(f"ok: {len(tudo['edicoes'])} edições; ANBIMA {tudo['anbima']['ref'] if tudo['anbima'] else 'ausente'}")
+            meses = manual.carregar(cfg)
+            print(f"ok: {len(tudo['edicoes'])} edições; ANBIMA {tudo['anbima']['ref'] if tudo['anbima'] else 'ausente'}; "
+                  f"{len(meses)} mês(es) de dados manuais")
             return 0
         if args.comando == "site":
             if args.verificar:
@@ -62,6 +70,12 @@ def main(argv: list[str] | None = None) -> int:
                 print(a, file=sys.stderr)
             print("ok: nada encontrado" if not achados else f"{len(achados)} achado(s)")
             return 1 if achados else 0
+        if args.comando == "manual":
+            cfg = config.carregar()
+            destino = manual.aplicar(validar_mes(args.mes.strip()), args.autor.strip(), args.registros, cfg)
+            ids = sorted(str(r.get("id")) for r in json.loads(args.registros))
+            print(f"gravado: {destino.relative_to(config.RAIZ).as_posix()} ({', '.join(ids)})")
+            return 0
         if args.comando == "anbima":
             mes = validar_mes(args.mes.strip()) if args.mes.strip() else None
             dados = anbima.processar(Path(args.pasta), mes)
