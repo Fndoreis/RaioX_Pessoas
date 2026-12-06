@@ -3,6 +3,9 @@
 import json
 
 from raiox_pessoas import site
+from raiox_pessoas.config import RAIZ
+
+FIXTURES = RAIZ / "tests" / "fixtures" / "edicoes_teste"  # as 3 edições de teste saíram de edicoes/ (DEC-050)
 
 
 def test_arquivo_do_site_em_dia():
@@ -14,7 +17,7 @@ def test_geracao_reprodutivel():
 
 
 def test_conteudo_gerado():
-    texto = site.gerar_texto(site.montar())
+    texto = site.gerar_texto(site.montar(pasta=FIXTURES))
     corpo = texto.split("window.RAIOX=", 1)[1].rstrip(";\n")
     dados = json.loads(corpo.replace("<\\/", "</"))
     assert sorted(dados["edicoes"]) == ["2026-12", "2027-01", "2027-02"]

@@ -1,0 +1,16 @@
+{
+ "edicao": "2026-11",
+ "gerado_em": "2026-12-05T23:23:56Z",
+ "alertas": [
+  {
+   "id": "A7",
+   "tipo": "fonte_desatualizada",
+   "detalhe": "arquivos do Tesouro sem atualização recente: 2021 (2026-05-03); esses investidores entram com a situação daquela data"
+  }
+ ],
+ "ia": {
+  "alertas": [],
+  "aviso": "sem ANTHROPIC_API_KEY: o sócio cadastra a chave como segredo do GitHub (T5.2)",
+  "custo_mes_brl": 0
+ }
+}

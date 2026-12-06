@@ -349,7 +349,7 @@ function setaTile(f,c){const v=f.var;if(!v)return c.freq;if(v.valor===0)return '
 function refTexto(f){if(!f.ref_inicio)return null;const[a,m]=f.ref_inicio.split('-');return a===f.ref.slice(0,4)?MES[+m-1]+'–'+rot(f.ref):rot(f.ref_inicio)+'–'+rot(f.ref)}
 // a edição publicada ou, na aba Prévia, a edição aberta (RAIOX.previa tem fatos e leitura no mesmo formato)
 const ED=ed=>RAIOX.edicoes[ed]||(RAIOX.previa&&RAIOX.previa.mes===ed?RAIOX.previa:null);
-const ficticio=ed=>!!ED(ed).fatos.ficticio;
+const ficticio=ed=>!!(ED(ed)&&ED(ed).fatos.ficticio);
 // Indicadores do catálogo que não entraram nesta edição (ex.: dado digitado à mão ainda não coletado): o leitor vê o que falta.
 function ausentesHTML(ed){const E=ED(ed).fatos;if(E.ficticio)return '';const tem=new Set(E.fatos.filter(f=>f.estado!=='indisponivel').map(f=>f.id));
  const nomes=Object.entries(CAT).filter(([k])=>!tem.has(k)&&!['A4','M4','M1_ATRASO'].includes(k)).map(([,c])=>c.nome);
@@ -418,7 +418,7 @@ function carregarEd(ed){const E=ED(ed).fatos,U=E.por_uf,FR=RAIOX.catalogo.faixas
  const b=U.A7_PERFIL.brasil;Object.assign(PERFIL_BR,{mulh:b.mulheres,idades:b.idades,total:b.total});PERFIL_REF.v=rot(U.A7_PERFIL.ref);
  [['inad','A4'],['td','A7_POR_MIL'],['neg','M2']].forEach(([m,k])=>{METR[m].ok=!!U[k];if(U[k]){METR[m].br=U[k].brasil;METR[m].ref=rot(U[k].ref)}});
  const a4=E.por_renda.A4;A4.br=a4.brasil;A4.faixas=a4.faixas.map(x=>[FR.find(f=>f.id===x.faixa).nome,x.valor])}
-carregarEd(EDS[EDS.length-1]);
+if(EDS.length)carregarEd(EDS[EDS.length-1]);
 const fmtN=x=>x<20?'< 20':x.toLocaleString('pt-BR');
 
 // ================= gráficos =================
@@ -769,6 +769,9 @@ function pintarSeletor(){const anos=[...new Set(EDS.map(e=>e.slice(0,4)))],ano=e
  selMes.innerHTML=MES.map((m,k)=>{const v=String(k+1).padStart(2,'0'),tem=EDS.includes(ano+'-'+v);return `<option value="${v}" ${tem?'':'disabled'} ${ano+'-'+v===edAtual?'selected':''}>${m[0].toUpperCase()+m.slice(1)}${tem?'':' (sem edição)'}</option>`}).join('');
  const k=EDS.indexOf(edAtual);btAnt.disabled=k===0;btProx.disabled=k===EDS.length-1;
  btAnt.setAttribute('aria-label',k>0?'Edição anterior: '+nomeEd(EDS[k-1]):'Não há edição anterior');btProx.setAttribute('aria-label',k<EDS.length-1?'Próxima edição: '+nomeEd(EDS[k+1]):'Não há edição mais nova')}
+// Antes da 1ª publicação não há edição para o leitor: as abas públicas avisam e a Prévia segue com o sócio.
+function semEdicoes(){['visao','dividas','investimentos','estado','video'].forEach(n=>{const el=document.getElementById('aba-'+n);if(el)el.innerHTML='<section class="card"><h2>Nenhuma edição publicada ainda</h2><p class="muted">A primeira edição aparece aqui depois de assinada e publicada pelos sócios.</p></section>'});
+ [selAno,selMes,btAnt,btProx].forEach(x=>{x.disabled=true})}
 function setEd(ed){edAtual=ed;pintarSeletor();renderTudo();renderVideo()}
 function avisoFicticio(){document.getElementById('rod-ficticio').textContent=ficticio(edAtual)?'Esta edição é de teste, com números fictícios.':''}
 selAno.onchange=()=>setEd(EDS.filter(e=>e.startsWith(selAno.value)).pop());
@@ -974,10 +977,11 @@ function aba(){let a=(location.hash||'#visao').slice(1);if(a==='painel')a='visao
  ABAS.forEach(n=>document.getElementById('aba-'+n).hidden=n!==nome);
  document.querySelectorAll('nav.abas a').forEach(x=>{if(x.dataset.aba===nome){x.setAttribute('aria-current','page');x.scrollIntoView({block:'nearest',inline:'nearest'})}else x.removeAttribute('aria-current')});
  document.getElementById('rod-ficticio').textContent=nome==='previa'?'':(ficticio(edAtual)?'Esta edição é de teste, com números fictícios.':'');
- if(nome==='previa'&&!previaFeita&&PV){previaFeita=true;try{carregarEd(PV.mes);renderVisao('previa-render',PV.mes,{previa:true})}catch{$p('previa-render').textContent='A visão geral da prévia aparece quando os números-símbolo do mês estiverem coletados.'}finally{carregarEd(edAtual)}}
+ if(nome==='previa'&&!previaFeita&&PV){previaFeita=true;try{carregarEd(PV.mes);renderVisao('previa-render',PV.mes,{previa:true})}catch{$p('previa-render').textContent='A visão geral da prévia aparece quando os números-símbolo do mês estiverem coletados.'}finally{if(edAtual)carregarEd(edAtual)}}
  window.scrollTo(0,0);if(!pop.hidden)pop.hidden=true;semDica()}
 addEventListener('hashchange',aba);
-pintarSeletor();renderTudo();renderVideo();aba();
+if(EDS.length){pintarSeletor();renderTudo();renderVideo()}else semEdicoes();
+aba();
 </script>
 </body>
 </html>
