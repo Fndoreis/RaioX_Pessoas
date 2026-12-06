@@ -26,7 +26,7 @@ def cfg():
 
 @pytest.fixture
 def fatos():
-    return json.loads((RAIZ / "edicoes" / "2027-02" / "fatos.json").read_text(encoding="utf-8"))
+    return json.loads((RAIZ / "tests" / "fixtures" / "edicoes_teste" / "2027-02" / "fatos.json").read_text(encoding="utf-8"))
 
 
 class Falso:

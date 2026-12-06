@@ -6,6 +6,7 @@ Desktop e 375 px. I0 (T0.3) e I4 (T4.1–T4.6). A11Y com axe-core desde a DEC-04
 import functools
 import http.server
 import os
+import shutil
 import threading
 from pathlib import Path
 
@@ -14,6 +15,7 @@ import pytest
 playwright = pytest.importorskip("playwright.sync_api")
 
 SITE = Path(__file__).resolve().parent.parent / "site"
+FIXTURES = Path(__file__).resolve().parent / "fixtures" / "edicoes_teste"
 pytestmark = pytest.mark.e2e
 
 
@@ -23,8 +25,15 @@ class _Silencioso(http.server.SimpleHTTPRequestHandler):
 
 
 @pytest.fixture(scope="module")
-def url():
-    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(_Silencioso, directory=str(SITE)))
+def url(tmp_path_factory):
+    """O painel servido com as 3 edições de teste (tests/fixtures/edicoes_teste); edicoes/ guarda só as reais (DEC-050)."""
+    from raiox_pessoas import site as gerador
+
+    pasta = tmp_path_factory.mktemp("site")
+    shutil.copytree(SITE, pasta, dirs_exist_ok=True)
+    texto = gerador.gerar_texto(gerador.montar(pasta=FIXTURES))
+    (pasta / "dados" / "edicoes.js").write_bytes(texto.encode("utf-8"))
+    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(_Silencioso, directory=str(pasta)))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     yield f"http://127.0.0.1:{srv.server_address[1]}/"
     srv.shutdown()
@@ -571,4 +580,22 @@ def test_e2e_edicao_de_teste_nao_lista_ausentes_e_previa_nao_leva_a_dados_de_tes
     """UX 4 e 5: a prévia real não oferece atalhos para as abas de teste, e o rodapé de teste some nela."""
     pag, erros = _com_raiox(navegador, url, "v=>v", "#visao")
     assert "Não coletado nesta edição" not in pag.locator("#aba-visao").inner_text()
+    pag.close()
+
+
+def test_e2e_pai_sem_nenhuma_edicao_publicada(navegador, url):
+    """Antes da 1ª publicação (T7.4) edicoes/ só tem a prévia: o painel abre, avisa e deixa a Prévia ao sócio."""
+    pag = navegador.new_page(viewport={"width": 1280, "height": 900})
+    erros = []
+    pag.on("pageerror", lambda e: erros.append(str(e)))
+    pag.route("https://fonts.*/**", lambda r: r.abort())
+    pag.add_init_script("Object.defineProperty(window,'RAIOX',{configurable:true,set(v){v.edicoes={};"
+                        "Object.defineProperty(window,'RAIOX',{value:v,writable:true,configurable:true})}})")
+    pag.goto(url + "index.html#visao")
+    pag.wait_for_timeout(500)
+    assert _sem_erros(erros) == []
+    assert "Nenhuma edição publicada ainda" in pag.locator("#aba-visao").inner_text()
+    pag.goto(url + "index.html#previa")
+    pag.wait_for_timeout(500)
+    assert _sem_erros(erros) == []
     pag.close()

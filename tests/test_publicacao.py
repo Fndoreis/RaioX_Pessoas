@@ -22,7 +22,7 @@ def cfg():
 @pytest.fixture
 def pasta(tmp_path, cfg):
     """Uma edição de verdade (não fictícia) recém-saída do ciclo, já preparada em edicoes/."""
-    fatos = json.loads((RAIZ / "edicoes" / MES / "fatos.json").read_text(encoding="utf-8"))
+    fatos = json.loads((RAIZ / "tests" / "fixtures" / "edicoes_teste" / MES / "fatos.json").read_text(encoding="utf-8"))
     fatos.pop("ficticio")
     ciclo = tmp_path / "ciclo"
     ciclo.mkdir()
@@ -270,7 +270,7 @@ def test_rascunho_da_ia_entra_mas_nao_troca_a_assinatura(pasta, cfg):
 
 def test_edicao_ficticia_nao_e_assinada(cfg):
     with pytest.raises(ErroPublicacao, match="teste"):
-        publicacao.assinar(MES, "socio1", TEXTO, None, cfg)
+        publicacao.assinar(MES, "socio1", TEXTO, None, cfg, RAIZ / "tests" / "fixtures" / "edicoes_teste")
 
 
 def test_preparar_nao_regrava_fatos_iguais_e_a_assinatura_continua_valendo(pasta, cfg):
@@ -289,7 +289,7 @@ def test_preparar_recusa_sobrescrever_edicao_de_teste(tmp_path, cfg):
     """QA 1: o ciclo real do mês não pode apagar uma edição fictícia que ocupa a mesma pasta."""
     ciclo = tmp_path / "ciclo"
     ciclo.mkdir()
-    fatos = json.loads((RAIZ / "edicoes" / MES / "fatos.json").read_text(encoding="utf-8"))
+    fatos = json.loads((RAIZ / "tests" / "fixtures" / "edicoes_teste" / MES / "fatos.json").read_text(encoding="utf-8"))
     (ciclo / "fatos.json").write_text(json.dumps(fatos, ensure_ascii=False), encoding="utf-8")
     (ciclo / "checagem.json").write_text(json.dumps({"edicao": MES, "alertas": []}), encoding="utf-8")
     eds = tmp_path / "edicoes"

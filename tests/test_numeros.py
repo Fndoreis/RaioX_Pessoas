@@ -39,7 +39,7 @@ def test_u_num_python_e_js_dao_o_mesmo_resultado():
 
 
 def test_u_num_fatos_reais_do_repositorio_aceitam_citacao_correta():
-    fatos = json.loads((RAIZ / "edicoes" / "2027-02" / "fatos.json").read_text(encoding="utf-8"))
+    fatos = json.loads((RAIZ / "tests" / "fixtures" / "edicoes_teste" / "2027-02" / "fatos.json").read_text(encoding="utf-8"))
     texto = "Em nov/2026, as dívidas tomavam 28,1% da renda; o crédito somava R$ 3,9 tri."
     citados = [{"id_fato": "A2", "valor_exibido": "28,1%"}, {"id_fato": "A5", "valor_exibido": "R$ 3,9 tri"}]
     assert numeros.validar(texto, citados, fatos) == []
@@ -60,7 +60,7 @@ def test_u_num_citacao_igual_em_python_e_js():
         "process.stdout.write(JSON.stringify([d.citar.map(c=>v.citar(c.texto,d.fatos)),"
         "v.citar('Em nov/2026, 28,1% da renda; crédito de R$ 3,9 tri; 3,41 milhões no Tesouro; 81% endividadas.',f)]));"
     )
-    real = RAIZ / "edicoes" / "2027-02" / "fatos.json"
+    real = RAIZ / "tests" / "fixtures" / "edicoes_teste" / "2027-02" / "fatos.json"
     saida = subprocess.run(["node", "-e", script, str(RAIZ / "site" / "numeros.js"),
                             str(RAIZ / "tests" / "fixtures" / "u_num.json"), str(real)],
                            capture_output=True, text=True, encoding="utf-8", check=True).stdout
