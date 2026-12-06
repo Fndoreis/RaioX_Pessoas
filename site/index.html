@@ -350,6 +350,10 @@ function refTexto(f){if(!f.ref_inicio)return null;const[a,m]=f.ref_inicio.split(
 // a edição publicada ou, na aba Prévia, a edição aberta (RAIOX.previa tem fatos e leitura no mesmo formato)
 const ED=ed=>RAIOX.edicoes[ed]||(RAIOX.previa&&RAIOX.previa.mes===ed?RAIOX.previa:null);
 const ficticio=ed=>!!ED(ed).fatos.ficticio;
+// Indicadores do catálogo que não entraram nesta edição (ex.: dado digitado à mão ainda não coletado): o leitor vê o que falta.
+function ausentesHTML(ed){const E=ED(ed).fatos;if(E.ficticio)return '';const tem=new Set(E.fatos.filter(f=>f.estado!=='indisponivel').map(f=>f.id));
+ const nomes=Object.entries(CAT).filter(([k])=>!tem.has(k)&&!['A4','M4','M1_ATRASO'].includes(k)).map(([,c])=>c.nome);
+ return nomes.length?`<p class="muted" style="margin:10px 0 0">Não coletado nesta edição: ${nomes.join('; ')}.</p>`:''}
 const tt=document.getElementById('tt');
 function dica(pt,html){tt.innerHTML=html;tt.style.opacity=1;const x=Math.min(pt.clientX+14,innerWidth-250),y=Math.max(pt.clientY-12-tt.offsetHeight,8);tt.style.left=Math.max(8,x)+'px';tt.style.top=y+'px'}
 function dicaEm(el,html){const r=el.getBoundingClientRect();dica({clientX:r.left+r.width/2,clientY:r.top},html)}
@@ -377,8 +381,8 @@ const bF=f=>`<button class="ib" type="button" data-fonte="${regF(f)}" aria-label
 
 // ================= indicadores com gráfico (número do mês) =================
 const IND={
- A2:{b:'DÍVIDAS',aba:'dividas',fmt:v=>F(v)+'%',seta:(v,p)=>`${v>=p?'▲':'▼'} ${F(Math.abs(v-p))} ponto no mês`},
- A7:{b:'INVESTIMENTOS',aba:'investimentos',fmt:v=>F(v,2)+' mi',seta:(v,p)=>`${v>=p?'▲ +':'▼ −'}${F(Math.abs(v-p)*1000,0)} mil no mês`}
+ A2:{b:'DÍVIDAS',aba:'dividas',fmt:v=>F(v)+'%',seta:(v,p)=>F(Math.abs(v-p))==='0,0'?'▬ estável no mês':`${v>=p?'▲':'▼'} ${F(Math.abs(v-p))} ponto no mês`},
+ A7:{b:'INVESTIMENTOS',aba:'investimentos',fmt:v=>F(v,2)+' mi',seta:(v,p)=>F(Math.abs(v-p)*1000,0)==='0'?'▬ estável no mês':`${v>=p?'▲ +':'▼ −'}${F(Math.abs(v-p)*1000,0)} mil no mês`}
 };
 const BLOCOS={
  dividas:{titulo:'Dívidas',kpi:'A2',pergunta:'Quanto da renda vai para dívidas, quanto se deve e quanta gente está em atraso.',reg:['A1','A3','A5','M6'],pes:['M1'],extra:'a4',met:'inad'},
@@ -494,7 +498,7 @@ function renderVisao(alvo,ed,opc={}){
  h+=`<section class="card hero" aria-labelledby="${P}-man"><div class="rot" style="color:#c9d3e0">Edição de ${nomeEd(ed)}${opc.previa?' · prévia':''}</div>
   <p class="manchete" id="${P}-man"></p>
   <div class="meta"><span class="chip">Dados de ${janela(Ix,Tx)}</span><span class="chip" data-autor></span><span class="chip">Veredito só com registros oficiais</span>
-  <a class="ib" href="#estado">Ver meu estado</a><a class="ib" href="#video">▶ Vídeo da edição</a></div></section>`;
+  ${opc.previa?'<span class="muted">A prévia mostra só a Visão geral; as demais abas trazem a edição publicada.</span>':'<a class="ib" href="#estado">Ver meu estado</a><a class="ib" href="#video">▶ Vídeo da edição</a>'}</div>${ausentesHTML(ed)}</section>`;
  h+=`<section class="kpis" aria-label="Os dois números do mês">${Object.entries(Ix).filter(([k])=>k==='A2').map(([k,i])=>{const f=fonteKPI(i);return `<article class="card kpi"><div class="topo-kpi"><span class="bloco">${i.b}</span><span class="seta">${i.setaTxt}</span></div>
    <button class="valor-btn" type="button" data-fonte="${regF(f)}" aria-label="${i.fmt(i.val)} ${i.nome}. Ver fonte e datas"><span data-cont="${k}">${i.fmt(i.val)}</span></button><div class="desc">${i.nome}</div>
    <div id="${P}-g-${k}">${grafSerie(P+k,i,anima)}</div>${notasQuebra(i)}
@@ -600,7 +604,7 @@ function anbimaHTML(P){
   <p class="muted" style="margin:8px 0 0">A ANBIMA separa só SP, RJ, MG e ES; os demais estados vêm agrupados por região. Por isso este recorte não entra no mapa por estado.</p></section>`}
 // número do mês de Investimentos: total investido (ANBIMA), com a divisão por segmento
 function kpiAnbHTML(opc){const segBR=SEGL.map(s=>[s,bi(s,'total')]),tot=segBR.reduce((a,x)=>a+x[1],0),poup=bi('todos','poup'),f={nome:'INVESTIMENTOS: investidos pelas pessoas físicas (varejo e private)',fonte:fonteANB.fonte,cod:'ANBIMA_ESTAT',ref:REFANB,nat:'rp',manual:true,nota:fonteANB.nota};
- return `<article class="card kpi"><div class="topo-kpi"><span class="bloco">INVESTIMENTOS</span><span class="seta">variação a partir do 2º mês</span></div>
+ return `<article class="card kpi"><div class="topo-kpi"><span class="bloco">INVESTIMENTOS</span><span class="seta">variação só na próxima edição</span></div>
   <button class="valor-btn" type="button" data-fonte="${regF(f)}" aria-label="${fmtBi(tot)} investidos pelas pessoas físicas. Ver fonte e datas">${fmtBi(tot)}</button><div class="desc">investidos pelas pessoas físicas, inclusive ${fmtBi(poup)} na poupança</div>
   <div class="pilha" style="margin-top:14px" role="img" aria-label="${segBR.map(([s,v])=>SEGS[s]+' '+F(v/tot*100,0)+'%').join(', ')}">${segBR.map(([s,v],i)=>`<div style="width:${v/tot*100}%;background:${CORES[i]}" data-dica="<b>${SEGS[s]}</b>${fmtBi(v)} · ${F(v/tot*100,0)}% do total"></div>`).join('')}</div>
   <div class="leg-cat" style="margin-top:8px">${segBR.map(([s,v],i)=>`<span><i style="background:${CORES[i]}"></i>${SEGS[s]} ${F(v/tot*100,0)}%</span>`).join('')}</div>
@@ -969,6 +973,7 @@ const ABAS=['visao','dividas','investimentos','estado','video','previa','manuais
 function aba(){let a=(location.hash||'#visao').slice(1);if(a==='painel')a='visao';const nome=ABAS.includes(a)?a:'visao';
  ABAS.forEach(n=>document.getElementById('aba-'+n).hidden=n!==nome);
  document.querySelectorAll('nav.abas a').forEach(x=>{if(x.dataset.aba===nome){x.setAttribute('aria-current','page');x.scrollIntoView({block:'nearest',inline:'nearest'})}else x.removeAttribute('aria-current')});
+ document.getElementById('rod-ficticio').textContent=nome==='previa'?'':(ficticio(edAtual)?'Esta edição é de teste, com números fictícios.':'');
  if(nome==='previa'&&!previaFeita&&PV){previaFeita=true;try{carregarEd(PV.mes);renderVisao('previa-render',PV.mes,{previa:true})}catch{$p('previa-render').textContent='A visão geral da prévia aparece quando os números-símbolo do mês estiverem coletados.'}finally{carregarEd(edAtual)}}
  window.scrollTo(0,0);if(!pop.hidden)pop.hidden=true;semDica()}
 addEventListener('hashchange',aba);
