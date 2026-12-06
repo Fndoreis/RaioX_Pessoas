@@ -354,7 +354,7 @@ const tt=document.getElementById('tt');
 function dica(pt,html){tt.innerHTML=html;tt.style.opacity=1;const x=Math.min(pt.clientX+14,innerWidth-250),y=Math.max(pt.clientY-12-tt.offsetHeight,8);tt.style.left=Math.max(8,x)+'px';tt.style.top=y+'px'}
 function dicaEm(el,html){const r=el.getBoundingClientRect();dica({clientX:r.left+r.width/2,clientY:r.top},html)}
 function semDica(){tt.style.opacity=0}
-function contar(el,alvo,fmt,anima){if(!anima){el.textContent=fmt(alvo);return}const t0=performance.now(),dur=900;(function p(t){const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);el.textContent=fmt(alvo*e);if(k<1)requestAnimationFrame(p)})(t0)}
+function contar(el,alvo,fmt,anima){if(!anima||alvo==null){el.textContent=fmt(alvo);return}const t0=performance.now(),dur=900;(function p(t){const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);el.textContent=fmt(alvo*e);if(k<1)requestAnimationFrame(p)})(t0)}
 // janela de fonte (ⓘ e números)
 const pop=document.getElementById('pop');let popDe=null;const FONTES={};let nf=0;
 // fonte de um fato: registro manual (nome e link digitados) ou fonte automática pelo código (prefixo em RAIOX.fontes)
@@ -393,6 +393,8 @@ const PEQ=['DF','SE','AL','RN','PB','PE','ES','RJ'];
 const BB={};UFS.forEach(u=>{const n=MAPA.ufs[u].d.match(/-?\d+(\.\d+)?/g).map(Number);let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(let i=0;i<n.length-1;i+=2){x0=Math.min(x0,n[i]);x1=Math.max(x1,n[i]);y0=Math.min(y0,n[i+1]);y1=Math.max(y1,n[i+1])}BB[u]={cx:(x0+x1)/2,cy:(y0+y1)/2,a:(x1-x0)*(y1-y0)}});
 const pr=(s,k)=>((k*37+s*11)%29)/29;
 const DUF={},ADULTOS={},PERFIL_BR={};
+// recortes do mapa que a edição atual tem (o M2, digitado à mão, pode faltar)
+const MET=()=>Object.entries(METR).filter(([,m])=>m.ok!==false);
 const METR={
  inad:{nome:'Inadimplência',lab:'Inadimplência das pessoas físicas (%)',fmt:v=>F(v)+'%',br:0,fonte:'BCB, SCR.data',cod:'BCB_SCR',ref:'',nat:'r'},
  td:{nome:'Investidores no Tesouro',lab:'Investidores ativos no Tesouro Direto por mil adultos',fmt:v=>F(v,0)+' por mil',curto:v=>F(v,0),br:0,fonte:'Tesouro Transparente (investidores) e IBGE (adultos)',cod:'TESOURO_TD',ref:'',nat:'r'},
@@ -408,9 +410,9 @@ function perfilUF(u){const d=u?DUF[u]:PERFIL_BR,tot=u?Math.round(ADULTOS[u]*DUF[
  const n=d.idades.map(p=>Math.round(p*tot));const t2=n.reduce((a,b)=>a+b,0);
  const cel=n.map(x=>{const m=Math.round(x*d.mulh);return[m,x-m]});return{mul:d.mulh,n,tot:t2,cel}}
 function carregarEd(ed){const E=ED(ed).fatos,U=E.por_uf,FR=RAIOX.catalogo.faixas_renda;
- UFS.forEach(u=>{const p=U.A7_PERFIL.valores[u];DUF[u]={inad:U.A4.valores[u],td:U.A7_POR_MIL.valores[u],neg:U.M2.valores[u],mulh:p.mulheres,idades:p.idades};ADULTOS[u]=U.ADULTOS.valores[u]});
+ UFS.forEach(u=>{const p=U.A7_PERFIL.valores[u];DUF[u]={inad:U.A4.valores[u],td:U.A7_POR_MIL.valores[u],neg:U.M2?U.M2.valores[u]:null,mulh:p.mulheres,idades:p.idades};ADULTOS[u]=U.ADULTOS.valores[u]});
  const b=U.A7_PERFIL.brasil;Object.assign(PERFIL_BR,{mulh:b.mulheres,idades:b.idades,total:b.total});PERFIL_REF.v=rot(U.A7_PERFIL.ref);
- [['inad','A4'],['td','A7_POR_MIL'],['neg','M2']].forEach(([m,k])=>{METR[m].br=U[k].brasil;METR[m].ref=rot(U[k].ref)});
+ [['inad','A4'],['td','A7_POR_MIL'],['neg','M2']].forEach(([m,k])=>{METR[m].ok=!!U[k];if(U[k]){METR[m].br=U[k].brasil;METR[m].ref=rot(U[k].ref)}});
  const a4=E.por_renda.A4;A4.br=a4.brasil;A4.faixas=a4.faixas.map(x=>[FR.find(f=>f.id===x.faixa).nome,x.valor])}
 carregarEd(EDS[EDS.length-1]);
 const fmtN=x=>x<20?'< 20':x.toLocaleString('pt-BR');
@@ -424,6 +426,7 @@ const fv=(i,v)=>F(v,i.dec);
 const G={w:320,h:100,pl:6,pr:38,pt:12,pb:16},GG={w:560,h:220,pl:6,pr:42,pt:14,pb:20};
 function grafSerie(id,i,anima,g=G){
  const s=i.serie,ax=eixo(i),{w,h,pl,pt,pb}=g,pr2=g.pr,N=s.length,dica0='Setas ← → percorrem os meses';
+ if(N<2)return `<p class="muted">${N?`A série começa nesta edição: ${fv(i,s[0])} ${i.un} em ${ax[0]}. O gráfico aparece a partir da próxima edição.`:'Indisponível nesta edição.'}</p>`;
  if(i.barras){const mx=Math.max(...s.map(Math.abs)),z=pt+(h-pt-pb)/2,e=(h-pt-pb)/2/mx,bw=(w-pl-pr2)/N;
   return `<svg class="graf" tabindex="0" viewBox="0 0 ${w} ${h}" role="img" aria-label="Captação mensal de ${ax[0]} a ${ax[N-1]}; último valor ${fv(i,s[N-1])} R$ bi. ${dica0}" data-serie="${id}">
   <line x1="${pl}" x2="${w-pr2}" y1="${z}" y2="${z}" stroke="#5b6b80"/><text x="${w-pr2+4}" y="${z+4}" font-size="11" fill="#5b6b80">0</text>
@@ -463,16 +466,19 @@ function ligarSerie(svg,i,g=G){
 function tabelaSerie(i){const ax=eixo(i);return `<table><thead><tr><th>Mês de referência</th><th class="n">${i.un}</th></tr></thead><tbody>${i.serie.map((v,k)=>`<tr><td>${ax[k]}</td><td class="n">${fv(i,v)}</td></tr>`).join('')}</tbody></table>`}
 function ligarTabela(raiz,Ix,P,g){raiz.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{const box=document.getElementById(b.dataset.tab),i=Ix[b.dataset.ind],on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);b.textContent=on?'gráfico':'tabela';box.innerHTML=on?tabelaSerie(i):grafSerie(P+b.dataset.ind,i,false,g);if(!on)ligarSerie(box.querySelector('svg'),i,g)})}
 function selos(t,ed){let s=`<span class="selo ${t.nat==='p'?'p':'r'}">${t.nat==='p'?'PESQUISA':'REGISTRO'}</span>`;if(t.manual)s+='<span class="selo m">MANUAL</span>';const a=idade(ed,t.ref);if(a>LIM[t.freq])s+=`<span class="selo velho">DE ${a} MESES ATRÁS</span>`;return s}
-function janela(Ix,Tx){const r=[...Object.values(Ix),...Tx.filter(t=>t.nat==='r'&&!t.manual)].map(x=>x.ref).sort();return rot(r[0])+' a '+rot(r[r.length-1])}
+function janela(Ix,Tx){const r=[...Object.values(Ix),...Tx.filter(t=>t.nat==='r'&&!t.manual)].map(x=>x.ref).filter(Boolean).sort();return rot(r[0])+' a '+rot(r[r.length-1])}
 const tileHTML=(t,ed)=>`<div class="tile"><div>${selos(t,ed)}</div><div class="v">${t.v}</div><div class="n">${t.nome}</div>${t.def?`<div class="def">${t.def}</div>`:''}${t.campo?`<div class="ref">campo ${t.campo}</div>`:''}<div class="acoes" style="justify-content:space-between"><span class="ref">${t.seta} · ref. ${t.refTxt||rot(t.ref)}</span>${bF({nome:t.nome,fonte:t.fonte,cod:t.cod,id:t.manual?t.id:null,ref:t.refTxt||rot(t.ref),nat:t.nat,manual:t.manual,campo:t.campo,nota:t.nota})}</div></div>`;
 const fonteKPI=i=>({nome:i.b+': '+i.nome,fonte:i.fonte,cod:i.cod,ref:rot(i.ref),nat:i.nat});
 
 // dados de uma edição, lidos de ED(ed)
 function dadosEd(ed){const E=ED(ed).fatos,por={},Ix={},Tx=[];E.fatos.forEach(f=>por[f.id]=f);
- Object.entries(IND).forEach(([k,i])=>{const f=por[k],c=CAT[k],serie=f.serie.map(p=>p.valor),v=f.valor,p=serie[serie.length-2];
-  Ix[k]={...i,nome:c.nome,dec:c.dec,un:f.unidade,nat:NATC[f.natureza],fonte:c.fonte,cod:f.fonte,id:k,serie,refs:f.serie.map(x=>x.ref),quebras:c.quebras,val:v,ref:f.ref,setaTxt:i.seta(v,p)}});
+ Object.entries(IND).forEach(([k,i])=>{const f=por[k],c=CAT[k],ok=!!f&&f.estado!=='indisponivel',pts=ok?(f.serie||[{ref:f.ref,valor:f.valor}]):[],
+  serie=pts.map(p=>p.valor),v=ok?f.valor:null,p=serie.length>1?serie[serie.length-2]:null;
+  // edição real: série de um ponto só (A7 começa sem histórico, DEC-040) ou indicador indisponível (RN08)
+  Ix[k]={...i,fmt:x=>x==null?'indisponível':i.fmt(x),nome:c.nome,dec:c.dec,un:f?f.unidade:'',nat:NATC[f?f.natureza:c.natureza],fonte:c.fonte,cod:f?f.fonte:'',id:k,serie,
+   refs:pts.map(x=>x.ref),quebras:c.quebras,val:v,ref:f?f.ref:'',setaTxt:!ok?'indisponível nesta edição':p==null?'série começa nesta edição':i.seta(v,p)}});
  E.fatos.forEach(f=>{if(IND[f.id]||Object.values(CAT).some(c=>c.par===f.id))return;const c=CAT[f.id],par=c.par?por[c.par]:null;
-  Tx.push({id:f.id,cod:f.fonte,estado:f.estado,nome:c.nome,v:par?F(f.valor,0)+'% · '+F(par.valor,0)+'%':FMT[c.formato](f.valor,c.dec),num:f.valor,
+  Tx.push({id:f.id,cod:f.fonte,estado:f.estado,nome:c.nome,v:f.estado==='indisponivel'?'indisponível nesta edição':par?F(f.valor,0)+'% · '+F(par.valor,0)+'%':FMT[c.formato](f.valor,c.dec),num:f.valor,
    un:par?`% endividadas (${F(par.valor,0)}% em atraso)`:f.unidade,seta:setaTile(f,c),nat:NATC[f.natureza],manual:!!c.manual,fonte:c.fonte,
    ref:f.ref,refTxt:refTexto(f),freq:c.freq,campo:c.campo,def:c.def,nota:c.nota})});
  return{Ix,Tx,a4ref:rot(E.por_renda.A4.ref)}}
@@ -538,7 +544,7 @@ function perfilHTML(u,titulo){const pf=perfilUF(u),mul=pf.mul,C=2*Math.PI*52,mul
   <div data-idgt hidden style="margin-top:8px"><table><thead><tr><th>Idade</th><th class="n">Mulheres</th><th class="n">Homens</th><th class="n">Total</th></tr></thead><tbody>${FX.map((f,j)=>`<tr><td>${f}</td><td class="n">${fmtN(pf.cel[j][0])}</td><td class="n">${fmtN(pf.cel[j][1])}</td><td class="n">${fmtN(pf.n[j])}</td></tr>`).join('')}</tbody></table><p class="muted">Grupos com menos de 20 investidores aparecem como "&lt; 20".</p></div>`}
 function ligarPerfil(el){const ig=el.querySelector('[data-idg]');if(ig)ig.onclick=()=>{const t=el.querySelector('[data-idgt]'),on=t.hidden;t.hidden=!on;ig.setAttribute('aria-pressed',on)};animarDentro(el)}
 function renderBloco(alvo,ed,bk){
- const B=BLOCOS[bk],P=alvo.replace(/\W/g,''),{Ix,Tx,a4ref}=dadosEd(ed),i=Ix[B.kpi],f=fonteKPI(i),pega=ids=>ids.map(id=>Tx.find(t=>t.id===id));
+ const B=BLOCOS[bk],P=alvo.replace(/\W/g,''),{Ix,Tx,a4ref}=dadosEd(ed),i=Ix[B.kpi],f=fonteKPI(i),pega=ids=>ids.map(id=>Tx.find(t=>t.id===id)).filter(Boolean);
  let h=errataHTML(ed);
  h+=`<section class="card"><div class="rot">Bloco · edição de ${nomeEd(ed)}</div><h2 style="font-size:24px;margin-top:4px">${B.titulo}</h2><p class="desc" style="margin:6px 0 0">${B.pergunta}</p></section>`;
  if(B.antes==='anbima')h+=anbimaHTML(P);
@@ -550,7 +556,7 @@ function renderBloco(alvo,ed,bk){
  if(B.extra==='a4')h+=a4HTML(a4ref);
  if(B.extra==='perfil')h+=`<section class="card" data-perfil>${perfilHTML('','Quem investe no Tesouro Direto (Brasil)')}</section>`;
  h+=`<section class="card"><div class="secao-cab"><h2>Números oficiais</h2></div><div class="tiles">${pega(B.reg).map(t=>tileHTML(t,ed)).join('')}</div></section>`;
- if(B.pes.length)h+=`<section class="card"><div class="secao-cab"><h2>O que dizem as pesquisas</h2><span class="aviso-sep">Pesquisas por amostra: não compare diretamente com os números oficiais</span></div><div class="tiles">${pega(B.pes).map(t=>tileHTML(t,ed)).join('')}</div></section>`;
+ if(pega(B.pes).length)h+=`<section class="card"><div class="secao-cab"><h2>O que dizem as pesquisas</h2><span class="aviso-sep">Pesquisas por amostra: não compare diretamente com os números oficiais</span></div><div class="tiles">${pega(B.pes).map(t=>tileHTML(t,ed)).join('')}</div></section>`;
  if(B.met)h+=`<section class="card acoes" style="justify-content:space-between"><span class="muted">${METR[B.met].lab}, estado por estado.</span><a class="btn sec" href="#estado" data-met-ir="${B.met}" style="display:inline-flex;align-items:center;text-decoration:none">Ver no mapa por estado →</a></section>`;
  const raiz=document.getElementById(alvo);raiz.innerHTML=h;textos(raiz,ed);
  if(B.antes==='anbima')ligarAnbima(raiz,P);
@@ -631,7 +637,7 @@ function renderEstado(alvo,ed){
   <div class="mapa-wrap"><div>
    <div class="acoes" data-so="um"><label class="muted" for="${P}-uf">Escolha seu estado</label><select class="campo" id="${P}-uf" style="flex:1 1 200px"><option value="">Brasil (média nacional)</option>${ORD.map(u=>`<option value="${u}">${MAPA.ufs[u].nome}</option>`).join('')}</select></div>
    <div data-so="comp" hidden><div class="acoes"><label class="muted" for="${P}-add">Adicionar estado</label><select class="campo" id="${P}-add" style="flex:1 1 200px"></select></div><div class="acoes" id="${P}-chips" style="margin-top:8px"></div></div>
-   <div class="metricas" role="group" aria-label="Indicador do mapa">${Object.entries(METR).map(([k,m],j)=>`<button type="button" data-met="${k}" aria-pressed="${j===0}">${m.nome}</button>`).join('')}</div>
+   <div class="metricas" role="group" aria-label="Indicador do mapa">${MET().map(([k,m],j)=>`<button type="button" data-met="${k}" aria-pressed="${j===0}">${m.nome}</button>`).join('')}</div>
    <div id="${P}-mapa"></div>
    <div class="peq" role="group" aria-label="Estados pequenos no mapa"><span class="muted">Estados pequenos:</span>${PEQ.map(u=>`<button type="button" data-peq="${u}" aria-pressed="false" title="${MAPA.ufs[u].nome}">${u}</button>`).join('')}</div>
    <p class="dica-mapa" id="${P}-dica"></p>
@@ -678,7 +684,7 @@ function renderEstado(alvo,ed){
  const acao=u=>est.modo==='um'?escolher(est.uf===u?'':u):alternar(u);
  function painel(){
   const u=est.uf,el=document.getElementById(P+'-painel'),nome=u?nomeU(u):'Brasil';
-  const bul=Object.entries(METR).map(([k,m])=>{const mx=Math.max(...UFS.map(x=>DUF[x][k]))*1.05,v=u?DUF[u][k]:m.br;
+  const bul=MET().map(([k,m])=>{const mx=Math.max(...UFS.map(x=>DUF[x][k]))*1.05,v=u?DUF[u][k]:m.br;
    return `<div class="bullet"><div class="lin1"><span>${m.nome} ${m.manual?'<span class="selo m">SERASA · MANUAL</span>':''}</span><span class="acoes"><span class="v">${m.fmt(v)}</span>${bF({nome:m.lab,fonte:m.fonte,cod:m.cod,id:m.id,ref:m.ref,nat:m.nat,manual:m.manual,nota:k==='td'?'Investidores ativos ÷ adultos (IBGE) × 1.000.':null})}</span></div>
    <div class="trilho"><div class="barra" style="width:0%" data-w="${v/mx*100}"></div><div class="marca-br" style="left:${m.br/mx*100}%"></div></div>
    <div class="rank">${u?`<b>${rank(k,u)}º de 27</b> · `:''}traço = Brasil (${m.fmt(m.br)}) · ref. ${m.ref}</div></div>`}).join('');
@@ -693,7 +699,7 @@ function renderEstado(alvo,ed){
  function painelComp(){
   const el=document.getElementById(P+'-painel'),L=lista();
   if(!L.length){el.innerHTML=`<h2 tabindex="-1">Comparar estados</h2><p class="muted">Escolha até 3 estados no mapa, nos botões ou na lista. Cada um recebe uma cor e um número fixos, que não mudam se outro sair.</p>`;return}
-  const blocos=Object.entries(METR).map(([k,m])=>{const mx=Math.max(...UFS.map(x=>DUF[x][k]))*1.05,vs=L.map(({u})=>[u,DUF[u][k]]).sort((a,b)=>b[1]-a[1]);
+  const blocos=MET().map(([k,m])=>{const mx=Math.max(...UFS.map(x=>DUF[x][k]))*1.05,vs=L.map(({u})=>[u,DUF[u][k]]).sort((a,b)=>b[1]-a[1]);
    return `<div class="cmp-bloco"><div class="lin1"><h3>${m.nome} ${m.manual?'<span class="selo m">SERASA · MANUAL</span>':''}</h3>${bF({nome:m.lab,fonte:m.fonte,cod:m.cod,id:m.id,ref:m.ref,nat:m.nat,manual:m.manual})}</div>
     ${L.map(({u,i})=>{const v=DUF[u][k];return `<div class="cmp-l" data-dica="<b>${nomeU(u)}</b>${m.fmt(v)} · ${rank(k,u)}º de 27"><span class="nm">${badge(i)}${nomeU(u)}</span><div class="trilho"><div class="barra" style="width:0%;background:${CORES[i]}" data-w="${v/mx*100}"></div><div class="marca-br" style="left:${m.br/mx*100}%"></div></div><b class="v">${m.fmt(v)}</b><span class="rk">${rank(k,u)}º</span></div>`}).join('')}
     <div class="rank">traço = Brasil (${m.fmt(m.br)}) · posição entre 27 · ref. ${m.ref}${L.length>1?` · maior: ${nomeU(vs[0][0])}; menor: ${nomeU(vs[vs.length-1][0])}`:''}</div></div>`}).join('');
@@ -702,7 +708,7 @@ function renderEstado(alvo,ed){
     ${pfs.map(({u,i,pf})=>`<div class="cmp-l"><span class="nm">${badge(i)}${nomeU(u)}</span><div class="trilho"><div class="barra" style="width:0%;background:${CORES[i]}" data-w="${pf.mul*100/0.5}"></div><div class="marca-br" style="left:${PERFIL_BR.mulh*100/0.5}%"></div></div><b class="v">${F(pf.mul*100,0)}%</b><span class="rk"></span></div>`).join('')}
     <div class="rank">traço = Brasil (${F(PERFIL_BR.mulh*100,0)}%) · ref. ${PERFIL_REF.v}</div></div>`;
   const idd=`<div class="cmp-bloco"><h3>Idade dos investidores do Tesouro (% do total do estado)</h3><div style="overflow-x:auto"><table style="margin-top:6px"><thead><tr><th>Idade</th>${pfs.map(({u,i})=>`<th class="n">${badge(i)}${u}</th>`).join('')}</tr></thead><tbody>${FX.map((f,j)=>`<tr><td>${f}</td>${pfs.map(({pf})=>`<td class="n">${pf.n[j]<20?'&lt; 20 pessoas':F(pf.n[j]/pf.tot*100,0)+'%'}</td>`).join('')}</tr>`).join('')}<tr><td><b>Total</b></td>${pfs.map(({pf})=>`<td class="n"><b>${pf.tot.toLocaleString('pt-BR')}</b></td>`).join('')}</tr></tbody></table></div></div>`;
-  const tab=`<div data-cmpt hidden style="overflow-x:auto;margin-top:8px"><table><thead><tr><th>Indicador</th>${L.map(({u})=>`<th class="n">${nomeU(u)}</th>`).join('')}<th class="n">Brasil</th></tr></thead><tbody>${Object.entries(METR).map(([k,m])=>`<tr><td>${m.nome} (ref. ${m.ref})</td>${L.map(({u})=>`<td class="n">${m.fmt(DUF[u][k])} · ${rank(k,u)}º</td>`).join('')}<td class="n">${m.fmt(m.br)}</td></tr>`).join('')}<tr><td>Mulheres entre investidores do Tesouro</td>${pfs.map(({pf})=>`<td class="n">${F(pf.mul*100,0)}%</td>`).join('')}<td class="n">${F(PERFIL_BR.mulh*100,0)}%</td></tr></tbody></table></div>`;
+  const tab=`<div data-cmpt hidden style="overflow-x:auto;margin-top:8px"><table><thead><tr><th>Indicador</th>${L.map(({u})=>`<th class="n">${nomeU(u)}</th>`).join('')}<th class="n">Brasil</th></tr></thead><tbody>${MET().map(([k,m])=>`<tr><td>${m.nome} (ref. ${m.ref})</td>${L.map(({u})=>`<td class="n">${m.fmt(DUF[u][k])} · ${rank(k,u)}º</td>`).join('')}<td class="n">${m.fmt(m.br)}</td></tr>`).join('')}<tr><td>Mulheres entre investidores do Tesouro</td>${pfs.map(({pf})=>`<td class="n">${F(pf.mul*100,0)}%</td>`).join('')}<td class="n">${F(PERFIL_BR.mulh*100,0)}%</td></tr></tbody></table></div>`;
   el.innerHTML=`<div class="sub">Comparação · cores e números fixos por estado</div><h2 tabindex="-1">${L.map(({u})=>nomeU(u)).join(' × ')}</h2>${blocos}${mulh}${idd}
    <div class="acoes" style="margin-top:8px"><button class="ib" type="button" data-cmptab aria-pressed="false">tudo em tabela</button><button class="btn sec" type="button" data-limpar>Limpar comparação</button></div>${tab}`;
   animarDentro(el);
@@ -745,7 +751,7 @@ function linhasCSV(ed){
  const oA=origem('ANBIMA_ESTAT');
  SEGL.concat(['todos']).forEach(s=>PRODS.concat([['total','Total']]).forEach(([k,nm])=>L.push(lin('ANB-'+k,'Investido pelas PF: '+nm,s==='todos'?'Brasil (varejo + private)':SEGS[s],+bi(s,k).toFixed(1),'R$ bilhões','ANBIMA',oA,REFANB,'rp',true))));
  A4.faixas.forEach(([f,v])=>L.push(lin('A4',A4.nome,'renda '+f,v,'%',A4.fonte,origem('BCB_SCR'),a4ref,'r',false)));
- ORD.forEach(u=>Object.entries(METR).forEach(([k,m])=>L.push(lin('UF-'+k,m.lab,MAPA.ufs[u].nome,+DUF[u][k].toFixed(1),k==='td'?'por mil adultos':'%',m.fonte,origem(m.cod,m.id),m.ref,m.nat,m.manual))));
+ ORD.forEach(u=>MET().forEach(([k,m])=>L.push(lin('UF-'+k,m.lab,MAPA.ufs[u].nome,+DUF[u][k].toFixed(1),k==='td'?'por mil adultos':'%',m.fonte,origem(m.cod,m.id),m.ref,m.nat,m.manual))));
  return L}
 function baixarCSV(ed){const csv=linhasCSV(ed).map(l=>l.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(';')).join('\r\n');
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));a.download='raiox-pf_'+ed+'.csv';a.click()}
@@ -840,8 +846,8 @@ function renderPrevia(){if(!PV)return;
  else{s.textContent=(L.origem==='ia'&&!mudou?'RASCUNHO GERADO POR IA':'RASCUNHO')+' — não publicado';s.className='selo-ia'}
  // bloqueios (servidor + o que muda na tela) e alertas
  const ul=$p('checagem');ul.textContent='';const mot=[];
+ if(!assinada&&!PV.bloqueios.some(b=>b.tipo==='nao_assinada')){ul.appendChild(liChk('bloq','✕','a leitura ainda não foi assinada.','Bloqueio:'));mot.push('leitura não assinada')}
  PV.bloqueios.forEach(b=>{if(b.tipo==='nao_assinada'&&assinada)return;ul.appendChild(liChk('bloq','✕',b.detalhe+'.','Bloqueio:'));mot.push(b.detalhe)});
- if(!assinada)ul.appendChild(liChk('bloq','✕','a leitura ainda não foi assinada.','Bloqueio:')),mot.push('leitura não assinada');
  if(mudou){ul.appendChild(liChk('bloq','✕','o texto mudou depois da assinatura: assine de novo.','Bloqueio:'));mot.push('texto alterado depois da assinatura')}
  if(r.probs.length){ul.appendChild(liChk('bloq','✕',`a leitura cita ${[...new Set(r.probs.map(x=>x.trecho))].join(', ')}, que não existe nos fatos.`,'Bloqueio:'));mot.push('a leitura cita itens fora dos fatos')}
  PV.indisponiveis.forEach(id=>{const ok=!!(pv.just[id]||'').trim();

@@ -372,7 +372,7 @@ def test_e2e_prv_trava_de_numeros_e_assinatura(navegador, url):
     assert pag.locator("#p-tit").inner_text() == "Prévia da edição de março de 2027"
     assert pag.locator("#selo-ia").inner_text() == "RASCUNHO GERADO POR IA — não publicado"
     assert pag.locator("#btn-publicar").is_disabled()
-    assert "leitura não assinada" in pag.locator("#motivo-pub").inner_text()
+    assert pag.locator("#checagem li", has_text="não foi assinada").count() == 1  # o servidor já manda; a tela não repete
     assert "variou acima do limite" in pag.locator("#checagem").inner_text()
     assert "4 citados" in pag.locator("#valid-leitura").inner_text()
     pag.fill("#txt-leitura", TEXTO_OK + " E 35,2% em mar/2031.")
@@ -422,7 +422,7 @@ def test_e2e_prv_so_publica_sem_bloqueio(navegador, url):
 
 
 def test_e2e_prv_sem_edicao_aberta(navegador, url):
-    pag, erros = _abrir(navegador, url, hash_="#previa")
+    pag, erros = _com_raiox(navegador, url, "v=>{v.previa=null}", "#previa")
     assert pag.locator("#p-vazia").is_visible()
     assert pag.locator("#aba-previa .pv:visible").count() == 0
     assert _sem_erros(erros) == []
@@ -517,4 +517,47 @@ def test_a11y_axe_abas_de_gestao(navegador, url, aba, largura):
       .then(r=>r.violations.filter(v=>['serious','critical'].includes(v.impact))
       .map(v=>v.id+': '+v.nodes.slice(0,3).map(n=>n.target.join(' ')).join(' | ')))""", aba[1:])
     assert res == []
+    pag.close()
+
+
+REAL = Path(__file__).resolve().parent / "fixtures" / "fatos_real_2026-11.json"
+
+
+@pytest.mark.parametrize("aba", ["#visao", "#dividas", "#investimentos", "#estado", "#historico", "#video"])
+def test_e2e_pai_edicao_real_publicada(navegador, url, aba):
+    """T7.1: a 1ª edição real (nov/2026) tem o que as de teste não tinham: A7 com um ponto só (a base do Tesouro
+    não tem histórico), nenhum dado manual (sem M2 por UF) e nenhum M1, M3, M5, M6. O painel desenha tudo."""
+    fatos = REAL.read_text(encoding="utf-8")
+    ajuste = ("v=>{v.edicoes['2026-11']={fatos:" + fatos + ",leitura:{edicao:'2026-11',estado:'assinada',origem:'socio',"
+              "manchete:'Teste.',texto:'Teste.',autor:'socio1',data:'2026-12-06',sha256:'" + SHA + "',sha256_fatos:'"
+              + SHA + "',video:null},publicado:{edicao:'2026-11',por:'socio1',quando:'2026-12-06T10:00:00Z'}};"
+              "Object.keys(v.edicoes).filter(e=>e>'2026-11').forEach(e=>delete v.edicoes[e]);v.previa=null}")
+    pag, erros = _com_raiox(navegador, url, ajuste, aba)
+    pag.wait_for_timeout(300)
+    assert _sem_erros(erros) == []
+    assert pag.locator("#ed-mes").input_value() == "11"
+    if aba == "#visao":
+        pag.wait_for_timeout(1200)  # contagem animada do número
+        assert "26,6%" in pag.locator("#aba-visao .kpi").first.inner_text()
+    if aba == "#investimentos":
+        txt = pag.locator("#aba-investimentos").inner_text()
+        assert "A série começa nesta edição" in txt and "Investidores PF na B3" not in txt
+    if aba == "#estado":
+        assert pag.locator("#aba-estado [data-met]").all_inner_texts() == ["Inadimplência", "Investidores no Tesouro"]
+    pag.close()
+
+
+def test_e2e_pai_indicador_indisponivel_nao_quebra(navegador, url):
+    """RN08: indicador automático indisponível (inclusive o do cartão principal) aparece como indisponível."""
+    fatos = REAL.read_text(encoding="utf-8")
+    ajuste = ("v=>{const f=" + fatos + ";f.fatos.forEach(x=>{if(x.id==='A2'||x.id==='A3'){x.estado='indisponivel';"
+              "delete x.valor;delete x.serie;delete x.var}});"
+              "v.edicoes['2026-11']={fatos:f,leitura:{edicao:'2026-11',estado:'assinada',manchete:'T.',autor:'socio1'},"
+              "publicado:{quando:'2026-12-06T10:00:00Z'}};"
+              "Object.keys(v.edicoes).filter(e=>e>'2026-11').forEach(e=>delete v.edicoes[e]);v.previa=null}")
+    pag, erros = _com_raiox(navegador, url, ajuste, "#dividas")
+    pag.wait_for_timeout(300)
+    assert _sem_erros(erros) == []
+    assert "indisponível" in pag.locator("#aba-visao .kpi").first.inner_text()
+    assert "indisponível nesta edição" in pag.locator("#aba-dividas").inner_text()
     pag.close()
