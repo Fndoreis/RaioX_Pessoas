@@ -78,6 +78,15 @@ def _previa(todas: dict, cfg: dict, pasta: Path) -> dict | None:
         alertas += [{"origem": "ciclo", "tipo": "mesma_ref", "id": f["id"],
                      "detalhe": f"mesma data de referência da edição {max(anteriores)} ({f['ref']})"}
                     for f in ed["fatos"]["fatos"] if refs.get(f["id"]) == f.get("ref")]
+    # camada manual que ainda não chegou à edição: o painel omite o número; a prévia avisa
+    cat = cfg["indicadores"]["indicadores"]
+    tem = {f["id"] for f in ed["fatos"]["fatos"]} | set(ed["fatos"].get("por_uf") or {})
+    pares = {c["par"] for c in cat.values() if c.get("par")}
+    faltam = sorted(i for i, c in cat.items() if c.get("manual") and i not in tem and i not in pares and i != "M4")
+    if faltam:
+        alertas.append({"origem": "ciclo", "tipo": "manual_ausente", "id": None,
+                        "detalhe": f"sem dado digitado: {', '.join(faltam)}. Digite na aba Dados manuais e rode o "
+                                   "ciclo de novo; sem isso, a edição sai sem esses números"})
     return {"mes": mes, "fatos": ed["fatos"], "leitura": ed["leitura"], "alertas": alertas, "bloqueios": bloq,
             "indisponiveis": indisp, "aviso_ia": chk.get("ia", {}).get("aviso")}
 

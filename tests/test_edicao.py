@@ -18,7 +18,9 @@ def tudo(cfg):
 
 
 def test_edicoes_ficticias_validas(tudo):
-    assert list(tudo["edicoes"]) == ["2026-12", "2027-01", "2027-02"]
+    # as três de teste continuam lá; edições reais (a partir de 2026-11, T7.1) entram ao lado delas
+    ficticias = [e for e, d in tudo["edicoes"].items() if d["fatos"].get("ficticio")]
+    assert ficticias == ["2026-12", "2027-01", "2027-02"]
     assert tudo["anbima"]["ref"] == "2026-09"
 
 
