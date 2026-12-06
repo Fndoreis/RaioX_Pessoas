@@ -271,3 +271,31 @@ def test_rascunho_da_ia_entra_mas_nao_troca_a_assinatura(pasta, cfg):
 def test_edicao_ficticia_nao_e_assinada(cfg):
     with pytest.raises(ErroPublicacao, match="teste"):
         publicacao.assinar(MES, "socio1", TEXTO, None, cfg)
+
+
+def test_preparar_nao_regrava_fatos_iguais_e_a_assinatura_continua_valendo(pasta, cfg):
+    """Ciclo diário (QA 2): outro horário de execução, mesmos números → a assinatura não é invalidada."""
+    _assinar(pasta, cfg)
+    ciclo = pasta.parent / "ciclo"
+    f = json.loads((ciclo / "fatos.json").read_text(encoding="utf-8"))
+    f["gerado_em"] = "2099-01-01T00:00:00Z"
+    (ciclo / "fatos.json").write_text(json.dumps(f, ensure_ascii=False), encoding="utf-8")
+    publicacao.preparar(ciclo, cfg, pasta)
+    assert _ler(pasta, "fatos.json")["gerado_em"] != "2099-01-01T00:00:00Z"
+    assert "fatos_alterados" not in [x["tipo"] for x in publicacao.bloqueios(MES, cfg, pasta, video_confirmado=True)]
+
+
+def test_preparar_recusa_sobrescrever_edicao_de_teste(tmp_path, cfg):
+    """QA 1: o ciclo real do mês não pode apagar uma edição fictícia que ocupa a mesma pasta."""
+    ciclo = tmp_path / "ciclo"
+    ciclo.mkdir()
+    fatos = json.loads((RAIZ / "edicoes" / MES / "fatos.json").read_text(encoding="utf-8"))
+    (ciclo / "fatos.json").write_text(json.dumps(fatos, ensure_ascii=False), encoding="utf-8")
+    (ciclo / "checagem.json").write_text(json.dumps({"edicao": MES, "alertas": []}), encoding="utf-8")
+    eds = tmp_path / "edicoes"
+    publicacao.preparar(ciclo, cfg, eds)  # a primeira vez cria (fictícia, como a pasta de teste)
+    fatos["gerado_em"] = "2099-01-01T00:00:00Z"
+    fatos["ficticio"] = False  # o ciclo real não traz a marca; a pasta já guardada traz
+    (ciclo / "fatos.json").write_text(json.dumps(fatos, ensure_ascii=False), encoding="utf-8")
+    with pytest.raises(ErroPublicacao, match="teste"):
+        publicacao.preparar(ciclo, cfg, eds)

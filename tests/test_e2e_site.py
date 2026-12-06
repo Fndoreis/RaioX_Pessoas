@@ -539,6 +539,10 @@ def test_e2e_pai_edicao_real_publicada(navegador, url, aba):
     if aba == "#visao":
         pag.wait_for_timeout(1200)  # contagem animada do número
         assert "26,6%" in pag.locator("#aba-visao .kpi").first.inner_text()
+        # UX 1 e 2: o leitor vê o que não foi coletado; sem variação não há seta enganosa
+        txt = pag.locator("#aba-visao").inner_text()
+        assert "Não coletado nesta edição:" in txt and "Adultos com nome negativado" in txt
+        assert "▲ 0,0" not in txt and "variação a partir do 2º mês" not in txt
     if aba == "#investimentos":
         txt = pag.locator("#aba-investimentos").inner_text()
         assert "A série começa nesta edição" in txt and "Investidores PF na B3" not in txt
@@ -560,4 +564,11 @@ def test_e2e_pai_indicador_indisponivel_nao_quebra(navegador, url):
     assert _sem_erros(erros) == []
     assert "indisponível" in pag.locator("#aba-visao .kpi").first.inner_text()
     assert "indisponível nesta edição" in pag.locator("#aba-dividas").inner_text()
+    pag.close()
+
+
+def test_e2e_edicao_de_teste_nao_lista_ausentes_e_previa_nao_leva_a_dados_de_teste(navegador, url):
+    """UX 4 e 5: a prévia real não oferece atalhos para as abas de teste, e o rodapé de teste some nela."""
+    pag, erros = _com_raiox(navegador, url, "v=>v", "#visao")
+    assert "Não coletado nesta edição" not in pag.locator("#aba-visao").inner_text()
     pag.close()

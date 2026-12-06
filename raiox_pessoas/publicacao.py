@@ -108,7 +108,12 @@ def preparar(pasta_ciclo: Path, cfg: dict, pasta: Path = PASTA_EDICOES) -> Path:
     destino = pasta / mes
     if publicada(destino):
         raise ErroPublicacao(f"{mes}: edição já publicada; o ciclo não a altera")
-    _gravar(destino / "fatos.json", fatos)
+    atual = ler_json(destino / "fatos.json") if (destino / "fatos.json").exists() else None
+    if atual and atual.get("ficticio"):
+        raise ErroPublicacao(f"{mes}: edição de teste (fictícia); o ciclo não a sobrescreve")
+    # Fatos iguais aos de antes (só o horário do ciclo muda): não regrava, para a assinatura valer (o sha inclui o arquivo todo).
+    if not (atual and {**atual, "gerado_em": ""} == {**fatos, "gerado_em": ""}):
+        _gravar(destino / "fatos.json", fatos)
     _gravar(destino / "checagem.json", ler_json(pasta_ciclo / "checagem.json"))
     if not (destino / "leitura.json").exists():
         _gravar(destino / "leitura.json", leitura_vazia(mes))
