@@ -5,8 +5,8 @@ Desktop e 375 px. I0 (T0.3) e I4 (T4.1–T4.6). A11Y com axe-core desde a DEC-04
 
 import functools
 import http.server
-import shutil
 import os
+import shutil
 import threading
 from pathlib import Path
 

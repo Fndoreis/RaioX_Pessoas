@@ -7,7 +7,6 @@ import pytest
 from raiox_pessoas import config, edicao
 from raiox_pessoas.config import RAIZ
 
-
 FIXTURES = RAIZ / "tests" / "fixtures" / "edicoes_teste"  # as 3 edições de teste saíram de edicoes/ (DEC-050)
 
 
