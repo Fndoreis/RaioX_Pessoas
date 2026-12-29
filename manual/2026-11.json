@@ -1,0 +1,15 @@
+{
+ "mes": "2026-11",
+ "registros": {
+  "M2": {
+   "valor": 51.32,
+   "unidade": "%",
+   "ref": "2026-10",
+   "natureza": "RP",
+   "fonte_nome": "Serasa, Mapa da Inadimplência (outubro de 2026)",
+   "link": "https://www.serasa.com.br/imprensa/inadimplencia-cresce-outubro-ritmo-alta-desacelera-serasa/",
+   "autor": "socio1",
+   "data": "2026-12-29"
+  }
+ }
+}
