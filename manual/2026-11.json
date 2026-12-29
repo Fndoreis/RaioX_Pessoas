@@ -1,6 +1,30 @@
 {
  "mes": "2026-11",
  "registros": {
+  "M1": {
+   "valor": 81.8,
+   "unidade": "%",
+   "ref": "2026-11",
+   "natureza": "P",
+   "fonte_nome": "CNC, Peic de novembro de 2026",
+   "link": "https://portaldocomercio.org.br/acoes-institucionais/cnc-endividamento-volta-a-subir-e-atinge-818-dos-brasileiros-em-novembro/",
+   "autor": "socio1",
+   "data": "2026-12-29",
+   "periodo_campo": "novembro de 2026 (coleta mensal; a CNC não informa as datas)",
+   "amostra": 18000
+  },
+  "M1_ATRASO": {
+   "valor": 29.2,
+   "unidade": "%",
+   "ref": "2026-11",
+   "natureza": "P",
+   "fonte_nome": "CNC, Peic de novembro de 2026",
+   "link": "https://portaldocomercio.org.br/acoes-institucionais/cnc-endividamento-volta-a-subir-e-atinge-818-dos-brasileiros-em-novembro/",
+   "autor": "socio1",
+   "data": "2026-12-29",
+   "periodo_campo": "novembro de 2026 (coleta mensal; a CNC não informa as datas)",
+   "amostra": 18000
+  },
   "M2": {
    "valor": 51.32,
    "unidade": "%",
