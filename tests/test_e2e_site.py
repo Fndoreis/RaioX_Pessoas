@@ -31,7 +31,7 @@ def url(tmp_path_factory):
 
     pasta = tmp_path_factory.mktemp("site")
     shutil.copytree(SITE, pasta, dirs_exist_ok=True)
-    texto = gerador.gerar_texto(gerador.montar(pasta=FIXTURES))
+    texto = gerador.gerar_texto(gerador.montar(pasta=FIXTURES, pasta_manual=pasta / "sem_manual"))
     (pasta / "dados" / "edicoes.js").write_bytes(texto.encode("utf-8"))
     srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(_Silencioso, directory=str(pasta)))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
@@ -137,7 +137,7 @@ def test_sem_rolagem_horizontal_a_375px(navegador, url, aba, fonte_larga):
 def test_e2e_man_formulario_recusa_sem_link_e_envia_o_caminho_feliz(navegador, url):
     """E2E-MAN (H06): sem link não envia; com tudo certo, POST /api/manual com os registros (API falsa)."""
     import json
-
+    pag, erros = _abrir(navegador, url, hash_="#manuais")
     pag, erros = _abrir(navegador, url, hash_="#manuais")
     pedidos = []
 
