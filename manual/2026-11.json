@@ -34,6 +34,18 @@
    "link": "https://www.serasa.com.br/imprensa/inadimplencia-cresce-outubro-ritmo-alta-desacelera-serasa/",
    "autor": "socio1",
    "data": "2026-12-29"
+  },
+  "M5": {
+   "valor": 31.0,
+   "unidade": "%",
+   "ref": "2025-11",
+   "natureza": "P",
+   "fonte_nome": "ANBIMA, Raio-X do Investidor Brasileiro, 9ª edição (dados de 2025)",
+   "link": "https://www.anbima.com.br/pt_br/especial/raio-x-do-investidor-brasileiro.htm",
+   "autor": "socio1",
+   "data": "2026-12-29",
+   "periodo_campo": "04 a 21 de novembro de 2025",
+   "amostra": 5832
   }
  }
 }
